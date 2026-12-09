@@ -248,14 +248,14 @@ async function login(){
   $('loginScreen').style.display='none';$('mainApp').style.display='block';
   $('activeStaff').textContent=profile.full_name+' · '+profile.staff_id+' · '+profile.role.toUpperCase();
   $('staff').value=profile.full_name;$('loginPassword').value='';$('loginError').textContent='';
-  applyRolePermissions();renderRoomActivity();renderShiftPanel();renderDebts();
+  applyRolePermissions();renderRoomActivity();renderShiftPanel();renderDebts();window.dispatchEvent(new CustomEvent('kc:staff-ready',{detail:{profile,userId:authData.user.id}}));
  }catch(error){$('loginError').textContent=error?.message||'Sign-in failed. Check your credentials and try again.'}
  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Log in'}
 }
 $('loginBtn').addEventListener('click',login);
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('loginIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginPassword').focus()});
-async function logoutStaff(){const client=window.kcSupabase;try{if(client)await client.auth.signOut()}catch(error){console.warn('Supabase sign-out issue:',error)}currentStaff='';currentProfile=null;activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPassword').value='';$('loginIdentifier').value=''}
+async function logoutStaff(){const client=window.kcSupabase;try{if(client)await client.auth.signOut()}catch(error){console.warn('Supabase sign-out issue:',error)}currentStaff='';currentProfile=null;activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPassword').value='';$('loginIdentifier').value='';window.dispatchEvent(new CustomEvent('kc:staff-logout'))}
 $('logoutBtn').addEventListener('click',logoutStaff);
 $('changePinBtn').textContent='Change Password';
 $('changePinBtn').addEventListener('click',async()=>{if(!currentProfile||!window.kcSupabase)return;const newPassword=prompt('Enter a new password (at least 8 characters):');if(newPassword===null)return;if(newPassword.length<8){alert('Use at least 8 characters for the password.');return}const {error}=await window.kcSupabase.auth.updateUser({password:newPassword});if(error){alert('Password was not changed: '+error.message);return}alert('Your Supabase password has been changed.')});
@@ -359,5 +359,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 </script>
 <script src="./js/config.js"></script>
 <script type="module" src="./js/supabase-client.js"></script>
+<script type="module" src="./js/reservation-engine.js"></script>
 </body>
 </html>
