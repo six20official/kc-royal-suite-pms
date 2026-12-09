@@ -23,11 +23,11 @@ Added `supabase/migrations/202612090004_reservation_payment_verification.sql` on
 ## Not yet completed
 
 - Migration 004 has not been applied to the live Supabase project.
-- Added a new reservation panel to the HTML app and connected it to the new reservation/payment RPCs.
+- Added a new reservation panel to the HTML app and connected it to the new reservation/payment RPCs; this code has not yet been tested against the live database.
 - Added reservation register, payment capture, pending POS/transfer review actions, and check-in/check-out controls.
 - Auditor view is read-only in the new panel.
 - Existing payments, settlements and shift records still use browser localStorage.
 - Existing close-shift interface is not yet connected to the central database RPC.
-- Housekeeping clearance and live end-to-end testing remain outstanding.
+- Full checkout folio settlement (including restaurant/swimming/other charges), housekeeping clearance and live end-to-end testing remain outstanding.
 
-**This is not yet ready for live hotel transactions.** Do not assume the new database rules are active until migration 004 is applied and the interface integration is completed and tested.
+**This is not yet ready for live hotel transactions.** Do not assume the new database rules are active until migration 004 is applied and the interface integration is tested.
