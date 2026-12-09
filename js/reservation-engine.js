@@ -71,6 +71,13 @@
     $('krRoom').innerHTML='<option value="">Select room</option>'+rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.room_number)} — ${esc(r.room_type)} (${money(r.nightly_rate)}/night)</option>`).join('');
     updateAmount();
   }
+  function renderRoomOptions(){
+    const select=$('krRoom');
+    if(!select)return;
+    const selected=select.value;
+    select.innerHTML='<option value="">Select room</option>'+rooms.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.room_number)+' — '+esc(r.room_type)+' ('+money(r.nightly_rate)+'/night)</option>').join('');
+    if(rooms.some(r=>r.id===selected))select.value=selected;
+  }
   function updateAmount(){
     const room=rooms.find(r=>r.id===$('krRoom')?.value);
     const start=new Date(($('krCheckin')?.value||'')+'T00:00:00');
@@ -116,6 +123,7 @@
     ]);
     for(const x of results)if(x.error)throw x.error;
     [reservations,guests,rooms,payments,stays,charges,folioPayments,tasks]=results.map(x=>x.data||[]);
+    renderRoomOptions();
     render();
   }
 
@@ -133,7 +141,7 @@
     $('krReservationRows').innerHTML=reservations.map(r=>{
       const g=guestMap.get(r.guest_id)||{}, room=roomMap.get(r.room_id)||{}, paid=paidBy.get(r.id)||{confirmed:0,pending:0};
       let actions='';
-      if(['pending','confirmed'].includes(r.reservation_status))actions=`<button class="secondary" data-action="pay" data-id="${r.id}">Payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
+      if(['owner','manager','receptionist'].includes(role)&&['pending','confirmed'].includes(r.reservation_status))actions=`<button class="secondary" data-action="pay" data-id="${r.id}">Payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
       else if(r.reservation_status==='checked_in')actions='<span class="muted">See folio below</span>';
       return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(paid.pending)}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
     }).join('')||'<tr><td colspan="9">No reservations found.</td></tr>';
@@ -151,7 +159,8 @@
       const ch=charges.filter(x=>x.stay_id===s.id&&x.charge_status==='active').reduce((a,x)=>a+Number(x.total_amount),0);
       const pay=folioPayments.filter(x=>x.stay_id===s.id&&x.payment_status==='confirmed').reduce((a,x)=>a+Number(x.amount),0);
       const due=Math.max(0,ch-pay);
-      return `<tr><td>${esc(g.full_name||'Guest')} / Room ${esc(room.room_number||'—')}</td><td>${esc(s.stay_number||s.id.slice(0,8))}</td><td>${money(ch)}</td><td>${money(pay)}</td><td class="${due>0?'danger':'good'}">${money(due)}</td><td><button class="secondary" data-action="charge" data-id="${s.id}">Add charge</button> <button class="secondary" data-action="folioPay" data-id="${s.id}">Record payment</button> <button class="gold" data-action="checkout" data-id="${s.reservation_id}">Check out</button></td></tr>`;
+      const folioActions=['owner','manager','receptionist'].includes(role)?`<button class="secondary" data-action="charge" data-id="${s.id}">Add charge</button> <button class="secondary" data-action="folioPay" data-id="${s.id}">Record payment</button> <button class="gold" data-action="checkout" data-id="${s.reservation_id}">Check out</button>`:'Read only';
+      return `<tr><td>${esc(g.full_name||'Guest')} / Room ${esc(room.room_number||'—')}</td><td>${esc(s.stay_number||s.id.slice(0,8))}</td><td>${money(ch)}</td><td>${money(pay)}</td><td class="${due>0?'danger':'good'}">${money(due)}</td><td>${folioActions}</td></tr>`;
     }).join('')||'<tr><td colspan="6">No guests currently checked in.</td></tr>';
 
     const fp=folioPayments.filter(p=>p.payment_status==='pending');
