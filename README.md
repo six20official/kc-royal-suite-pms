@@ -22,7 +22,7 @@ Single-property hotel management system for K&C Royal Suite, Abule Egba / Oja-Ob
 - [x] Database foundation migration added.
 - [x] Role-permissions migration added: Owner, Manager, Receptionist and Auditor.
 - [x] Central shift-closure table and validation RPC added.
-- [ ] Apply migrations 002 and 003 in Supabase SQL Editor.
+- [x] Apply migrations 002 and 003 in Supabase SQL Editor.
 - [x] Create the initial Owner Auth user and matching `staff_profiles` row (`KC001`, `owner`).
 - [ ] Create the remaining staff accounts through the Owner-controlled workflow.
 - [x] Replace the temporary local PIN login with Supabase Auth and profile-based roles.
@@ -31,7 +31,7 @@ Single-property hotel management system for K&C Royal Suite, Abule Egba / Oja-Ob
 - [ ] Add IndexedDB write queue and conflict-safe background synchronisation.
 - [ ] Verify end-to-end offline/online behaviour on desktop and mobile.
 
-**Not yet ready for live hotel transactions.** The current HTML still uses browser-local storage and temporary local PIN login. The PWA shell can cache the app for offline reopening, but cross-device cloud synchronisation is not active yet. The central shift-closure RPC will only enforce the bill check once payment and settlement records are synchronised to Supabase.
+**Not yet ready for live hotel transactions.** Supabase Auth is now used for staff sign-in, but payment, settlement and shift records still use browser-local storage. The PWA shell can cache the app for offline reopening, but cross-device cloud synchronisation is not active yet. The central shift-closure RPC will only enforce the bill check once payment and settlement records are synchronised to Supabase.
 
 ## Supabase configuration
 
@@ -41,12 +41,7 @@ The public publishable key is stored in `js/config.js`. A publishable key is int
 
 ## Database setup
 
-The foundation migration `202612090001_kc_pms_foundation.sql` was previously applied.
-
-Run the remaining migrations in this exact order in the Supabase SQL Editor:
-
-1. `supabase/migrations/202612090002_kc_role_permissions.sql`
-2. `supabase/migrations/202612090003_shift_closure_controls.sql`
+The foundation migration `202612090001_kc_pms_foundation.sql` and migrations 002 and 003 have been applied successfully in Supabase.
 
 Migration 002 sets the supported staff roles to `owner`, `manager`, `receptionist` and `auditor`. Migration 003 creates the central shift-closure ledger and the `kc_close_shift` RPC. The RPC rejects closure when synced payment records still have an outstanding balance after synced settlements are applied. It also prevents duplicate closure records for the same shift ID and writes an audit entry.
 
@@ -56,7 +51,7 @@ The RPC expects synced records to use:
 
 **Important:** the application-to-Supabase record synchronisation and the Close Shift button integration are not implemented yet. Until those are complete and tested, the central RPC is database groundwork—not a live enforcement guarantee. Do not use it as the only shift-control safeguard yet.
 
-Create the initial Owner Auth user and link it to one `staff_profiles` row with role `owner`. The owner can then manage the remaining staff. Do not enable public staff self-registration.
+The initial Owner Auth user and matching `staff_profiles` row have been created. Do not enable public staff self-registration.
 
 ## Run locally
 
