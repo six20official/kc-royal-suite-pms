@@ -53,6 +53,11 @@ create policy "staff read guest folio payments" on public.guest_folio_payments
 for select to authenticated using (public.kc_current_role() in ('owner','manager','receptionist','auditor'));
 
 grant select on public.guest_folio_charges, public.guest_folio_payments to authenticated;
+
+-- The existing RLS policies on these six normalized tables already permit authenticated staff to read rows.
+-- Grant the SQL privilege required for those policies to take effect; keep direct writes blocked.
+grant select on public.guests, public.rooms, public.reservations, public.payments,
+  public.guest_stays, public.housekeeping_tasks to authenticated;
 revoke insert, update, delete on public.guest_folio_charges, public.guest_folio_payments from anon, authenticated;
 
 -- Full accommodation payment is mandatory. Only confirmed accommodation payment types count.
