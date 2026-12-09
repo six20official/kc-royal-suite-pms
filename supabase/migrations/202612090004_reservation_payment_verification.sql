@@ -54,8 +54,32 @@ for select to authenticated using (public.kc_current_role() in ('owner','manager
 
 grant select on public.guest_folio_charges, public.guest_folio_payments to authenticated;
 
--- The existing RLS policies on these six normalized tables already permit authenticated staff to read rows.
--- Grant the SQL privilege required for those policies to take effect; keep direct writes blocked.
+-- Limit normalized-table reads to authenticated users mapped to an active PMS staff profile.
+drop policy if exists "Authenticated staff can view guest stays" on public.guest_stays;
+create policy "Authenticated staff can view guest stays" on public.guest_stays
+for select to authenticated using (public.kc_current_role() in ('owner','manager','receptionist','auditor'));
+
+drop policy if exists "Authenticated staff can view guests" on public.guests;
+create policy "Authenticated staff can view guests" on public.guests
+for select to authenticated using (public.kc_current_role() in ('owner','manager','receptionist','auditor'));
+
+drop policy if exists "Authenticated staff can view housekeeping" on public.housekeeping_tasks;
+create policy "Authenticated staff can view housekeeping" on public.housekeeping_tasks
+for select to authenticated using (public.kc_current_role() in ('owner','manager','receptionist','auditor'));
+
+drop policy if exists "Authenticated staff can view payments" on public.payments;
+create policy "Authenticated staff can view payments" on public.payments
+for select to authenticated using (public.kc_current_role() in ('owner','manager','receptionist','auditor'));
+
+drop policy if exists "Authenticated staff can view reservations" on public.reservations;
+create policy "Authenticated staff can view reservations" on public.reservations
+for select to authenticated using (public.kc_current_role() in ('owner','manager','receptionist','auditor'));
+
+drop policy if exists "Authenticated staff can view rooms" on public.rooms;
+create policy "Authenticated staff can view rooms" on public.rooms
+for select to authenticated using (public.kc_current_role() in ('owner','manager','receptionist','auditor'));
+
+-- Grant the SQL privilege required for those staff-only RLS policies to take effect; keep direct writes blocked.
 grant select on public.guests, public.rooms, public.reservations, public.payments,
   public.guest_stays, public.housekeeping_tasks to authenticated;
 revoke insert, update, delete on public.guest_folio_charges, public.guest_folio_payments from anon, authenticated;
