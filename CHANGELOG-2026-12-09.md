@@ -1,20 +1,31 @@
-# K&C Royal Suite PMS — controlled fixes (9 December 2026)
+# K&C Royal Suite PMS — controlled updates (9 December 2026)
 
-This working revision preserves the existing UI, embedded historical records, room list, room rates, Supabase configuration, and migration files.
+## Existing application fixes
 
-## Fixes applied
-- New accommodation and accommodation-plus-swimming receipts are blocked when the recorded payment amount is zero. The alert explains that a reservation alone does not authorise check-in.
-- Accommodation room occupancy is no longer inferred from a zero-payment receipt.
-- Debt settlement now accepts a partial amount, validates that it is greater than zero and does not exceed the outstanding balance, and records the remaining balance.
-- Shift closures now write the closed state under the same staff ID key used when the shift was opened. The closure history also records the staff ID.
-- Shift closure awaits Supabase sign-out and clears both login fields.
+- Accommodation receipts with zero recorded payment are blocked.
+- Room occupancy is no longer inferred from a zero-payment receipt.
+- Debt settlement accepts a validated partial amount.
+- Shift closure records the staff ID consistently and clears login fields after sign-out.
+- Existing interface, embedded historical records, room list/rates and Supabase configuration are preserved.
 
-## Important limitations not addressed in this pass
-- Reservation and check-in are not yet separate first-class workflows in the interface/database.
-- Payments, guest records, settlements, and shift history still use browser localStorage; they are not yet synchronised to Supabase.
-- The close-shift button still uses the browser-side outstanding-bill check; it does not yet call the database `kc_close_shift` RPC.
-- Bank transfer and POS payments are recorded but are not independently verified by a payment provider.
-- This is a source-code revision only; it has not been deployed or tested against the live Supabase project or physical receipt printer.
+## New database workflow prepared — migration 004
 
-## Safety
-Keep a copy of the previous project ZIP and export the existing payment history before replacing the deployed version. Apply and test this revision in a separate staging copy first.
+Added `supabase/migrations/202612090004_reservation_payment_verification.sql` on the feature branch.
+
+- Separate reservation records; a reservation does not occupy a room.
+- Rejects overlapping reserved or checked-in room/date ranges.
+- Payment entries distinguish Cash (recorded received) from POS and Bank Transfer (pending verification).
+- Only Owner/Manager can review POS or Bank Transfer, and cannot approve a payment they submitted.
+- Verified accommodation payments must cover 100% of the accommodation amount before check-in.
+- Check-out is separate and does not mark the room available; housekeeping clearance remains required.
+- New records are protected by database role checks and audit entries.
+
+## Not yet completed
+
+- Migration 004 has not been applied to the live Supabase project.
+- The existing HTML interface has not yet been connected to the new reservation/payment RPCs.
+- Existing payments, settlements and shift records still use browser localStorage.
+- Existing close-shift interface is not yet connected to the central database RPC.
+- Housekeeping clearance and live end-to-end testing remain outstanding.
+
+**This is not yet ready for live hotel transactions.** Do not assume the new database rules are active until migration 004 is applied and the interface integration is completed and tested.
