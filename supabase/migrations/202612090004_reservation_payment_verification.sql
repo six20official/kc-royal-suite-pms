@@ -122,7 +122,7 @@ begin
   if p_checkin_date is null or p_checkout_date is null or p_checkout_date <= p_checkin_date then
     raise exception 'Check-out date must be after check-in date.';
   end if;
-  if p_checkin_date < current_date then raise exception 'A reservation cannot start in the past.'; end if;
+  if p_checkin_date < (now() at time zone 'Africa/Lagos')::date then raise exception 'A reservation cannot start in the past.'; end if;
   if coalesce(p_adults,0) < 1 or coalesce(p_children,0) < 0 then
     raise exception 'Enter valid adult and child counts.';
   end if;
@@ -153,12 +153,12 @@ begin
   insert into public.reservations(
     reservation_code,guest_id,room_id,check_in_date,check_out_date,
     adults,children,nightly_rate,number_of_nights,total_amount,
-    reservation_status,booking_source,notes,created_by
+    reservation_status,booking_source,notes
   ) values (
     v_code,v_guest,v_room.id,p_checkin_date,p_checkout_date,
     p_adults,p_children,v_room.nightly_rate,v_nights,
     round(v_room.nightly_rate * v_nights,2),
-    'pending','walk_in',nullif(trim(p_notes),''),v_staff
+    'pending','walk_in',nullif(trim(p_notes),'')
   ) returning id into v_id;
 
   insert into public.pms_audit_log(record_type,record_key,action,actor_id,after_data)
@@ -312,7 +312,7 @@ begin
   if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to check in guests.'; end if;
   select * into v_res from public.reservations where id=p_reservation_id for update;
   if not found or v_res.reservation_status not in ('pending','confirmed') then raise exception 'Reservation is not eligible for check-in.'; end if;
-  if current_date < v_res.check_in_date or current_date >= v_res.check_out_date then raise exception 'Check-in is outside the reservation dates.'; end if;
+  if (now() at time zone 'Africa/Lagos')::date < v_res.check_in_date or (now() at time zone 'Africa/Lagos')::date >= v_res.check_out_date then raise exception 'Check-in is outside the reservation dates.'; end if;
   select * into v_room from public.rooms where id=v_res.room_id for update;
   if v_room.occupancy_status <> 'vacant' or v_room.housekeeping_status <> 'ready' or not v_room.is_active then
     raise exception 'CHECK-IN BLOCKED: room must be vacant, active and housekeeping-ready.';
