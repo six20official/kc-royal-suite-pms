@@ -3,13 +3,23 @@
 create extension if not exists pgcrypto;
 
 create table if not exists public.staff_profiles (
-  user_id uuid primary key references auth.users(id) on delete restrict,
-  staff_name text not null,
+  id uuid primary key default gen_random_uuid(),
+  staff_id text not null unique,
+  full_name text not null,
   role text not null check (role in ('receptionist','manager','admin')),
-  active boolean not null default true,
+  is_active boolean not null default true,
+  auth_user_id uuid unique references auth.users(id) on delete restrict,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Upgrade the existing K&C staff table without dropping or replacing staff rows.
+alter table public.staff_profiles
+  add column if not exists auth_user_id uuid references auth.users(id) on delete restrict;
+create unique index if not exists staff_profiles_auth_user_id_uidx
+  on public.staff_profiles(auth_user_id)
+  where auth_user_id is not null;
+
 
 create table if not exists public.pms_records (
   id uuid primary key default gen_random_uuid(),
@@ -53,7 +63,7 @@ returns text language sql stable security definer
 set search_path = public
 as $$
   select role from public.staff_profiles
-  where user_id = auth.uid() and active = true
+  where auth_user_id = auth.uid() and is_active = true
   limit 1
 $$;
 
@@ -73,7 +83,7 @@ alter table public.pms_refund_requests enable row level security;
 drop policy if exists "staff read own profile" on public.staff_profiles;
 create policy "staff read own profile" on public.staff_profiles
 for select to authenticated
-using (user_id = auth.uid() or public.kc_is_manager());
+using (auth_user_id = auth.uid() or public.kc_is_manager());
 
 drop policy if exists "managers manage staff profiles" on public.staff_profiles;
 create policy "managers manage staff profiles" on public.staff_profiles
