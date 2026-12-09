@@ -19,13 +19,13 @@ Single-property hotel management system for K&C Royal Suite, Abule Egba / Oja-Ob
 - [x] Role-permissions and central shift-closure migrations.
 - [x] Additive reservation/payment verification database migration prepared (004).
 - [ ] Apply migration 004 in Supabase SQL Editor and test the RPCs.
-- [ ] Connect the PMS interface to reservation creation, payment submission, manager approval and check-in/check-out RPCs.
+- [x] Add a reservation interface connected to the reservation, payment submission, manager approval and check-in/check-out RPCs (pending live migration/application testing).
 - [ ] Synchronise existing receipts, settlements and shifts to Supabase.
 - [ ] Connect Close Shift to the central shift-closure RPC.
 - [ ] Add IndexedDB write queue and conflict-safe background synchronisation.
 - [ ] Complete housekeeping clearance workflow and end-to-end device testing.
 
-**Not yet ready for live hotel transactions.** The current PMS screen still saves operational receipts and shifts in browser localStorage. Migration 004 adds secure database workflows, but it has not yet been applied to the live Supabase project and the current screen is not yet connected to these workflows. Do not treat this database migration as an active live check-in control until it has been applied and the interface integration has been tested.
+**Not yet ready for live hotel transactions.** The current PMS screen still saves legacy operational receipts and shifts in browser localStorage. Migration 004 adds secure database workflows and the new reservation panel is connected to those workflows, but migration 004 has not yet been applied to the live Supabase project. Do not treat this database migration as an active live check-in control until it has been applied and the interface integration has been tested.
 
 ## Reservation and payment rules in migration 004
 
