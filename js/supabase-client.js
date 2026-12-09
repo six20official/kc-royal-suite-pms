@@ -1,6 +1,5 @@
 // This module exposes the Supabase client for the HTML application.
-// Data synchronisation and staff authentication are enabled only after the SQL migration
-// and staff accounts have been configured.
+// Supabase Auth is active for staff sign-in. Operational record synchronisation is a separate unfinished step.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const config = window.KC_SUPABASE_CONFIG;
 if (!config?.url || !config?.publishableKey) {
