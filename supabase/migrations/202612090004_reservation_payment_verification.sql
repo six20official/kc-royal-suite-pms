@@ -215,7 +215,7 @@ begin
     when lower(p_payment_method) in ('transfer','bank transfer','bt') then 'transfer'
     else null end;
   if v_method is null then raise exception 'Choose Cash, POS, Moniepoint or BT transfer.'; end if;
-  if v_method in ('transfer','money_point_transfer') and p_transfer_channel not in ('Moniepoint','BT') then
+  if v_method in ('transfer','money_point_transfer') and coalesce(p_transfer_channel,'') not in ('Moniepoint','BT') then
     raise exception 'Select Moniepoint or BT as the transfer channel.';
   end if;
   if v_method not in ('transfer','money_point_transfer') and nullif(trim(p_transfer_channel),'') is not null then
@@ -343,7 +343,8 @@ begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
   if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to add guest charges.'; end if;
   if p_amount is null or p_amount<=0 or coalesce(p_quantity,0)<=0 then raise exception 'Enter a valid amount and quantity.'; end if;
-  if p_charge_type not in ('restaurant','swimming','room_service','mini_bar','other','damage') then raise exception 'Invalid guest charge type.'; end if;
+  if coalesce(p_charge_type,'') not in ('restaurant','swimming','room_service','mini_bar','other','damage') then raise exception 'Invalid guest charge type.'; end if;
+  if nullif(trim(p_description),'') is null then raise exception 'Enter a description for this charge.'; end if;
   if not exists(select 1 from public.guest_stays where id=p_stay_id and stay_status='checked_in') then raise exception 'Guest stay is not active.'; end if;
   insert into public.guest_folio_charges(stay_id,charge_type,description,quantity,unit_amount,created_by)
   values(p_stay_id,p_charge_type,trim(p_description),p_quantity,p_amount,v_staff) returning id into v_id;
@@ -361,12 +362,15 @@ language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
-declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_method text; v_status text; v_id uuid;
+declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_method text; v_status text; v_id uuid; v_charges numeric(14,2); v_recorded numeric(14,2);
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
   if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to receive guest payments.'; end if;
   if p_amount is null or p_amount<=0 then raise exception 'Payment must be greater than zero.'; end if;
   if not exists(select 1 from public.guest_stays where id=p_stay_id and stay_status='checked_in') then raise exception 'Guest stay is not active.'; end if;
+  select coalesce(sum(total_amount),0) into v_charges from public.guest_folio_charges where stay_id=p_stay_id and charge_status='active';
+  select coalesce(sum(amount),0) into v_recorded from public.guest_folio_payments where stay_id=p_stay_id and payment_status in ('pending','confirmed');
+  if v_recorded + p_amount > v_charges + 0.009 then raise exception 'Folio payment exceeds current guest charges or remaining balance.'; end if;
   v_method:=case lower(p_payment_method) when 'cash' then 'cash' when 'pos' then 'pos' when 'transfer' then 'transfer' when 'bank transfer' then 'transfer' when 'moniepoint' then 'money_point_transfer' when 'money_point_transfer' then 'money_point_transfer' else null end;
   if v_method is null then raise exception 'Choose Cash, POS, Moniepoint or BT transfer.'; end if;
   if v_method in ('transfer','money_point_transfer') and p_transfer_channel not in ('Moniepoint','BT') then raise exception 'Select Moniepoint or BT transfer channel.'; end if;
