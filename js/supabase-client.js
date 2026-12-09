@@ -7,7 +7,7 @@ if (!config?.url || !config?.publishableKey) {
   console.warn("K&C PMS Supabase configuration is missing.");
 } else {
   window.kcSupabase = createClient(config.url, config.publishableKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: true }
   });
   window.dispatchEvent(new CustomEvent("kc:supabase-ready"));
 }
