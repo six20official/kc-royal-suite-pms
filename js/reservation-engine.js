@@ -254,14 +254,11 @@
       if(!stays.length) await refresh();
       const room=rooms.find(x=>String(x.room_number)===String(receipt.room));
       if(!room) return true;
-      const guestName=String(receipt.guest).trim().toLowerCase();
-      const active=stays.find(s=>{
-        if(s.stay_status!=='checked_in' || s.room_id!==room.id) return false;
-        const g=guests.find(x=>x.id===s.guest_id);
-        return String(g?.full_name||'').trim().toLowerCase()===guestName;
-      });
+      await refresh();
+      const active=stays.find(s=>s.stay_status==='checked_in' && s.room_id===room.id);
       if(active){
-        alert('This guest is already checked in. Please use the In-house Guest Folio above to record restaurant, swimming and other charges or payments. The legacy receipt was not saved, so the guest balance remains accurate.');
+        const registeredGuest=guests.find(x=>x.id===active.guest_id)?.full_name||'the registered guest';
+        alert('Room '+receipt.room+' is occupied by '+registeredGuest+'. Use the In-house Guest Folio above to record restaurant, swimming and other charges or payments. The legacy receipt was not saved, so the guest balance remains accurate.');
         return false;
       }
       return true;
