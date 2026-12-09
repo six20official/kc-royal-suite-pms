@@ -134,25 +134,42 @@ with check (
   and status in ('approved','rejected')
 );
 
+create or replace function public.kc_prepare_pms_record()
+returns trigger language plpgsql
+set search_path = public
+as $
+begin
+  if tg_op = 'UPDATE' then
+    new.updated_at = now();
+    new.sync_version = old.sync_version + 1;
+  else
+    new.updated_at = now();
+    new.sync_version = 1;
+  end if;
+  return new;
+end;
+$;
+
 create or replace function public.kc_audit_pms_record()
 returns trigger language plpgsql security definer
 set search_path = public
-as $$
+as $
 begin
   if tg_op = 'INSERT' then
     insert into public.pms_audit_log(record_type,record_key,action,actor_id,after_data)
     values(new.record_type,new.record_key,'insert',auth.uid(),to_jsonb(new));
-    return new;
   elsif tg_op = 'UPDATE' then
     insert into public.pms_audit_log(record_type,record_key,action,actor_id,before_data,after_data)
     values(new.record_type,new.record_key,'update',auth.uid(),to_jsonb(old),to_jsonb(new));
-    new.updated_at = now();
-    new.sync_version = old.sync_version + 1;
-    return new;
   end if;
   return null;
 end;
-$$;
+$;
+
+drop trigger if exists trg_kc_prepare_pms_record on public.pms_records;
+create trigger trg_kc_prepare_pms_record
+before insert or update on public.pms_records
+for each row execute function public.kc_prepare_pms_record();
 
 drop trigger if exists trg_kc_audit_pms_record on public.pms_records;
 create trigger trg_kc_audit_pms_record
