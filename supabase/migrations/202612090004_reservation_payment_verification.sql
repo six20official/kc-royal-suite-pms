@@ -320,7 +320,7 @@ begin
   if v_paid + 0.009 < v_res.total_amount then raise exception 'CHECK-IN BLOCKED: full accommodation payment is not verified.'; end if;
 
   insert into public.guest_stays(reservation_id,guest_id,room_id,expected_check_out,checked_in_by)
-  values (v_res.id,v_res.guest_id,v_res.room_id,(v_res.check_out_date::timestamp at time zone 'Africa/Lagos'),v_staff)
+  values (v_res.id,v_res.guest_id,v_res.room_id,((v_res.check_out_date::timestamp + time '12:00') at time zone 'Africa/Lagos'),v_staff)
   returning id into v_stay;
   update public.reservations set reservation_status='checked_in',updated_at=now() where id=p_reservation_id;
   update public.rooms set occupancy_status='occupied' where id=v_res.room_id;
@@ -373,7 +373,7 @@ begin
   if v_recorded + p_amount > v_charges + 0.009 then raise exception 'Folio payment exceeds current guest charges or remaining balance.'; end if;
   v_method:=case lower(p_payment_method) when 'cash' then 'cash' when 'pos' then 'pos' when 'transfer' then 'transfer' when 'bank transfer' then 'transfer' when 'moniepoint' then 'money_point_transfer' when 'money_point_transfer' then 'money_point_transfer' else null end;
   if v_method is null then raise exception 'Choose Cash, POS, Moniepoint or BT transfer.'; end if;
-  if v_method in ('transfer','money_point_transfer') and p_transfer_channel not in ('Moniepoint','BT') then raise exception 'Select Moniepoint or BT transfer channel.'; end if;
+  if v_method in ('transfer','money_point_transfer') and coalesce(p_transfer_channel,'') not in ('Moniepoint','BT') then raise exception 'Select Moniepoint or BT transfer channel.'; end if;
   if v_method not in ('transfer','money_point_transfer') and nullif(trim(p_transfer_channel),'') is not null then raise exception 'Transfer channel only applies to transfers.'; end if;
   v_status:=case when v_method='cash' then 'confirmed' else 'pending' end;
   insert into public.guest_folio_payments(receipt_number,stay_id,amount,payment_method,transfer_channel,transaction_reference,payment_status,received_by,verified_by,verified_at,payment_notes)
