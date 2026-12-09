@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K&C ROYAL SUITE — Hotel Management</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17263b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#202124;background:#f3f5f7}
+*{box-sizing:border-box}body{margin:0;padding:20px}.app{max-width:1100px;margin:auto}
+header{background:#252a31;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0}
+header h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#e5c77b}
+main{background:#fff;padding:22px;border-radius:0 0 12px 12px;box-shadow:0 4px 18px #0001}
+.notice{background:#fff8df;border:1px solid #eedb9a;padding:12px;border-radius:8px;font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd0d7;border-radius:6px;font:inherit;background:#fff}
+.field{min-width:0}.span3{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+button{border:0;border-radius:7px;padding:11px 16px;font-weight:700;cursor:pointer;background:#252a31;color:white}
+button.secondary{background:#e7e9ed;color:#252a31}button.gold{background:#b58a2a;color:#fff}
+h2{font-size:18px;margin:22px 0 12px}.summary{background:#f6f7f8;border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.summary small{display:block;color:#5e6671;margin-bottom:4px}.summary strong{font-size:18px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e4e6e9}th{background:#f4f5f6}
+.tablewrap{overflow:auto}.muted{color:#606770;font-size:12px}
+@media(max-width:700px){body{padding:8px}.grid{grid-template-columns:1fr 1fr}.summary{grid-template-columns:1fr}.span3{grid-column:1/-1}}
+@media print{
+ @page{size:80mm auto;margin:3mm}
+ body{padding:0;background:#fff}.app,header,main{display:none!important}
+ #receipt{display:block!important;width:72mm;margin:0 auto;font:12px Arial,sans-serif;color:#000}
+ #receipt h1{text-align:center;font-size:17px;margin:0 0 4px}#receipt .center{text-align:center}
+ #receipt .line{border-top:1px dashed #000;margin:8px 0}
+ #receipt .pair{display:flex;justify-content:space-between;gap:8px;margin:4px 0}
+ #receipt .total{font-weight:bold;font-size:14px}
+}
+#receipt{display:none}
+#settlementModal{display:none;position:fixed;inset:0;z-index:10000;background:#11182799;align-items:center;justify-content:center;padding:16px}
+#settlementModal .modalbox{width:min(440px,100%);background:#fff;border-radius:12px;padding:20px;box-shadow:0 16px 48px #0004}
+#settlementModal h2{margin:0 0 8px}#settlementModal .field{margin:14px 0}#settlementModal .modalactions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#settlementModal .muted{line-height:1.5}
+
+.roomdash{margin:4px 0 22px;padding:16px;border:1px solid #e6e0d2;border-radius:12px;background:#fbfaf7}
+.roomdash h2{margin:0 0 12px;color:#252a31}.roomcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.roomcard{background:#fff;border:1px solid #e6e6e6;border-radius:9px;padding:12px}
+.roomcard small{display:block;color:#606770;margin-bottom:5px}.roomcard strong{font-size:22px;color:#252a31}
+.roomdash table{background:#fff}.roomstatus{font-weight:700}.occupied{color:#a15c00}.vacant{color:#18794e}
+
+
+
+
+.panel{margin:22px 0;padding:16px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}.panel h2{margin-top:0}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff1d6;color:#805500;font-weight:700;font-size:12px}.good{color:#18794e;font-weight:700}.danger{color:#b42318;font-weight:700}
+@media(max-width:700px){.roomcards{grid-template-columns:1fr 1fr}}
+
+
+/* Premium compact K&C operations interface */
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#182334;background:#eef1f5}
+body{padding:14px;background:linear-gradient(135deg,#edf1f6 0%,#f8f7f3 100%)}
+.app{max-width:1240px}
+header{background:linear-gradient(115deg,#101d31,#263a55);padding:17px 22px;border-radius:14px 14px 0 0;box-shadow:0 8px 22px #14243b22}
+header h1{font-size:22px;letter-spacing:.8px}
+header p{font-size:12px;letter-spacing:.25px;color:#e8c878}
+#connectionStatus{float:right;color:#fff;font-size:11px;font-weight:700;margin-top:5px}
+#connectionStatus.offline{color:#ffd27a}
+main{padding:18px 20px 22px;border-radius:0 0 14px 14px;box-shadow:0 12px 34px #17263b12}
+.notice{padding:9px 12px;margin-bottom:12px;border-radius:9px;font-size:11px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+label{font-size:11px;color:#425168;margin-bottom:5px}
+input,select,textarea{padding:9px 10px;border:1px solid #d8dee7;border-radius:8px;font-size:13px;min-height:38px}
+input:focus,select:focus{outline:2px solid #d8b45f55;border-color:#b58a2a}
+.actions{gap:8px;margin:12px 0}
+button{border-radius:8px;padding:9px 13px;font-size:12px;transition:transform .15s ease,box-shadow .15s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 5px 12px #16243a18}
+button.gold{background:linear-gradient(135deg,#b58a2a,#d1ad5e)}
+h2{font-size:15px;margin:14px 0 9px;color:#1c2c43}
+.summary{background:transparent;padding:0;gap:9px}
+.summary>div{background:linear-gradient(135deg,#f6f8fb,#fff);border:1px solid #e5eaf0;border-radius:10px;padding:12px}
+.summary small{font-size:10px}.summary strong{font-size:16px;color:#1c2c43}
+.roomdash{padding:13px;margin:0 0 13px;background:linear-gradient(135deg,#fbfaf6,#fff);border-color:#e9e2d2}
+.roomdash h2{margin:0 0 9px}
+.roomcards{gap:8px}
+.roomcard{border:1px solid #e8ebef;border-radius:10px;padding:10px;box-shadow:0 3px 9px #1d2c4010}
+.roomcard small{font-size:10px}.roomcard strong{font-size:20px;color:#1c2c43}
+.panel,.todayPanel{margin:13px 0;padding:13px;border:1px solid #e5eaf0;border-radius:11px;background:#fff;box-shadow:0 4px 14px #14243b08}
+.todayHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.todayHead h2{margin:0 0 3px;font-size:17px}.todayHead p{margin:0}
+.todayCount{display:flex;align-items:center;gap:8px;background:#f7f3e8;border:1px solid #eee3c7;padding:8px 12px;border-radius:9px;color:#6e5318}
+.todayCount strong{font-size:20px}.todayCount span{font-size:10px;font-weight:700}
+table{font-size:11px;margin-top:8px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf0f3;white-space:nowrap}
+th{background:#f5f7fa;color:#526176;font-size:10px;text-transform:uppercase;letter-spacing:.35px}
+tbody tr:hover{background:#fafbfd}
+.emptyToday{text-align:center;padding:18px;color:#7b8796}
+.compactDetails{margin-top:8px}
+.compactDetails>summary{cursor:pointer;font-size:12px;font-weight:700;color:#34465e;padding:9px 11px;background:#f5f7fa;border:1px solid #e7ebf0;border-radius:8px;list-style:none}
+.compactDetails>summary::-webkit-details-marker{display:none}
+.compactDetails>summary:after{content:"＋";float:right;color:#a17a24}
+.compactDetails[open]>summary:after{content:"−"}
+
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{padding:6px}.grid{grid-template-columns:1fr 1fr}main{padding:12px}.roomcards{grid-template-columns:repeat(2,minmax(0,1fr))}.todayHead{align-items:flex-start}.todayCount{padding:6px 8px}.todayCount strong{font-size:17px}}
+
+
+/* Expanded visual room activity board */
+.roomdash{padding:18px;margin:10px 0 16px;background:linear-gradient(145deg,#f9fafc,#fff);border:1px solid #dfe5ed;border-radius:15px}
+.roomdash h2{font-size:18px;margin:0 0 13px;color:#192b43}
+.roomLegend{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 2px 10px;font-size:11px;color:#536176}
+.roomLegend>span{display:inline-flex;align-items:center;gap:6px}
+.legendDot,.roomState i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.occupiedDot,.isOccupied .roomState i{background:#d99a37}
+.availableDot,.isAvailable .roomState i{background:#24956a}
+.roomActivityGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.roomTile{min-width:0;min-height:116px;padding:11px 12px;border:1px solid #e4e9ef;border-left:4px solid #24956a;border-radius:11px;background:#fff;box-shadow:0 3px 10px #172b4409;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s ease,box-shadow .15s ease}
+.roomTile:hover{transform:translateY(-2px);box-shadow:0 7px 17px #172b4417}
+.roomTile.isOccupied{border-left-color:#d99a37;background:linear-gradient(145deg,#fffaf1,#fff)}
+.roomTileTop{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.roomNumber{font-size:19px;font-weight:800;letter-spacing:.2px;color:#1c2e47}
+.roomState{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.25px;color:#25805f}
+.isOccupied .roomState{color:#9a6418}
+.roomCategory{font-size:10px;color:#68768a;margin-top:3px}
+.roomGuest{font-size:11px;font-weight:650;color:#27384e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:8px 0 7px}
+.roomTileBottom{display:flex;justify-content:space-between;gap:5px;align-items:center;border-top:1px solid #edf0f3;padding-top:7px;font-size:9px;color:#7b8796}
+.roomTileBottom strong{font-size:10px;color:#42536a}
+.roomTile.isOccupied .roomTileBottom strong{color:#986518}
+@media(max-width:950px){.roomActivityGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.roomActivityGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.roomTile{padding:9px;min-height:108px}}
+@media(max-width:480px){.roomActivityGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<div id="loginScreen" style="max-width:420px;margin:8vh auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 18px #0001">
+<h1 style="margin-top:0">K&C HOTEL</h1><h2 style="margin-top:8px">Staff Login</h2>
+<p class="muted">Choose your staff account and enter your PIN.</p>
+<div class="field"><label for="loginStaff">Staff account</label><select id="loginStaff"><option value="Staff 1">Staff 1</option><option value="Staff 2">Staff 2</option></select></div>
+<div class="field" style="margin-top:12px"><label for="loginPin">PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="Enter PIN"></div>
+<div class="actions"><button type="button" id="loginBtn">Log in</button></div>
+<p id="loginError" style="color:#b00020;font-size:13px"></p>
+<p class="muted">First-use PINs: Staff 1 = 1234; Staff 2 = 5678. Change these before using for real payments.</p>
+</div>
+<div class="app" id="mainApp" style="display:none">
+<header><h1>K&C HOTEL</h1><p>Guest Payment & Receipt System <span id="activeStaff" style="float:right;color:#fff"></span><span id="connectionStatus">● Checking connection</span></p></header>
+<main>
+<section class="roomdash" id="roomActivity">
+ <h2>Room Activity Dashboard</h2>
+ <div class="roomcards">
+  <div class="roomcard"><small>Total configured rooms</small><strong id="roomTotal">23</strong></div>
+  <div class="roomcard"><small>Occupied (receipt-based)</small><strong id="roomOccupied">0</strong></div>
+  <div class="roomcard"><small>Available (estimated)</small><strong id="roomAvailable">23</strong></div>
+  <div class="roomcard"><small>Active guest records</small><strong id="activeGuests">0</strong></div>
+ </div>
+ <div class="roomLegend"><span><i class="legendDot occupiedDot"></i> Occupied</span><span><i class="legendDot availableDot"></i> Available</span><span class="muted">Select the room cards for a quick occupancy overview.</span></div>
+ <div class="roomActivityGrid" id="roomActivityGrid"></div>
+ <details class="compactDetails">
+ <summary>View room activity table</summary>
+ <p class="muted">Status is estimated from saved accommodation receipts and their check-in/check-out dates. It is not a live DS668 or front-desk room-status connection.</p>
+ <div class="tablewrap"><table><thead><tr><th>Room</th><th>Category</th><th>Status</th><th>Guest</th><th>Expected checkout</th></tr></thead><tbody id="roomActivityRows"></tbody></table></div>
+</details>
+</section>
+<div class="notice"><b>System note:</b> Payment receipts are separate from DS668 door-card encoding. Keep regular payment-history backups.</div>
+<form id="paymentForm">
+<div class="grid">
+<div class="field"><label for="serviceType">Payment type *</label><select id="serviceType"><option value="Accommodation">Accommodation</option><option value="Swimming">Swimming</option><option value="Accommodation + Swimming">Accommodation + Swimming</option><option value="Money Point Transfer">Money Point Transfer</option></select></div>
+<div class="field"><label for="serviceAmount">Swimming/service fee (₦)</label><input id="serviceAmount" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="guest">Guest name *</label><input id="guest" required autocomplete="name"></div>
+<div class="field"><label for="room">Room number *</label><select id="room" required><option value="">Select room</option><optgroup label="Standard — ₦35,000/night"><option>104</option><option>105</option><option>113</option></optgroup><optgroup label="Deluxe — ₦40,000/night"><option>101</option><option>102</option><option>103</option><option>106</option><option>107</option><option>108</option><option>109</option><option>110</option><option>111</option><option>112</option><option>114</option><option>117</option><option>118</option><option>119</option></optgroup><optgroup label="Classic Suite — ₦45,000/night"><option>115</option><option>116</option></optgroup><optgroup label="Executive — ₦50,000/night"><option>121</option><option>122</option><option>123</option><option>124</option></optgroup></select><div class="muted" id="roomCategory">Choose a room to fill its category and rate.</div></div>
+<div class="field"><label for="receiptDate">Payment date *</label><input id="receiptDate" type="date" required></div>
+<div class="field"><label for="checkin">Check-in date</label><input id="checkin" type="date"></div>
+<div class="field"><label for="checkout">Check-out date (12:00 noon)</label><input id="checkout" type="date" readonly></div>
+<div class="field"><label for="nights">Paid nights</label><input id="nights" type="number" min="1" step="1" value="1"></div>
+<div class="field"><label for="rate">Room rate per night (₦) *</label><input id="rate" type="number" min="0" step="0.01" required value="0"></div>
+<div class="field"><label for="other">Other charges (₦)</label><input id="other" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="discount">Discount (₦)</label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="paid">Amount paid now (₦) *</label><input id="paid" type="number" min="0" step="0.01" required value="0"></div>
+<div class="field"><label for="method">Payment method</label><select id="method"><option>Cash</option><option>Transfer</option><option>POS</option><option>Money Point Transfer</option></select></div>
+<div class="field"><label for="reference">Payment reference (optional)</label><input id="reference"></div>
+<div class="field"><label for="staff">Received by</label><input id="staff"></div>
+<div class="field span3"><label for="notes">Notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
+</div>
+</form>
+<h2>Payment summary</h2>
+<div class="summary">
+<div><small>Accommodation + other charges</small><strong id="totalDisplay">₦0.00</strong></div>
+<div><small>Amount paid now</small><strong id="paidDisplay">₦0.00</strong></div>
+<div><small>Balance after this payment*</small><strong id="balanceDisplay">₦0.00</strong></div>
+</div>
+<p class="muted">*Balance is calculated from the entered stay total minus this payment only. For later instalments, enter the previous total paid in the “Amount paid now” field only if it represents the cumulative total; otherwise use payment history and calculate outstanding balance carefully. This starter version stores each receipt as a separate payment record.</p>
+<div class="actions">
+<button type="button" class="gold" id="printBtn">Save payment & Print receipt</button>
+<button type="button" class="secondary" id="saveBtn">Save without printing</button>
+<button type="button" class="secondary" id="newBtn">New receipt</button>
+<button type="button" class="secondary" id="exportBtn">Export payment history (CSV)</button>
+<button type="button" class="secondary" id="changePinBtn">Change my PIN</button>
+<button type="button" class="secondary" id="logoutBtn">Log out</button>
+</div>
+<section class="todayPanel">
+ <div class="todayHead"><div><h2>Today's Transactions</h2><p class="muted">Daily view · <span id="todayTransactionDate"></span></p></div><div class="todayCount"><strong id="todayTransactionCount">0</strong><span>Transactions today</span></div></div>
+<div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Guest</th><th>Room</th><th>Total</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead><tbody id="history"></tbody></table></div>
+</section>
+<p class="muted">Previous dates remain saved in the full CSV export. Use Export payment history (CSV) to keep a separate backup. This is not an accounting system and does not verify bank transfers or card encoding.</p>
+<section class="panel" id="settlementPanel"><details class="compactDetails"><summary>Outstanding accommodation balances</summary><p class="muted">Record part-payments or final settlements against an original accommodation receipt. Each settlement is retained as a separate transaction.</p><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Guest</th><th>Room</th><th>Original total</th><th>Paid / settled</th><th>Outstanding</th><th>Action</th></tr></thead><tbody id="debtRows"></tbody></table></div></details></section>
+<section class="panel" id="shiftPanel"><h2>Shift Account Closure</h2><div class="summary"><div><small>Current shift</small><strong id="shiftStatus">Not started</strong></div><div><small>Transactions</small><strong id="shiftCount">0</strong></div><div><small>Shift total received</small><strong id="shiftTotal">₦0.00</strong></div></div><p class="muted">At the end of each shift, the logged-in staff member should review and close their own shift. The next staff member can then log in and start a fresh shift.</p><div class="actions"><button type="button" class="gold" id="closeShiftBtn">Close my shift & print summary</button></div><details class="compactDetails"><summary>View previous shift closures</summary><div class="tablewrap"><table><thead><tr><th>Closed by</th><th>Opened</th><th>Closed</th><th>Transactions</th><th>Total received</th><th>Cash</th><th>Transfer</th><th>POS</th><th>Money Point Transfer</th></tr></thead><tbody id="shiftHistoryRows"></tbody></table></div></details></section>
+</main>
+</div>
+<div id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementTitle">
+ <div class="modalbox">
+  <h2 id="settlementTitle">Record debt settlement</h2><p class="muted" id="settlementDetails"></p>
+  <div class="field"><label for="settlementAmount">Amount received (₦) *</label><input id="settlementAmount" type="text" readonly aria-readonly="true"></div>
+  <div class="field"><label for="settlementMethod">Mode of payment *</label><select id="settlementMethod" required><option value="">Select mode of payment</option><option value="Cash">Cash</option><option value="Transfer">Bank Transfer</option><option value="POS">POS</option><option value="Money Point Transfer">Money Point Transfer</option></select></div>
+  <div class="field"><label for="settlementReference">Payment reference (optional)</label><input id="settlementReference" type="text" placeholder="Transaction ID / reference"></div>
+  <div class="modalactions"><button type="button" class="secondary" id="cancelSettlement">Cancel</button><button type="button" class="gold" id="confirmSettlement">Save settlement</button></div>
+ </div>
+</div>
+<div id="receipt"></div>
+<script>
+const $=id=>document.getElementById(id);
+const fields=['serviceType','serviceAmount','guest','room','receiptDate','checkin','checkout','nights','rate','other','discount','paid','method','reference','staff','notes','settlementOf','shiftId'];
+let currentStaff='';
+let activeShift=null;
+const SHIFT_KEY='kcHotelActiveShifts';
+const SHIFT_HISTORY_KEY='kcHotelShiftClosures';
+const SETTLEMENT_KEY='kcHotelDebtSettlements';
+const defaultPins={'Staff 1':'1234','Staff 2':'5678'};
+function getPins(){try{return {...defaultPins,...JSON.parse(localStorage.getItem('kcHotelStaffPins')||'{}')}}catch(e){return {...defaultPins}}}
+function readJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch(e){return fallback}}
+function getActiveShifts(){return readJson(SHIFT_KEY,{})}
+function getShiftHistory(){return readJson(SHIFT_HISTORY_KEY,[])}
+function getSettlements(){return readJson(SETTLEMENT_KEY,[])}
+function startShift(who){const all=getActiveShifts();let sh=all[who];if(!sh||sh.closed){sh={id:'SH-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),staff:who,openedAt:new Date().toISOString(),closed:false};all[who]=sh;localStorage.setItem(SHIFT_KEY,JSON.stringify(all));}return sh}
+function login(){const who=$('loginStaff').value,pin=$('loginPin').value,pins=getPins();if(pin!==pins[who]){$('loginError').textContent='Incorrect PIN. Try again.';return}currentStaff=who;activeShift=startShift(who);$('loginScreen').style.display='none';$('mainApp').style.display='block';$('activeStaff').textContent='Logged in: '+who;$('staff').value=who;$('loginPin').value='';$('loginError').textContent='';renderRoomActivity();renderShiftPanel();renderDebts();} 
+$('loginBtn').addEventListener('click',login);
+$('loginPin').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('logoutBtn').addEventListener('click',()=>{currentStaff='';activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPin').value='';});
+$('changePinBtn').addEventListener('click',()=>{if(!currentStaff)return;const pins=getPins();const oldPin=prompt('Enter current PIN for '+currentStaff);if(oldPin===null)return;if(oldPin!==pins[currentStaff]){alert('Current PIN is incorrect.');return}const newPin=prompt('Enter a new PIN (4–8 digits):');if(newPin===null)return;if(!/^\d{4,8}$/.test(newPin)){alert('PIN must contain 4–8 digits.');return}pins[currentStaff]=newPin;localStorage.setItem('kcHotelStaffPins',JSON.stringify(pins));alert('PIN changed for '+currentStaff+'.');});
+const money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=new Date(); $('receiptDate').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const roomInfo={
+ '101':['Deluxe',40000],'102':['Deluxe',40000],'103':['Deluxe',40000],
+ '104':['Standard',35000],'105':['Standard',35000],
+ '106':['Deluxe',40000],'107':['Deluxe',40000],'108':['Deluxe',40000],
+ '109':['Deluxe',40000],'110':['Deluxe',40000],'111':['Deluxe',40000],
+ '112':['Deluxe',40000],'113':['Standard',35000],'114':['Deluxe',40000],
+ '115':['Classic Suite',45000],'116':['Classic Suite',45000],
+ '117':['Deluxe',40000],'118':['Deluxe',40000],'119':['Deluxe',40000],
+ '121':['Executive',50000],'122':['Executive',50000],'123':['Executive',50000],'124':['Executive',50000]
+};
+function localDateString(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+function updateCheckout(){const ci=$('checkin').value;if(!ci)return;const n=Math.max(1,parseInt($('nights').value||'1',10));const d=new Date(ci+'T12:00:00');d.setDate(d.getDate()+n);$('checkout').value=localDateString(d)}
+function applyRoom(){const info=roomInfo[$('room').value];if(info){$('rate').value=info[1];$('roomCategory').textContent=info[0]+' room — '+money(info[1])+' per night';}else{$('roomCategory').textContent='Choose a room to fill its category and rate.';}refresh()}
+function totals(){const type=$('serviceType').value;const nights=Math.max(1,Number($('nights').value)||1);const room=(type==='Swimming'||type==='Other')?0:(Number($('rate').value)||0)*nights;const service=(type==='Swimming'||type==='Other'||type==='Accommodation + Swimming')?(Number($('serviceAmount').value)||0):0;const discount=Math.max(0,Number($('discount')?.value)||0);const total=Math.max(0,room+service+(Number($('other').value)||0)-discount);const paid=Number($('paid').value)||0;return {total,paid,balance:total-paid,room,service,discount};}
+function refresh(){const t=totals();$('totalDisplay').textContent=money(t.total);$('paidDisplay').textContent=money(t.paid);$('balanceDisplay').textContent=money(t.balance);}
+fields.forEach(id=>{const el=$(id);if(el)el.addEventListener('input',refresh);});
+$('room').addEventListener('change',applyRoom);
+$('checkin').addEventListener('change',updateCheckout);
+$('nights').addEventListener('input',updateCheckout);
+$('serviceType').addEventListener('change',()=>{if($('serviceType').value==='Swimming'||$('serviceType').value==='Other'){$('rate').value='0';$('nights').value='1';}else if(roomInfo[$('room').value])applyRoom();refresh();});
+const IMPORTED_CSV_RECORDS=[{"receipt":"KC-20261029-001","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-002","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-003","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-004","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-005","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-006","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-007","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-008","date":"2026-10-29","serviceType":"Other","serviceAmount":3000.0,"guest":"okiki","room":"123","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":3000.0,"paid":3000.0,"balance":0.0,"method":"Cash","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261029-009","date":"2026-10-29","serviceType":"Accommodation","serviceAmount":0.0,"guest":"taiwo","room":"104","checkin":"2026-10-29","checkout":"2026-10-31","nights":2.0,"rate":35000.0,"other":0.0,"total":70000.0,"paid":85000.0,"balance":-15000.0,"method":"Transfer","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Standard"},{"receipt":"KC-20261029-010","date":"2026-10-29","serviceType":"Accommodation","serviceAmount":0.0,"guest":"taiwo","room":"104","checkin":"2026-10-29","checkout":"2026-10-31","nights":2.0,"rate":35000.0,"other":0.0,"total":70000.0,"paid":85000.0,"balance":-15000.0,"method":"Transfer","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Standard"},{"receipt":"KC-20261029-011","date":"2026-10-29","serviceType":"Accommodation","serviceAmount":0.0,"guest":"lateef","room":"122","checkin":"2026-10-29","checkout":"2026-10-30","nights":1.0,"rate":50000.0,"other":0.0,"total":50000.0,"paid":0.0,"balance":50000.0,"method":"Transfer","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-29T12:00:00.000Z","roomCategory":"Executive"},{"receipt":"KC-20261030-001","date":"2026-10-30","serviceType":"Accommodation","serviceAmount":0.0,"guest":"mr quareeb","room":"117","checkin":"2026-10-30","checkout":"2026-10-31","nights":1.0,"rate":40000.0,"other":0.0,"total":40000.0,"paid":0.0,"balance":40000.0,"method":"Transfer","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-30T12:00:00.000Z","roomCategory":"Deluxe"},{"receipt":"KC-20261030-002","date":"2026-10-30","serviceType":"Accommodation","serviceAmount":0.0,"guest":"mr quareeb","room":"117","checkin":"2026-10-30","checkout":"2026-10-31","nights":1.0,"rate":40000.0,"other":0.0,"total":40000.0,"paid":0.0,"balance":40000.0,"method":"Transfer","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-30T12:00:00.000Z","roomCategory":"Deluxe"},{"receipt":"KC-20261030-003","date":"2026-10-30","serviceType":"Accommodation","serviceAmount":0.0,"guest":"mr quareeb","room":"117","checkin":"2026-10-30","checkout":"2026-10-31","nights":1.0,"rate":40000.0,"other":0.0,"total":40000.0,"paid":0.0,"balance":40000.0,"method":"Transfer","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-30T12:00:00.000Z","roomCategory":"Deluxe"},{"receipt":"KC-20261030-004","date":"2026-10-30","serviceType":"Accommodation","serviceAmount":0.0,"guest":"mr george","room":"110","checkin":"2026-10-30","checkout":"2026-10-31","nights":1.0,"rate":40000.0,"other":0.0,"total":40000.0,"paid":0.0,"balance":40000.0,"method":"Transfer","reference":"","staff":"Staff 1","notes":"","createdAt":"2026-10-30T12:00:00.000Z","roomCategory":"Deluxe"}];
+function getRecords(){
+ let saved=[];
+ try{saved=JSON.parse(localStorage.getItem('kcHotelPayments')||'[]');if(!Array.isArray(saved))saved=[]}catch(e){saved=[]}
+ // Add the supplied historical CSV records once, matching by receipt number to avoid duplicate imports.
+ const seen=new Set(saved.map(r=>String(r.receipt||'')));
+ const merged=saved.slice();
+ IMPORTED_CSV_RECORDS.forEach(r=>{if(!seen.has(String(r.receipt||''))){merged.push(r);seen.add(String(r.receipt||''))}});
+ return merged;
+}
+function setRecords(r){localStorage.setItem('kcHotelPayments',JSON.stringify(r))}
+function initialiseImportedHistory(){
+ const merged=getRecords();
+ try{localStorage.setItem('kcHotelPayments',JSON.stringify(merged))}catch(e){/* Embedded records remain available for this session if storage is unavailable. */}
+}
+function exportSavedRecords(){const rs=getRecords();const cols=['receipt','date','serviceType','serviceAmount','guest','room','checkin','checkout','nights','rate','other','total','paid','balance','method','reference','staff','notes','settlementOf','shiftId'];const csv=[cols.join(','),...rs.map(r=>cols.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\\r\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='KC_Hotel_Payment_History_Backup.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+function markAutoCheckout(r){const key='kcHotelAutoCheckoutEvents';const events=readJson(key,[]);if(!events.some(e=>e.receipt===r.receipt)){events.push({receipt:r.receipt,guest:r.guest,room:r.room,dueAt:r.checkout+'T12:00:00',processedAt:new Date().toISOString(),status:'Auto checked out'});localStorage.setItem(key,JSON.stringify(events));}}
+function renderRoomActivity(){
+ const all=Object.keys(roomInfo).sort((a,b)=>Number(a)-Number(b));
+ const todayStr=localDateString(new Date());
+ const byRoom={};
+ getRecords().filter(r=>r.room && (r.serviceType==='Accommodation' || r.serviceType==='Accommodation + Swimming')).forEach(r=>{
+   const prior=byRoom[r.room]; if(!prior || String(r.createdAt||r.date)>String(prior.createdAt||prior.date)) byRoom[r.room]=r;
+ });
+ let occupied=0, guests=new Set(), rows=[], cards=[];
+ all.forEach(room=>{
+   const r=byRoom[room], now=new Date(), dueToday=!!(r && r.checkout===todayStr), beforeNoon=now.getHours()<12, active=!!(r && r.checkin && r.checkout && r.checkin<=todayStr && (r.checkout>todayStr || (dueToday && beforeNoon)));
+   if(r && dueToday && !beforeNoon) markAutoCheckout(r);
+   if(active){occupied++;guests.add(r.guest||'');}
+   const cat=(roomInfo[room]||['—'])[0];
+   rows.push(`<tr><td>${room}</td><td>${cat}</td><td class="roomstatus ${active?'occupied':'vacant'}">${active?'Occupied*':'Available*'}</td><td>${active?escapeHtml(r.guest||'—'):'—'}</td><td>${active?escapeHtml(r.checkout):'—'}</td></tr>`);
+   cards.push(`<article class="roomTile ${active?'isOccupied':'isAvailable'}"><div class="roomTileTop"><span class="roomNumber">${room}</span><span class="roomState"><i></i>${active?'Occupied':'Available'}</span></div><div class="roomCategory">${escapeHtml(cat)}</div><div class="roomGuest">${active?escapeHtml(r.guest||'Guest name not recorded'):'Ready for guest'}</div><div class="roomTileBottom">${active?`<span>Checkout</span><strong>${escapeHtml(r.checkout)}</strong>`:`<span>Room status</span><strong>Vacant</strong>`}</div></article>`);
+ });
+ $('roomActivityGrid').innerHTML=cards.join('');$('roomTotal').textContent=all.length;$('roomOccupied').textContent=occupied;$('roomAvailable').textContent=all.length-occupied;$('activeGuests').textContent=guests.size;
+ $('roomActivityRows').innerHTML=rows.join('');
+}
+
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nextReceipt(){const d=($('receiptDate').value||today.toISOString().slice(0,10)).replaceAll('-','');const n=getRecords().filter(r=>r.receipt.startsWith('KC-'+d)).length+1;return `KC-${d}-${String(n).padStart(3,'0')}`}
+function record(){if(!currentStaff){alert('Please log in first.');return null}if(!$('paymentForm').reportValidity())return null;const t=totals();if(t.paid<0||t.total<0){alert('Please check the amounts.');return null}
+return {receipt:nextReceipt(),serviceType:$('serviceType').value,serviceAmount:Number($('serviceAmount').value)||0,guest:$('guest').value.trim(),room:$('room').value.trim(),roomCategory:(roomInfo[$('room').value]||['',0])[0],date:$('receiptDate').value,checkin:$('checkin').value,checkout:$('checkout').value,nights:Math.max(1,Number($('nights').value)||1),rate:Number($('rate').value)||0,other:Number($('other').value)||0,discount:Number($('discount').value)||0,total:t.total,paid:t.paid,balance:t.balance,method:$('method').value,reference:$('reference').value.trim(),staff:currentStaff,shiftId:activeShift?.id||'',notes:$('notes').value.trim(),createdAt:new Date().toISOString()}}
+function receiptMarkup(r){return `<h1>K&C HOTEL</h1><div class="center">${escapeHtml(r.serviceType||'Accommodation')} PAYMENT RECEIPT</div><div class="line"></div><div><b>Receipt:</b> ${escapeHtml(r.receipt)}</div><div><b>Date:</b> ${escapeHtml(r.date)}</div><div><b>Guest:</b> ${escapeHtml(r.guest)}</div><div><b>Room:</b> ${escapeHtml(r.room)}</div>${r.checkin?`<div><b>Check-in:</b> ${escapeHtml(r.checkin)}</div>`:''}${r.checkout?`<div><b>Check-out:</b> ${escapeHtml(r.checkout)} at 12:00 noon</div>`:''}${r.roomCategory?`<div><b>Room category:</b> ${escapeHtml(r.roomCategory)}</div>`:''}<div><b>Nights:</b> ${r.nights}</div><div class="line"></div>${r.serviceType==='Swimming'||r.serviceType==='Other'?'':`<div class="pair"><span>Room (${r.nights} × ${money(r.rate)})</span><span>${money(r.nights*r.rate)}</span></div>`}${r.serviceAmount?`<div class="pair"><span>${escapeHtml(r.serviceType==='Swimming'?'Swimming fee':'Service fee')}</span><span>${money(r.serviceAmount)}</span></div>`:''}<div class="pair"><span>Other charges</span><span>${money(r.other)}</span></div>${Number(r.discount||0)>0?`<div class="pair"><span>Discount</span><span>-${money(r.discount)}</span></div>`:''}<div class="pair total"><span>Total charges</span><span>${money(r.total)}</span></div><div class="pair total"><span>Paid now</span><span>${money(r.paid)}</span></div><div class="pair"><span>Balance after payment*</span><span>${money(r.balance)}</span></div><div class="line"></div><div><b>Method:</b> ${escapeHtml(r.method)}</div>${r.reference?`<div><b>Reference:</b> ${escapeHtml(r.reference)}</div>`:''}${r.staff?`<div><b>Received by:</b> ${escapeHtml(r.staff)}</div>`:''}${r.notes?`<div><b>Notes:</b> ${escapeHtml(r.notes)}</div>`:''}<div class="line"></div><div class="center">Thank you for staying with us.</div><div class="center">Please keep this receipt.</div><div class="center" style="font-size:10px;margin-top:8px">*Balance based on this entry.</div>`}
+function outstandingFor(r){const settled=getSettlements().filter(x=>x.settlementOf===r.receipt).reduce((a,x)=>a+Number(x.amount||0),0);return Math.max(0,Number(r.balance??(Number(r.total||0)-Number(r.paid||0)))-settled)}
+function renderHistory(){
+ const todayStr=localDateString(new Date());
+ const rs=getRecords().filter(r=>(r.date||'')===todayStr).slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ $('history').innerHTML=rs.map(r=>{const bal=outstandingFor(r);return `<tr><td>${escapeHtml(r.receipt)}</td><td>${escapeHtml(r.guest)}</td><td>${escapeHtml(r.room||'—')}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${money(bal)}</td><td><button type="button" class="secondary" onclick="reprint('${r.receipt}')">Receipt</button></td></tr>`}).join('')||'<tr><td colspan="7" class="emptyToday">No transactions recorded today yet.</td></tr>';
+ const countEl=$('todayTransactionCount');if(countEl)countEl.textContent=rs.length;
+ const dateEl=$('todayTransactionDate');if(dateEl)dateEl.textContent=todayStr;
+}
+function renderDebts(){const rs=getRecords().filter(r=>r.serviceType==='Accommodation'||r.serviceType==='Accommodation + Swimming');const outstanding=rs.map(r=>({r,b:outstandingFor(r)})).filter(x=>x.b>0.009).reverse();$('debtRows').innerHTML=outstanding.map(x=>`<tr><td>${escapeHtml(x.r.receipt)}</td><td>${escapeHtml(x.r.guest)}</td><td>${escapeHtml(x.r.room)}</td><td>${money(x.r.total)}</td><td>${money(Number(x.r.total||0)-x.b)}</td><td class="danger">${money(x.b)}</td><td><button class="gold" type="button" onclick="settleDebt('${x.r.receipt}')">Record settlement</button></td></tr>`).join('')||'<tr><td colspan="7" class="good">No outstanding accommodation balances.</td></tr>'}
+let pendingSettlement=null;
+window.settleDebt=receiptId=>{if(!currentStaff){alert('Please log in to record a settlement.');return}const base=getRecords().find(r=>r.receipt===receiptId);if(!base)return;const due=outstandingFor(base);pendingSettlement={base,due};$('settlementDetails').textContent=`Guest: ${base.guest} | Room: ${base.room} | Receipt: ${base.receipt} | Outstanding: ${money(due)}`;$('settlementAmount').value=money(due);$('settlementMethod').value='';$('settlementReference').value='';$('settlementModal').style.display='flex';$('settlementAmount').focus()};
+function closeSettlementModal(){pendingSettlement=null;$('settlementModal').style.display='none'}
+$('cancelSettlement').addEventListener('click',closeSettlementModal);
+$('confirmSettlement').addEventListener('click',()=>{if(!pendingSettlement)return;const {base,due}=pendingSettlement;const amount=due;const method=$('settlementMethod').value;const ref=$('settlementReference').value.trim();if(!Number.isFinite(amount)||amount<=0){alert('There is no outstanding amount to settle.');return}if(!method){alert('Please select a mode of payment.');$('settlementMethod').focus();return}const settlement={receipt:'SET-'+Date.now(),settlementOf:base.receipt,serviceType:'Debt Settlement',date:localDateString(new Date()),guest:base.guest,room:base.room,total:0,paid:amount,balance:Math.max(0,due-amount),amount,method,reference:ref,staff:currentStaff,shiftId:activeShift?.id||'',createdAt:new Date().toISOString(),notes:'Settlement against '+base.receipt};const arr=getSettlements();arr.push(settlement);localStorage.setItem(SETTLEMENT_KEY,JSON.stringify(arr));const all=getRecords();all.push(settlement);setRecords(all);closeSettlementModal();renderHistory();renderDebts();renderShiftPanel();alert(`Settlement saved. Remaining balance: ${money(Math.max(0,due-amount))}`)});
+function shiftTransactions(){if(!activeShift)return [];return getRecords().filter(r=>r.shiftId===activeShift.id)}
+function renderShiftPanel(){const tx=shiftTransactions(),total=tx.reduce((a,r)=>a+Number(r.paid||0),0),by=m=>tx.filter(r=>String(r.method||'').toLowerCase()===m).reduce((a,r)=>a+Number(r.paid||0),0);$('shiftStatus').textContent=activeShift&&!activeShift.closed?'Open — '+currentStaff:'Not started';$('shiftCount').textContent=tx.length;$('shiftTotal').textContent=money(total);$('shiftHistoryRows').innerHTML=getShiftHistory().slice().reverse().map(c=>`<tr><td>${escapeHtml(c.staff)}</td><td>${new Date(c.openedAt).toLocaleString()}</td><td>${new Date(c.closedAt).toLocaleString()}</td><td>${c.count}</td><td>${money(c.total)}</td><td>${money(c.cash)}</td><td>${money(c.transfer)}</td><td>${money(c.pos)}</td></tr>`).join('')||'<tr><td colspan="8">No shifts closed yet.</td></tr>'}
+function closeMyShift(){if(!currentStaff||!activeShift){alert('No active shift to close.');return}const tx=shiftTransactions();const sum=m=>tx.filter(r=>String(r.method||'').toLowerCase()===m).reduce((a,r)=>a+Number(r.paid||0),0);const total=tx.reduce((a,r)=>a+Number(r.paid||0),0);const cash=sum('cash'),transfer=sum('transfer'),pos=sum('pos');const other=total-cash-transfer-pos;if(!confirm(`Close shift for ${currentStaff}?\nTransactions: ${tx.length}\nTotal received: ${money(total)}\nCash: ${money(cash)}\nTransfer: ${money(transfer)}\nPOS: ${money(pos)}\nOther: ${money(other)}\nThis will log you out so the next shift can begin.`))return;const closure={staff:currentStaff,shiftId:activeShift.id,openedAt:activeShift.openedAt,closedAt:new Date().toISOString(),count:tx.length,total,cash,transfer,pos,other,transactionReceipts:tx.map(r=>r.receipt)};const hist=getShiftHistory();hist.push(closure);localStorage.setItem(SHIFT_HISTORY_KEY,JSON.stringify(hist));const all=getActiveShifts();all[currentStaff]={...activeShift,closed:true,closedAt:closure.closedAt};localStorage.setItem(SHIFT_KEY,JSON.stringify(all));const printWin=window.open('','_blank','width=420,height=650');if(printWin){printWin.document.write(`<html><head><title>Shift Closure</title></head><body style="font:14px Arial;padding:20px"><h2>K&C HOTEL — SHIFT CLOSURE</h2><p>Staff: ${escapeHtml(currentStaff)}</p><p>Opened: ${new Date(closure.openedAt).toLocaleString()}</p><p>Closed: ${new Date(closure.closedAt).toLocaleString()}</p><hr><p>Transactions: ${closure.count}</p><h3>Total received: ${money(total)}</h3><p>Cash: ${money(cash)}</p><p>Transfer: ${money(transfer)}</p><p>POS: ${money(pos)}</p><p>Money Point Transfer: ${money(other)}</p><hr><p>Closed by: ${escapeHtml(currentStaff)}</p></body></html>`);printWin.document.close();printWin.focus();printWin.print()}currentStaff='';activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPin').value='';renderShiftPanel();alert('Shift closed. The next staff member can now log in.')} 
+$('closeShiftBtn').addEventListener('click',closeMyShift);
+function saveCurrent(print){const r=record();if(!r)return;const rs=getRecords();rs.push(r);try{setRecords(rs)}catch(e){alert('Could not save locally. Export/backup existing records and check browser storage settings.');return}$('receipt').innerHTML=receiptMarkup(r);renderHistory();renderRoomActivity();renderDebts();renderShiftPanel();if(print){window.print()}}
+window.reprint=receiptId=>{const r=getRecords().find(x=>x.receipt===receiptId);if(!r)return;$('receipt').innerHTML=receiptMarkup(r);window.print()};
+$('printBtn').onclick=()=>saveCurrent(true);$('saveBtn').onclick=()=>saveCurrent(false);
+$('newBtn').onclick=()=>{if(confirm('Clear the form for a new receipt? Saved payment history will remain.')){$('paymentForm').reset();$('receiptDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);refresh()}};
+$('exportBtn').onclick=()=>{const rs=getRecords();if(!rs.length){alert('No payment records to export yet.');return}const cols=['receipt','date','serviceType','serviceAmount','guest','room','checkin','checkout','nights','rate','other','total','paid','balance','method','reference','staff','notes','settlementOf','shiftId'];const csv=[cols.join(','),...rs.map(r=>cols.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='KC_Hotel_Payment_History.csv';a.click();URL.revokeObjectURL(a.href)};
+if(!$('checkin').value)$('checkin').value=localDateString(new Date());
+initialiseImportedHistory();updateCheckout();refresh();renderHistory();renderRoomActivity();renderDebts();renderShiftPanel();setInterval(()=>{if($('mainApp').style.display!=='none'){renderRoomActivity();}},60000);
+
+// PWA shell: caches the app shell for reopening when the device is offline.
+function updateConnectionStatus(){const el=$('connectionStatus');if(!el)return;const online=navigator.onLine;el.textContent=online?'● ONLINE':'● OFFLINE';el.classList.toggle('offline',!online);}
+window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('Service worker registration failed:',err)));}
+</script>
+</body>
+</html>
