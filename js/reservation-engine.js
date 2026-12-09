@@ -238,6 +238,30 @@
     finally{setBusy(false);}
   }
 
+  // Prevent the legacy browser-only receipt form from bypassing the cloud folio for an in-house guest.
+  window.kcBeforeLegacyReceiptSave = async function(receipt){
+    if(!receipt?.room || !receipt?.guest) return true;
+    try{
+      if(!stays.length) await refresh();
+      const room=rooms.find(x=>String(x.room_number)===String(receipt.room));
+      if(!room) return true;
+      const guestName=String(receipt.guest).trim().toLowerCase();
+      const active=stays.find(s=>{
+        if(s.stay_status!=='checked_in' || s.room_id!==room.id) return false;
+        const g=guests.find(x=>x.id===s.guest_id);
+        return String(g?.full_name||'').trim().toLowerCase()===guestName;
+      });
+      if(active){
+        alert('This guest is already checked in. Please use the In-house Guest Folio above to record restaurant, swimming and other charges or payments. The legacy receipt was not saved, so the guest balance remains accurate.');
+        return false;
+      }
+      return true;
+    }catch(error){
+      alert('Could not confirm whether this guest is checked in. The receipt was not saved. Please refresh and try again. '+(error?.message||''));
+      return false;
+    }
+  };
+
   function showError(e){
     const row=$('krReservationRows');if(row)row.innerHTML='<tr><td colspan="9">Could not load cloud reservations: '+esc(e.message)+' . Confirm migration 004 is applied after review.</td></tr>';
   }
