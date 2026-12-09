@@ -137,7 +137,7 @@ with check (
 create or replace function public.kc_prepare_pms_record()
 returns trigger language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if tg_op = 'UPDATE' then
     new.updated_at = now();
@@ -148,12 +148,12 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create or replace function public.kc_audit_pms_record()
 returns trigger language plpgsql security definer
 set search_path = public
-as $
+as $$
 begin
   if tg_op = 'INSERT' then
     insert into public.pms_audit_log(record_type,record_key,action,actor_id,after_data)
@@ -164,7 +164,7 @@ begin
   end if;
   return null;
 end;
-$;
+$$;
 
 drop trigger if exists trg_kc_prepare_pms_record on public.pms_records;
 create trigger trg_kc_prepare_pms_record
