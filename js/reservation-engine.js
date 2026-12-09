@@ -38,7 +38,7 @@
       <h2>Reservation register</h2>
       <div class="tablewrap"><table><thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Accommodation</th><th>Confirmed paid</th><th>Pending</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="9">Sign in to load reservations.</td></tr></tbody></table></div>
       <h2>Recent accommodation payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Reservation</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Verified by</th></tr></thead><tbody id="krPaymentHistoryRows"></tbody></table></div>\n      <details class="compactDetails"><summary>Pending accommodation POS / transfer verification</summary>
-        <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Amount</th><th>Method</th><th>Reference</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krPendingRows"></tbody></table></div>
+        <div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Guest / room</th><th>Amount</th><th>Method / channel</th><th>Reference</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krPendingRows"></tbody></table></div>
       </details>
       <h2>In-house guest folios</h2>
       <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Stay</th><th>Extra charges</th><th>Confirmed paid</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="krFolioRows"><tr><td colspan="6">No in-house guests loaded.</td></tr></tbody></table></div>
@@ -155,8 +155,8 @@
     $('krPendingRows').innerHTML=pending.map(p=>{
       const r=reservations.find(x=>x.id===p.reservation_id),g=guestMap.get(r?.guest_id),room=roomMap.get(r?.room_id);
       const can=['owner','manager'].includes(role)&&p.received_by!==staffId;
-      return `<tr><td>${esc(g?.full_name||'Guest')} / ${esc(room?.room_number||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.transaction_reference||'—')}</td><td>${esc(p.received_by||'—')}</td><td>${can?`<button class="gold" data-action="verify" data-id="${p.id}">Verify</button> <button class="secondary" data-action="reject" data-id="${p.id}">Reject</button>`:'Awaiting another Manager / Owner'}</td></tr>`;
-    }).join('')||'<tr><td colspan="6">No pending accommodation payments.</td></tr>';
+      return `<tr><td>${esc(p.receipt_number||'—')}</td><td>${esc(g?.full_name||'Guest')} / ${esc(room?.room_number||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} <span class="muted">${esc(p.payment_notes||'')}</span></td><td>${esc(p.transaction_reference||'—')}</td><td>${esc(p.received_by||'—')}</td><td>${can?`<button class="gold" data-action="verify" data-id="${p.id}">Verify</button> <button class="secondary" data-action="reject" data-id="${p.id}">Reject</button>`:'Awaiting another Manager / Owner'}</td></tr>`;
+    }).join('')||'<tr><td colspan="7">No pending accommodation payments.</td></tr>';
 
     const active=stays.filter(s=>s.stay_status==='checked_in');
     $('krFolioRows').innerHTML=active.map(s=>{
@@ -266,9 +266,11 @@
       if(!room) return true;
       await refresh();
       const active=stays.find(s=>s.stay_status==='checked_in' && s.room_id===room.id);
-      if(active){
-        const registeredGuest=guests.find(x=>x.id===active.guest_id)?.full_name||'the registered guest';
-        alert('Room '+receipt.room+' is occupied by '+registeredGuest+'. Use the In-house Guest Folio above to record restaurant, swimming and other charges or payments. The legacy receipt was not saved, so the guest balance remains accurate.');
+      const receiptGuest=String(receipt.guest).trim().toLowerCase();
+      const linkedReservation=reservations.find(r=>r.room_id===room.id&&['pending','confirmed','checked_in'].includes(r.reservation_status)&&String(guests.find(g=>g.id===r.guest_id)?.full_name||'').trim().toLowerCase()===receiptGuest);
+      if(active||linkedReservation){
+        const registeredGuest=active?(guests.find(x=>x.id===active.guest_id)?.full_name||'the in-house guest'):(guests.find(g=>g.id===linkedReservation.guest_id)?.full_name||'the reserved guest');
+        alert('Room '+receipt.room+' is linked to '+registeredGuest+'. Use the Reservation Payment or Guest Folio controls above. The legacy receipt was not saved, so the cloud reservation and guest balance remain accurate.');
         return false;
       }
       return true;
