@@ -1,252 +1,255 @@
-// Reservation and payment verification UI. Requires migration 004 to be applied first.
+// K&C Royal Suite — reservation and guest folio workflow on existing Supabase tables.
 (() => {
   const $ = id => document.getElementById(id);
   const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const rooms = [
-    ['104','Standard',35000],['105','Standard',35000],['113','Standard',35000],
-    ...['101','102','103','106','107','108','109','110','111','112','114','117','118','119'].map(r=>[r,'Deluxe',40000]),
-    ['115','Classic Suite',45000],['116','Classic Suite',45000],
-    ...['121','122','123','124'].map(r=>[r,'Executive',50000])
-  ];
-  let activeReservation = null;
-  let busy = false;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let rooms=[], reservations=[], guests=[], payments=[], stays=[], charges=[], folioPayments=[], tasks=[];
+  let activeReservation=null, busy=false, role='', staffId=null, authId=null;
 
-  function mount() {
-    if ($('reservationEnginePanel')) return;
-    const anchor = $('paymentForm');
-    if (!anchor) return;
-    const section = document.createElement('section');
-    section.className = 'panel';
-    section.id = 'reservationEnginePanel';
-    section.innerHTML = `
-      <div class="todayHead"><div><h2>Reservations & Verified Check-in</h2><p class="muted">A reservation is not a check-in. Full accommodation payment must be verified before the guest enters the room.</p></div><span class="pill">Database controlled</span></div>
-      <div class="notice" style="margin-top:12px">This workflow becomes active only after migration 004 is applied in Supabase. It stores reservations and payment approvals in the database, separately from the older receipt form below.</div>
-      <details class="compactDetails" open>
-        <summary>Create a reservation</summary>
-        <form id="kcReservationForm" class="grid" style="margin-top:12px">
-          <div class="field"><label for="krGuest">Guest name *</label><input id="krGuest" required></div>
-          <div class="field"><label for="krPhone">Phone</label><input id="krPhone" inputmode="tel"></div>
-          <div class="field"><label for="krRoom">Room *</label><select id="krRoom" required><option value="">Select room</option>${rooms.map(r=>`<option value="${r[0]}" data-rate="${r[2]}">${r[0]} — ${r[1]} (${money(r[2])}/night)</option>`).join('')}</select></div>
-          <div class="field"><label for="krCheckin">Check-in date *</label><input id="krCheckin" type="date" required></div>
-          <div class="field"><label for="krCheckout">Check-out date *</label><input id="krCheckout" type="date" required></div>
-          <div class="field"><label for="krAmount">Accommodation total (₦) *</label><input id="krAmount" type="number" min="1" step="0.01" required></div>
-          <div class="field span3"><label for="krNotes">Reservation notes</label><textarea id="krNotes" rows="2"></textarea></div>
-          <div class="field span3"><button class="gold" id="krCreate" type="submit">Save reservation</button></div>
+  function client(){
+    if(!window.kcSupabase) throw new Error('Secure database connection is not ready. Refresh and sign in again.');
+    return window.kcSupabase;
+  }
+  function localDate(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+  function setBusy(v){busy=v;document.querySelectorAll('#reservationEnginePanel button').forEach(b=>b.disabled=v);}
+
+  function mount(){
+    if($('reservationEnginePanel') || !$('paymentForm')) return;
+    const section=document.createElement('section');
+    section.className='panel'; section.id='reservationEnginePanel';
+    section.innerHTML=`
+      <div class="todayHead"><div><h2>Reservations, Check-in & Guest Folio</h2><p class="muted">Reservations are separate from check-in. Full confirmed accommodation payment is required before check-in.</p></div><span class="pill">Cloud database</span></div>
+      <div class="notice" style="margin-top:10px">Use this Guest Folio for restaurant, swimming and other charges during an active stay. Old browser-only receipts are not automatically included in the cloud folio.</div>
+      <details class="compactDetails" open id="krCreateDetails">
+        <summary>Create reservation</summary>
+        <form id="krReservationForm" class="grid" style="margin-top:12px">
+          <div class="field"><label for="krGuest">Guest full name *</label><input id="krGuest" required></div>
+          <div class="field"><label for="krPhone">Phone number</label><input id="krPhone" inputmode="tel"></div>
+          <div class="field"><label for="krRoom">Room *</label><select id="krRoom" required><option value="">Loading rooms…</option></select></div>
+          <div class="field"><label for="krCheckin">Arrival date *</label><input id="krCheckin" type="date" required></div>
+          <div class="field"><label for="krCheckout">Departure date *</label><input id="krCheckout" type="date" required></div>
+          <div class="field"><label for="krAdults">Adults</label><input id="krAdults" type="number" min="1" value="1" required></div>
+          <div class="field"><label for="krChildren">Children</label><input id="krChildren" type="number" min="0" value="0" required></div>
+          <div class="field"><label for="krAmount">Accommodation total</label><input id="krAmount" readonly></div>
+          <div class="field span3"><label for="krNotes">Notes</label><textarea id="krNotes" rows="2"></textarea></div>
+          <div class="field span3"><button class="gold" type="submit" id="krCreate">Save reservation</button></div>
         </form>
       </details>
       <h2>Reservation register</h2>
-      <div class="tablewrap"><table><thead><tr><th>Reservation</th><th>Guest</th><th>Room</th><th>Stay</th><th>Accommodation</th><th>Verified paid</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="8">Sign in to load reservations.</td></tr></tbody></table></div>
-      <details class="compactDetails"><summary>Pending POS / Bank Transfer verification</summary>
-        <p class="muted">Only Owner or Manager can verify a transfer or POS payment. The person who submitted it cannot approve it.</p>
-        <div class="tablewrap"><table><thead><tr><th>Guest / Room</th><th>Amount</th><th>Method</th><th>Reference</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krPendingRows"><tr><td colspan="6">No pending approvals loaded.</td></tr></tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Accommodation</th><th>Confirmed paid</th><th>Pending</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="9">Sign in to load reservations.</td></tr></tbody></table></div>
+      <details class="compactDetails"><summary>Pending accommodation POS / transfer verification</summary>
+        <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Amount</th><th>Method</th><th>Reference</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krPendingRows"></tbody></table></div>
       </details>
-      <div id="krPaymentModal" style="display:none;position:fixed;inset:0;background:#10182799;z-index:11000;align-items:center;justify-content:center;padding:16px">
-        <form id="krPaymentForm" style="background:#fff;border-radius:12px;padding:20px;width:min(480px,100%);box-shadow:0 15px 45px #0004">
-          <h2 style="margin-top:0">Record reservation payment</h2><p class="muted" id="krPaymentFor"></p>
-          <div class="field"><label for="krPayAmount">Amount received (₦) *</label><input id="krPayAmount" type="number" min="1" step="0.01" required></div>
-          <div class="field"><label for="krPayMethod">Payment method *</label><select id="krPayMethod" required><option value="Cash">Cash</option><option value="POS">POS</option><option value="Bank Transfer">Bank Transfer</option></select></div>
-          <div class="field" id="krChannelWrap" style="display:none"><label for="krPayChannel">Transfer channel *</label><select id="krPayChannel"><option value="">Select channel</option><option>Moniepoint</option><option>BT</option></select></div>
-          <div class="field"><label for="krPayReference">Payment reference</label><input id="krPayReference"></div>
-          <div class="field"><label for="krEvidence">Evidence URL (optional)</label><input id="krEvidence" type="url" placeholder="https://..."></div>
-          <p class="muted">Cash is recorded as received. POS and Bank Transfer stay pending until a different Manager or Owner verifies them.</p>
-          <div class="actions"><button class="gold" type="submit">Submit payment</button><button class="secondary" type="button" id="krCancelPayment">Cancel</button></div>
-        </form>
-      </div>`;
-    anchor.insertAdjacentElement('beforebegin', section);
+      <h2>In-house guest folios</h2>
+      <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Stay</th><th>Extra charges</th><th>Confirmed paid</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="krFolioRows"><tr><td colspan="6">No in-house guests loaded.</td></tr></tbody></table></div>
+      <details class="compactDetails"><summary>Pending folio POS / transfer verification</summary>
+        <div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Amount</th><th>Method</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krFolioPendingRows"></tbody></table></div>
+      </details>
+      <details class="compactDetails"><summary>Housekeeping clearance</summary>
+        <p class="muted">A checked-out room stays unavailable until an Owner or Manager approves the inspection.</p>
+        <div class="tablewrap"><table><thead><tr><th>Room</th><th>Task status</th><th>Created</th><th>Action</th></tr></thead><tbody id="krHousekeepingRows"></tbody></table></div>
+      </details>
+    `;
+    $('paymentForm').insertAdjacentElement('beforebegin',section);
+    $('krReservationForm').addEventListener('submit',createReservation);
+    ['krRoom','krCheckin','krCheckout'].forEach(id=>$(id).addEventListener('change',updateAmount));
+    $('krReservationRows').addEventListener('click',reservationAction);
+    $('krPendingRows').addEventListener('click',event=>reviewTableAction(event,'accommodation'));
+    $('krFolioRows').addEventListener('click',folioAction);
+    $('krFolioPendingRows').addEventListener('click',event=>reviewTableAction(event,'folio'));
+    $('krHousekeepingRows').addEventListener('click',clearHousekeeping);
+    const today=new Date();
+    $('krCheckin').value=localDate(today);
+    $('krCheckout').value=localDate(new Date(today.getTime()+86400000));
+    loadRooms().catch(showError);
+  }
 
-    $('krRoom').addEventListener('change', updateAmount);
-    $('krCheckin').addEventListener('change', updateAmount);
-    $('krCheckout').addEventListener('change', updateAmount);
-    $('krReservationForm').addEventListener('submit', createReservation);
-    $('krPaymentForm').addEventListener('submit', submitPayment);
-    $('krPayMethod').addEventListener('change', () => {
-      $('krChannelWrap').style.display = $('krPayMethod').value === 'Bank Transfer' ? 'block' : 'none';
-      if ($('krPayMethod').value !== 'Bank Transfer') $('krPayChannel').value = '';
-    });
-    $('krCancelPayment').addEventListener('click', closePayment);
-    $('krReservationRows').addEventListener('click', reservationAction);
-    $('krPendingRows').addEventListener('click', reviewAction);
-    const today = new Date();
-    $('krCheckin').value = localDate(today);
-    $('krCheckout').value = localDate(new Date(today.getTime()+86400000));
+  async function loadRooms(){
+    const {data,error}=await client().from('rooms').select('id,room_number,room_type,nightly_rate,occupancy_status,housekeeping_status,is_active').eq('is_active',true).order('room_number');
+    if(error) throw error;
+    rooms=data||[];
+    $('krRoom').innerHTML='<option value="">Select room</option>'+rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.room_number)} — ${esc(r.room_type)} (${money(r.nightly_rate)}/night)</option>`).join('');
     updateAmount();
   }
-
-  function localDate(d) {
-    return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  function updateAmount(){
+    const room=rooms.find(r=>r.id===$('krRoom')?.value);
+    const start=new Date(($('krCheckin')?.value||'')+'T00:00:00');
+    const end=new Date(($('krCheckout')?.value||'')+'T00:00:00');
+    const nights=Math.round((end-start)/86400000);
+    $('krAmount').value=room&&nights>0?money(Number(room.nightly_rate)*nights):'';
   }
 
-  function updateAmount() {
-    const room = rooms.find(r=>r[0] === $('krRoom').value);
-    const start = new Date(($('krCheckin').value || '')+'T00:00:00');
-    const end = new Date(($('krCheckout').value || '')+'T00:00:00');
-    const nights = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime()) ? Math.round((end-start)/86400000) : 0;
-    if (room && nights > 0) $('krAmount').value = String(room[2]*nights);
-  }
-
-  function client() {
-    if (!window.kcSupabase) throw new Error('Secure database connection is not ready. Refresh and sign in again.');
-    return window.kcSupabase;
-  }
-
-  async function createReservation(event) {
-    event.preventDefault();
-    if (busy) return;
-    const room = rooms.find(r=>r[0] === $('krRoom').value);
-    const amount = Number($('krAmount').value);
-    if (!room || !$('krGuest').value.trim()) return alert('Enter a guest name and select a room.');
-    if (!$('krCheckin').value || !$('krCheckout').value || $('krCheckout').value <= $('krCheckin').value) return alert('Check-out must be after check-in.');
-    if (!Number.isFinite(amount) || amount <= 0) return alert('Enter a valid accommodation amount.');
-    const code = 'KCR-' + new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14);
+  async function createReservation(event){
+    event.preventDefault(); if(busy)return;
+    const room=rooms.find(r=>r.id===$('krRoom').value);
+    if(!room)return alert('Select a room.');
+    if(!$('krGuest').value.trim())return alert('Enter the guest name.');
+    if($('krCheckout').value<=$('krCheckin').value)return alert('Departure must be after arrival.');
+    const code='KCR-'+new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,5).toUpperCase();
     setBusy(true);
-    try {
-      const {error} = await client().rpc('kc_create_reservation',{
-        p_reservation_code:code,p_guest_name:$('krGuest').value.trim(),
-        p_guest_phone:$('krPhone').value.trim() || null,p_room_number:room[0],
-        p_checkin_date:$('krCheckin').value,p_checkout_date:$('krCheckout').value,
-        p_accommodation_amount:amount,p_notes:$('krNotes').value.trim() || null
+    try{
+      const {error}=await client().rpc('kc_create_reservation',{
+        p_reservation_code:code,p_guest_name:$('krGuest').value.trim(),p_guest_phone:$('krPhone').value.trim()||null,
+        p_room_number:room.room_number,p_checkin_date:$('krCheckin').value,p_checkout_date:$('krCheckout').value,
+        p_adults:Number($('krAdults').value||1),p_children:Number($('krChildren').value||0),p_notes:$('krNotes').value.trim()||null
       });
-      if (error) throw error;
-      $('kcReservationForm').reset();
-      $('krCheckin').value=localDate(new Date());
-      $('krCheckout').value=localDate(new Date(Date.now()+86400000));
-      updateAmount();
-      await refresh();
-      alert('Reservation saved: '+code+'. The room is not occupied until verified payment and check-in.');
-    } catch(e) { alert(e.message || 'Could not save reservation.'); }
-    finally { setBusy(false); }
+      if(error)throw error;
+      $('krReservationForm').reset();
+      $('krCheckin').value=localDate(new Date());$('krCheckout').value=localDate(new Date(Date.now()+86400000));$('krAdults').value='1';$('krChildren').value='0';updateAmount();
+      await refresh();alert('Reservation saved: '+code+'. The room is not occupied until check-in.');
+    }catch(e){alert(e.message||'Could not save reservation.');}
+    finally{setBusy(false);}
   }
 
-  function setBusy(on) {
-    busy=on;
-    ['krCreate'].forEach(id=>{if($(id))$(id).disabled=on});
-  }
-
-  async function refresh() {
-    if (!window.kcSupabase || !$('reservationEnginePanel')) return;
+  async function refresh(){
+    if(!window.kcSupabase||!$('reservationEnginePanel'))return;
     const c=client();
-    const [{data:reservations,error:rErr},{data:payments,error:pErr}] = await Promise.all([
-      c.from('pms_reservations').select('*').order('created_at',{ascending:false}).limit(100),
-      c.from('pms_reservation_payments').select('*').order('created_at',{ascending:false}).limit(500)
+    const results=await Promise.all([
+      c.from('reservations').select('*').order('created_at',{ascending:false}).limit(200),
+      c.from('guests').select('id,full_name,phone,guest_code'),
+      c.from('rooms').select('id,room_number,room_type,nightly_rate,occupancy_status,housekeeping_status,is_active'),
+      c.from('payments').select('id,reservation_id,amount,payment_type,payment_method,payment_status,transaction_reference,received_by,verified_by,payment_notes,created_at').order('created_at',{ascending:false}).limit(1000),
+      c.from('guest_stays').select('*').order('actual_check_in',{ascending:false}).limit(200),
+      c.from('guest_folio_charges').select('*').order('created_at',{ascending:false}).limit(1000),
+      c.from('guest_folio_payments').select('*').order('created_at',{ascending:false}).limit(1000),
+      c.from('housekeeping_tasks').select('*').order('created_at',{ascending:false}).limit(200)
     ]);
-    if (rErr) throw rErr;
-    if (pErr) throw pErr;
-    const profiles = window.kcCurrentProfile || null;
-    const role = profiles?.role || '';
-    const canOperate = ['owner','manager','receptionist'].includes(role);
-    const formDetails = $('kcReservationForm')?.closest('details');
-    if (formDetails) formDetails.style.display = canOperate ? '' : 'none';
-    const byReservation = new Map();
-    (payments||[]).forEach(p=>{
-      const a=byReservation.get(p.reservation_id)||{verified:0,pending:0};
-      if(p.status==='verified') a.verified+=Number(p.amount||0);
-      if(p.status==='pending') a.pending+=Number(p.amount||0);
-      byReservation.set(p.reservation_id,a);
+    for(const x of results)if(x.error)throw x.error;
+    [reservations,guests,rooms,payments,stays,charges,folioPayments,tasks]=results.map(x=>x.data||[]);
+    render();
+  }
+
+  function render(){
+    const guestMap=new Map(guests.map(g=>[g.id,g]));
+    const roomMap=new Map(rooms.map(r=>[r.id,r]));
+    const paidBy=new Map();
+    payments.forEach(p=>{
+      if(!['deposit','balance','settlement'].includes(p.payment_type))return;
+      const a=paidBy.get(p.reservation_id)||{confirmed:0,pending:0};
+      if(p.payment_status==='confirmed')a.confirmed+=Number(p.amount);
+      if(p.payment_status==='pending')a.pending+=Number(p.amount);
+      paidBy.set(p.reservation_id,a);
     });
-    $('krReservationRows').innerHTML = (reservations||[]).map(r=>{
-      const paid=byReservation.get(r.id)||{verified:0,pending:0};
-      let action='';
-      if(canOperate && r.status==='reserved') action=`<button class="secondary" data-action="pay" data-id="${r.id}">Record payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
-      else if(canOperate && r.status==='checked_in') action=`<button class="secondary" data-action="checkout" data-id="${r.id}">Check out</button>`;
-      return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(r.guest_name)}</td><td>${esc(r.room_number)}</td><td>${esc(r.checkin_date)} → ${esc(r.checkout_date)}</td><td>${money(r.accommodation_amount)}</td><td>${money(paid.verified)}${paid.pending?'<div class="muted">Pending: '+money(paid.pending)+'</div>':''}</td><td>${esc(r.status)}</td><td>${action||'—'}</td></tr>`;
-    }).join('') || '<tr><td colspan="8">No reservations found.</td></tr>';
-    const pending=(payments||[]).filter(p=>p.status==='pending' && p.payment_method!=='Cash');
-    const resMap=new Map((reservations||[]).map(r=>[r.id,r]));
-    $('krPendingRows').innerHTML = pending.map(p=>{
-      const r=resMap.get(p.reservation_id)||{};
-      const canReview=['owner','manager'].includes(role) && p.received_by!==window.kcAuthUserId;
-      return `<tr><td>${esc(r.guest_name||'Guest')} / ${esc(r.room_number||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} ${esc(p.transfer_channel||'')}</td><td>${esc(p.payment_reference||'—')}</td><td>${esc(p.received_by)}</td><td>${canReview?`<button class="gold" data-action="verify" data-id="${p.id}">Verify</button> <button class="secondary" data-action="reject" data-id="${p.id}">Reject</button>`:'Awaiting Manager / Owner'}</td></tr>`;
-    }).join('') || '<tr><td colspan="6">No pending POS or Bank Transfer payments.</td></tr>';
+    $('krReservationRows').innerHTML=reservations.map(r=>{
+      const g=guestMap.get(r.guest_id)||{}, room=roomMap.get(r.room_id)||{}, paid=paidBy.get(r.id)||{confirmed:0,pending:0};
+      let actions='';
+      if(['pending','confirmed'].includes(r.reservation_status))actions=`<button class="secondary" data-action="pay" data-id="${r.id}">Payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
+      else if(r.reservation_status==='checked_in')actions='<span class="muted">See folio below</span>';
+      return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(paid.pending)}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
+    }).join('')||'<tr><td colspan="9">No reservations found.</td></tr>';
+
+    const pending=payments.filter(p=>p.payment_status==='pending'&&p.payment_method!=='cash');
+    $('krPendingRows').innerHTML=pending.map(p=>{
+      const r=reservations.find(x=>x.id===p.reservation_id),g=guestMap.get(r?.guest_id),room=roomMap.get(r?.room_id);
+      const can=['owner','manager'].includes(role)&&p.received_by!==staffId;
+      return `<tr><td>${esc(g?.full_name||'Guest')} / ${esc(room?.room_number||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.transaction_reference||'—')}</td><td>${esc(p.received_by||'—')}</td><td>${can?`<button class="gold" data-action="verify" data-id="${p.id}">Verify</button> <button class="secondary" data-action="reject" data-id="${p.id}">Reject</button>`:'Awaiting another Manager / Owner'}</td></tr>`;
+    }).join('')||'<tr><td colspan="6">No pending accommodation payments.</td></tr>';
+
+    const active=stays.filter(s=>s.stay_status==='checked_in');
+    $('krFolioRows').innerHTML=active.map(s=>{
+      const g=guestMap.get(s.guest_id)||{},room=roomMap.get(s.room_id)||{};
+      const ch=charges.filter(x=>x.stay_id===s.id&&x.charge_status==='active').reduce((a,x)=>a+Number(x.total_amount),0);
+      const pay=folioPayments.filter(x=>x.stay_id===s.id&&x.payment_status==='confirmed').reduce((a,x)=>a+Number(x.amount),0);
+      const due=Math.max(0,ch-pay);
+      return `<tr><td>${esc(g.full_name||'Guest')} / Room ${esc(room.room_number||'—')}</td><td>${esc(s.stay_number||s.id.slice(0,8))}</td><td>${money(ch)}</td><td>${money(pay)}</td><td class="${due>0?'danger':'good'}">${money(due)}</td><td><button class="secondary" data-action="charge" data-id="${s.id}">Add charge</button> <button class="secondary" data-action="folioPay" data-id="${s.id}">Record payment</button> <button class="gold" data-action="checkout" data-id="${s.reservation_id}">Check out</button></td></tr>`;
+    }).join('')||'<tr><td colspan="6">No guests currently checked in.</td></tr>';
+
+    const fp=folioPayments.filter(p=>p.payment_status==='pending');
+    $('krFolioPendingRows').innerHTML=fp.map(p=>`<tr><td>${esc(p.receipt_number)}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} ${esc(p.transfer_channel||'')}</td><td>${esc(p.received_by)}</td><td>${['owner','manager'].includes(role)&&p.received_by!==staffId?`<button class="gold" data-action="verifyFolio" data-id="${p.id}">Verify</button> <button class="secondary" data-action="rejectFolio" data-id="${p.id}">Reject</button>`:'Awaiting another Manager / Owner'}</td></tr>`).join('')||'<tr><td colspan="5">No pending folio payments.</td></tr>';
+
+    const pendingTasks=tasks.filter(t=>t.task_status!=='ready');
+    $('krHousekeepingRows').innerHTML=pendingTasks.map(t=>{
+      const room=roomMap.get(t.room_id)||{};
+      return `<tr><td>${esc(room.room_number||'—')}</td><td>${esc(t.task_status)}</td><td>${esc(t.created_at||'')}</td><td>${['owner','manager'].includes(role)?`<button class="gold" data-action="clear" data-id="${t.id}">Approve ready</button>`:'Awaiting Manager / Owner'}</td></tr>`;
+    }).join('')||'<tr><td colspan="4">No rooms awaiting housekeeping clearance.</td></tr>';
+    $('krCreateDetails').style.display=['owner','manager','receptionist'].includes(role)?'':'none';
   }
 
-  async function reservationAction(event) {
-    const btn=event.target.closest('button[data-action]');
-    if(!btn || busy) return;
-    const {action,id}=btn.dataset;
-    try {
-      if(action==='pay') {
-        const {data,error}=await client().from('pms_reservations').select('*').eq('id',id).single();
-        if(error) throw error;
-        activeReservation=data;
-        $('krPaymentFor').textContent=data.reservation_code+' · '+data.guest_name+' · Room '+data.room_number;
-        $('krPayAmount').value='';
-        $('krPayMethod').value='Cash';
-        $('krPayChannel').value='';
-        $('krPayReference').value='';
-        $('krEvidence').value='';
-        $('krChannelWrap').style.display='none';
-        $('krPaymentModal').style.display='flex';
-      } else if(action==='checkin') {
-        if(!confirm('Check in this guest? The database will verify that 100% of accommodation charges have been paid and approved.')) return;
+  async function reservationAction(event){
+    const b=event.target.closest('button[data-action]');if(!b||busy)return;
+    const {action,id}=b.dataset;
+    try{
+      if(action==='pay'){
+        const r=reservations.find(x=>x.id===id);if(!r)return;
+        const amount=prompt('Enter accommodation payment amount (₦):');if(amount===null)return;
+        const method=prompt('Payment method: CASH, POS, MONIEPOINT or BT:','CASH');if(method===null)return;
+        const m=method.trim().toLowerCase();let channel=null;
+        if(['moniepoint','bt','transfer'].includes(m)){channel=m==='moniepoint'?'Moniepoint':'BT';}
+        const ref=prompt('Payment reference (optional):','');if(ref===null)return;
         setBusy(true);
-        const {error}=await client().rpc('kc_check_in_reservation',{p_reservation_id:id});
-        if(error) throw error;
-        await refresh(); alert('Guest checked in successfully.');
-      } else if(action==='checkout') {
-        if(!confirm('Confirm guest checkout? Room availability still requires housekeeping clearance.')) return;
-        setBusy(true);
-        const {error}=await client().rpc('kc_check_out_reservation',{p_reservation_id:id});
-        if(error) throw error;
-        await refresh(); alert('Guest checked out. Room is not marked available until housekeeping clears it.');
+        const {error}=await client().rpc('kc_submit_reservation_payment',{p_reservation_id:id,p_amount:Number(amount),p_payment_method:m,p_transfer_channel:channel,p_payment_reference:ref||null,p_notes:null});
+        if(error)throw error;await refresh();alert(m==='cash'?'Cash recorded as received.':'Payment is pending until another Owner or Manager verifies it.');
+      }else if(action==='checkin'){
+        if(!confirm('Check in this guest? The system will require 100% confirmed accommodation payment and a vacant, ready room.'))return;
+        setBusy(true);const {error}=await client().rpc('kc_check_in_reservation',{p_reservation_id:id});if(error)throw error;await refresh();alert('Guest checked in.');
       }
-    } catch(e) { alert(e.message || 'Action could not be completed.'); }
-    finally { setBusy(false); }
+    }catch(e){alert(e.message||'Action failed.');}
+    finally{setBusy(false);}
   }
 
-  function closePayment() { activeReservation=null; $('krPaymentModal').style.display='none'; }
+  async function folioAction(event){
+    const b=event.target.closest('button[data-action]');if(!b||busy)return;
+    const {action,id}=b.dataset;
+    try{
+      if(action==='charge'){
+        const type=prompt('Charge type: restaurant, swimming, room_service, mini_bar, other or damage:','restaurant');if(type===null)return;
+        const desc=prompt('Description of charge:','');if(desc===null||!desc.trim())return alert('Enter a description.');
+        const amount=prompt('Charge amount (₦):','');if(amount===null)return;
+        const qty=prompt('Quantity:','1');if(qty===null)return;
+        setBusy(true);const {error}=await client().rpc('kc_add_guest_folio_charge',{p_stay_id:id,p_charge_type:type.trim().toLowerCase(),p_description:desc.trim(),p_amount:Number(amount),p_quantity:Number(qty)});
+        if(error)throw error;await refresh();alert('Guest folio charge added.');
+      }else if(action==='folioPay'){
+        const amount=prompt('Amount received for guest folio (₦):','');if(amount===null)return;
+        const method=prompt('Payment method: CASH, POS, MONIEPOINT or BT:','CASH');if(method===null)return;
+        const m=method.trim().toLowerCase();let channel=null;if(['moniepoint','bt','transfer'].includes(m))channel=m==='moniepoint'?'Moniepoint':'BT';
+        const ref=prompt('Payment reference (optional):','');if(ref===null)return;
+        setBusy(true);const {error}=await client().rpc('kc_submit_guest_folio_payment',{p_stay_id:id,p_amount:Number(amount),p_payment_method:m,p_transfer_channel:channel,p_reference:ref||null,p_notes:null});
+        if(error)throw error;await refresh();alert(m==='cash'?'Cash folio payment recorded.':'Folio payment awaits verification by another Owner or Manager.');
+      }else if(action==='checkout'){
+        if(!confirm('Check out this guest? Checkout will be blocked if any guest folio charge remains unpaid. The room will then go to housekeeping.'))return;
+        setBusy(true);const {error}=await client().rpc('kc_check_out_reservation',{p_reservation_id:id});if(error)throw error;await refresh();alert('Guest checked out. Room is dirty and unavailable until housekeeping approval.');
+      }
+    }catch(e){alert(e.message||'Folio action failed.');}
+    finally{setBusy(false);}
+  }
 
-  async function submitPayment(event) {
-    event.preventDefault();
-    if(!activeReservation || busy) return;
-    const amount=Number($('krPayAmount').value);
-    const method=$('krPayMethod').value;
-    const channel=$('krPayChannel').value;
-    if(!Number.isFinite(amount)||amount<=0) return alert('Enter a payment amount greater than zero.');
-    if(method==='Bank Transfer'&&!channel) return alert('Select Moniepoint or BT.');
+  async function reviewTableAction(event,kind){
+    const b=event.target.closest('button[data-action]');if(!b||busy)return;
+    const action=b.dataset.action;const decision=action==='verify'?'confirmed':'voided';
+    const note=prompt(action==='verify'?'Optional verification note:':'Reason for rejecting this payment:','');if(note===null)return;
+    if(action==='reject'&&!note.trim())return alert('Enter a rejection reason.');
+    if(!confirm('Confirm '+(action==='verify'?'payment verification':'payment rejection')+'?'))return;
     setBusy(true);
-    try {
-      const {error}=await client().rpc('kc_submit_reservation_payment',{
-        p_reservation_id:activeReservation.id,p_amount:amount,p_payment_method:method,
-        p_transfer_channel:method==='Bank Transfer'?channel:null,
-        p_payment_reference:$('krPayReference').value.trim()||null,
-        p_evidence_url:$('krEvidence').value.trim()||null
-      });
-      if(error) throw error;
-      closePayment(); await refresh();
-      alert(method==='Cash'?'Cash payment recorded as received.':'Payment submitted and marked pending. A different Manager or Owner must verify it.');
-    } catch(e) { alert(e.message || 'Payment could not be submitted.'); }
-    finally { setBusy(false); }
+    try{
+      const fn=kind==='folio'?'kc_review_guest_folio_payment':'kc_review_reservation_payment';
+      const {error}=await client().rpc(fn,kind==='folio'?{p_payment_id:b.dataset.id,p_decision:decision,p_note:note.trim()||null}:{p_payment_id:b.dataset.id,p_decision:decision,p_note:note.trim()||null});
+      if(error)throw error;await refresh();alert('Payment review saved.');
+    }catch(e){alert(e.message||'Payment review failed.');}
+    finally{setBusy(false);}
   }
 
-  async function reviewAction(event) {
-    const btn=event.target.closest('button[data-action]');
-    if(!btn || busy) return;
-    const decision=btn.dataset.action;
-    if(!['verify','reject'].includes(decision)) return;
-    const note=prompt(decision==='verify'?'Optional verification note:':'Reason for rejecting this payment:','');
-    if(note===null) return;
-    if(decision==='reject'&&!note.trim()) return alert('Enter a reason for rejecting the payment.');
-    if(!confirm((decision==='verify'?'Verify':'Reject')+' this payment? This decision is retained in the audit history and cannot be silently changed.')) return;
+  async function clearHousekeeping(event){
+    const b=event.target.closest('button[data-action="clear"]');if(!b||busy)return;
+    const note=prompt('Inspection notes (optional):','');if(note===null)return;
+    if(!confirm('Approve this room as clean and ready for the next guest?'))return;
     setBusy(true);
-    try {
-      const {error}=await client().rpc('kc_review_reservation_payment',{
-        p_payment_id:btn.dataset.id,p_decision:decision==='verify'?'verified':'rejected',p_note:note.trim()||null
-      });
-      if(error) throw error;
-      await refresh();
-      alert('Payment '+(decision==='verify'?'verified':'rejected')+'.');
-    } catch(e) { alert(e.message || 'Payment review failed.'); }
-    finally { setBusy(false); }
+    try{const {error}=await client().rpc('kc_clear_housekeeping_task',{p_task_id:b.dataset.id,p_notes:note||null});if(error)throw error;await refresh();alert('Room marked ready.');}
+    catch(e){alert(e.message||'Housekeeping clearance failed.');}
+    finally{setBusy(false);}
   }
 
-  function esc(v) { return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function showError(e){
+    const row=$('krReservationRows');if(row)row.innerHTML='<tr><td colspan="9">Could not load cloud reservations: '+esc(e.message)+' . Confirm migration 004 is applied after review.</td></tr>';
+  }
 
-  window.addEventListener('kc:staff-ready', async e=>{
-    mount();
-    window.kcCurrentProfile=e.detail?.profile||null;
-    window.kcAuthUserId=e.detail?.userId||null;
-    try { await refresh(); } catch(err) { $('krReservationRows').innerHTML='<tr><td colspan="8">Database workflow unavailable: '+esc(err.message)+' — confirm migration 004 is applied.</td></tr>'; }
+  window.addEventListener('kc:staff-ready',async e=>{
+    mount();role=e.detail?.profile?.role||'';staffId=e.detail?.profile?.id||null;authId=e.detail?.userId||null;
+    try{await refresh();}catch(err){showError(err);}
   });
-  window.addEventListener('kc:staff-logout',()=>{if($('krReservationRows'))$('krReservationRows').innerHTML='<tr><td colspan="8">Sign in to load reservations.</td></tr>';});
+  window.addEventListener('kc:staff-logout',()=>{
+    role='';staffId=null;authId=null;
+    if($('krReservationRows'))$('krReservationRows').innerHTML='<tr><td colspan="9">Sign in to load reservations.</td></tr>';
+    if($('krFolioRows'))$('krFolioRows').innerHTML='<tr><td colspan="6">Sign in to load guest folios.</td></tr>';
+  });
   window.addEventListener('kc:supabase-ready',()=>mount());
 })();
