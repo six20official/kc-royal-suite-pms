@@ -339,15 +339,16 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
-declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_id uuid;
+as $
+declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_id uuid; v_stay_status text;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
   if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to add guest charges.'; end if;
   if p_amount is null or p_amount<=0 or coalesce(p_quantity,0)<=0 then raise exception 'Enter a valid amount and quantity.'; end if;
   if coalesce(p_charge_type,'') not in ('restaurant','swimming','room_service','mini_bar','other','damage') then raise exception 'Invalid guest charge type.'; end if;
   if nullif(trim(p_description),'') is null then raise exception 'Enter a description for this charge.'; end if;
-  if not exists(select 1 from public.guest_stays where id=p_stay_id and stay_status='checked_in') then raise exception 'Guest stay is not active.'; end if;
+  select stay_status into v_stay_status from public.guest_stays where id=p_stay_id for update;
+  if not found or v_stay_status<>'checked_in' then raise exception 'Guest stay is not active.'; end if;
   insert into public.guest_folio_charges(stay_id,charge_type,description,quantity,unit_amount,created_by)
   values(p_stay_id,p_charge_type,trim(p_description),p_quantity,p_amount,v_staff) returning id into v_id;
   insert into public.pms_audit_log(record_type,record_key,action,actor_id,after_data)
@@ -363,13 +364,14 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
-declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_method text; v_status text; v_id uuid; v_charges numeric(14,2); v_recorded numeric(14,2);
+as $
+declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_method text; v_status text; v_id uuid; v_charges numeric(14,2); v_recorded numeric(14,2); v_stay_status text;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
   if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to receive guest payments.'; end if;
   if p_amount is null or p_amount<=0 then raise exception 'Payment must be greater than zero.'; end if;
-  if not exists(select 1 from public.guest_stays where id=p_stay_id and stay_status='checked_in') then raise exception 'Guest stay is not active.'; end if;
+  select stay_status into v_stay_status from public.guest_stays where id=p_stay_id for update;
+  if not found or v_stay_status<>'checked_in' then raise exception 'Guest stay is not active.'; end if;
   select coalesce(sum(total_amount),0) into v_charges from public.guest_folio_charges where stay_id=p_stay_id and charge_status='active';
   select coalesce(sum(amount),0) into v_recorded from public.guest_folio_payments where stay_id=p_stay_id and payment_status in ('pending','confirmed');
   if v_recorded + p_amount > v_charges + 0.009 then raise exception 'Folio payment exceeds current guest charges or remaining balance.'; end if;
@@ -380,7 +382,7 @@ begin
   v_status:=case when v_method='cash' then 'confirmed' else 'pending' end;
   insert into public.guest_folio_payments(receipt_number,stay_id,amount,payment_method,transfer_channel,transaction_reference,payment_status,received_by,verified_by,verified_at,payment_notes)
   values('KCF-'||to_char(now(),'YYYYMMDDHH24MISS')||'-'||upper(substr(gen_random_uuid()::text,1,4)),p_stay_id,p_amount,v_method,nullif(trim(p_transfer_channel),''),nullif(trim(p_reference),''),v_status,v_staff,
-    case when v_status='confirmed' then v_staff else null end,case when v_status='confirmed' then now() else null end,p_notes)
+    null,null,p_notes)
   returning id into v_id;
   insert into public.pms_audit_log(record_type,record_key,action,actor_id,after_data)
   values('guest_folio_payment',v_id::text,'insert',v_auth,jsonb_build_object('stay_id',p_stay_id,'amount',p_amount,'method',v_method,'status',v_status));
@@ -401,6 +403,7 @@ begin
   if p_decision not in ('confirmed','voided') then raise exception 'Invalid review decision.'; end if;
   select * into v_pay from public.guest_folio_payments where id=p_payment_id for update;
   if not found or v_pay.payment_status<>'pending' then raise exception 'Payment is not pending review.'; end if;
+  if v_pay.payment_method='cash' then raise exception 'Cash is recorded as received and does not require transfer verification.'; end if;
   if v_pay.received_by=v_staff then raise exception 'You cannot verify a payment you submitted.'; end if;
   update public.guest_folio_payments set payment_status=p_decision,verified_by=v_staff,verified_at=now(),payment_notes=concat_ws(' | ',payment_notes,nullif(trim(p_note),'')) where id=p_payment_id;
   insert into public.pms_audit_log(record_type,record_key,action,actor_id,before_data,after_data)
