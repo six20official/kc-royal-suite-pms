@@ -122,6 +122,7 @@ begin
   if p_checkin_date is null or p_checkout_date is null or p_checkout_date <= p_checkin_date then
     raise exception 'Check-out date must be after check-in date.';
   end if;
+  if p_checkin_date < current_date then raise exception 'A reservation cannot start in the past.'; end if;
   if coalesce(p_adults,0) < 1 or coalesce(p_children,0) < 0 then
     raise exception 'Enter valid adult and child counts.';
   end if;
@@ -129,6 +130,7 @@ begin
   select * into v_room from public.rooms
   where room_number = trim(p_room_number) and is_active = true for update;
   if not found then raise exception 'Selected room is not active or does not exist.'; end if;
+  if v_room.occupancy_status='blocked' then raise exception 'This room is blocked and cannot be reserved.'; end if;
 
   perform pg_advisory_xact_lock(hashtext('kc_room_' || v_room.id::text));
   if exists (
