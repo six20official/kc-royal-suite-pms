@@ -133,12 +133,12 @@ tbody tr:hover{background:#fafbfd}
 <body>
 <div id="loginScreen" style="max-width:420px;margin:8vh auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 18px #0001">
 <h1 style="margin-top:0">K&C HOTEL</h1><h2 style="margin-top:8px">Staff Login</h2>
-<p class="muted">Choose your staff account and enter your PIN.</p>
-<div class="field"><label for="loginStaff">Staff account</label><select id="loginStaff"><option value="Staff 1">Staff 1</option><option value="Staff 2">Staff 2</option></select></div>
-<div class="field" style="margin-top:12px"><label for="loginPin">PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="Enter PIN"></div>
+<p class="muted">Sign in with your assigned Staff ID or email and password.</p>
+<div class="field"><label for="loginIdentifier">Staff ID or email</label><input id="loginIdentifier" type="text" autocomplete="username" placeholder="e.g. KC001 or your email" required></div>
+<div class="field" style="margin-top:12px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required></div>
 <div class="actions"><button type="button" id="loginBtn">Log in</button></div>
 <p id="loginError" style="color:#b00020;font-size:13px"></p>
-<p class="muted">First-use PINs: Staff 1 = 1234; Staff 2 = 5678. Change these before using for real payments.</p>
+<p class="muted">The initial Owner account should sign in with the email used when its Supabase Auth user was created. Staff ID sign-in uses the assigned Auth alias.</p>
 </div>
 <div class="app" id="mainApp" style="display:none">
 <header><h1>K&C HOTEL</h1><p>Guest Payment & Receipt System <span id="activeStaff" style="float:right;color:#fff"></span><span id="connectionStatus">● Checking connection</span></p></header>
@@ -192,7 +192,7 @@ tbody tr:hover{background:#fafbfd}
 <button type="button" class="secondary" id="saveBtn">Save without printing</button>
 <button type="button" class="secondary" id="newBtn">New receipt</button>
 <button type="button" class="secondary" id="exportBtn">Export payment history (CSV)</button>
-<button type="button" class="secondary" id="changePinBtn">Change my PIN</button>
+<button type="button" class="secondary" id="changePinBtn">Change Password</button>
 <button type="button" class="secondary" id="logoutBtn">Log out</button>
 </div>
 <section class="todayPanel">
@@ -222,18 +222,43 @@ let activeShift=null;
 const SHIFT_KEY='kcHotelActiveShifts';
 const SHIFT_HISTORY_KEY='kcHotelShiftClosures';
 const SETTLEMENT_KEY='kcHotelDebtSettlements';
-const defaultPins={'Staff 1':'1234','Staff 2':'5678'};
-function getPins(){try{return {...defaultPins,...JSON.parse(localStorage.getItem('kcHotelStaffPins')||'{}')}}catch(e){return {...defaultPins}}}
+let currentProfile=null;
 function readJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch(e){return fallback}}
 function getActiveShifts(){return readJson(SHIFT_KEY,{})}
 function getShiftHistory(){return readJson(SHIFT_HISTORY_KEY,[])}
 function getSettlements(){return readJson(SETTLEMENT_KEY,[])}
 function startShift(who){const all=getActiveShifts();let sh=all[who];if(!sh||sh.closed){sh={id:'SH-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),staff:who,openedAt:new Date().toISOString(),closed:false};all[who]=sh;localStorage.setItem(SHIFT_KEY,JSON.stringify(all));}return sh}
-function login(){const who=$('loginStaff').value,pin=$('loginPin').value,pins=getPins();if(pin!==pins[who]){$('loginError').textContent='Incorrect PIN. Try again.';return}currentStaff=who;activeShift=startShift(who);$('loginScreen').style.display='none';$('mainApp').style.display='block';$('activeStaff').textContent='Logged in: '+who;$('staff').value=who;$('loginPin').value='';$('loginError').textContent='';renderRoomActivity();renderShiftPanel();renderDebts();} 
+async function login(){
+ const identifier=$('loginIdentifier').value.trim();
+ const password=$('loginPassword').value;
+ const client=window.kcSupabase;
+ $('loginError').textContent='';
+ if(!client){$('loginError').textContent='Secure login is unavailable. Check the Supabase connection and refresh.';return}
+ if(!identifier||!password){$('loginError').textContent='Enter your Staff ID or email and password.';return}
+ const email=identifier.includes('@')?identifier:identifier.toLowerCase()+'@staff.kcroyalsuite.invalid';
+ $('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';
+ try{
+  const {data:authData,error:authError}=await client.auth.signInWithPassword({email,password});
+  if(authError)throw authError;
+  const {data:profile,error:profileError}=await client.from('staff_profiles').select('id,staff_id,full_name,role,is_active,auth_user_id').eq('auth_user_id',authData.user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(!profile||!profile.is_active){await client.auth.signOut();throw new Error('This login has no active K&C staff profile. Ask the Owner to check the staff account.')}
+  currentProfile=profile;currentStaff=profile.full_name;activeShift=startShift(profile.staff_id);
+  $('loginScreen').style.display='none';$('mainApp').style.display='block';
+  $('activeStaff').textContent=profile.full_name+' · '+profile.staff_id+' · '+profile.role.toUpperCase();
+  $('staff').value=profile.full_name;$('loginPassword').value='';$('loginError').textContent='';
+  applyRolePermissions();renderRoomActivity();renderShiftPanel();renderDebts();
+ }catch(error){$('loginError').textContent=error?.message||'Sign-in failed. Check your credentials and try again.'}
+ finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Log in'}
+}
 $('loginBtn').addEventListener('click',login);
-$('loginPin').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-$('logoutBtn').addEventListener('click',()=>{currentStaff='';activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPin').value='';});
-$('changePinBtn').addEventListener('click',()=>{if(!currentStaff)return;const pins=getPins();const oldPin=prompt('Enter current PIN for '+currentStaff);if(oldPin===null)return;if(oldPin!==pins[currentStaff]){alert('Current PIN is incorrect.');return}const newPin=prompt('Enter a new PIN (4–8 digits):');if(newPin===null)return;if(!/^\d{4,8}$/.test(newPin)){alert('PIN must contain 4–8 digits.');return}pins[currentStaff]=newPin;localStorage.setItem('kcHotelStaffPins',JSON.stringify(pins));alert('PIN changed for '+currentStaff+'.');});
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('loginIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginPassword').focus()});
+async function logoutStaff(){const client=window.kcSupabase;try{if(client)await client.auth.signOut()}catch(error){console.warn('Supabase sign-out issue:',error)}currentStaff='';currentProfile=null;activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPassword').value='';$('loginIdentifier').value=''}
+$('logoutBtn').addEventListener('click',logoutStaff);
+$('changePinBtn').textContent='Change Password';
+$('changePinBtn').addEventListener('click',async()=>{if(!currentProfile||!window.kcSupabase)return;const newPassword=prompt('Enter a new password (at least 8 characters):');if(newPassword===null)return;if(newPassword.length<8){alert('Use at least 8 characters for the password.');return}const {error}=await window.kcSupabase.auth.updateUser({password:newPassword});if(error){alert('Password was not changed: '+error.message);return}alert('Your Supabase password has been changed.')});
+function applyRolePermissions(){const auditor=currentProfile?.role==='auditor';['paymentForm','printBtn','saveBtn','newBtn','settlementPanel','closeShiftBtn'].forEach(id=>{const el=$(id);if(el)el.style.display=auditor?'none':''});$('changePinBtn').style.display=''}
 const money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=new Date(); $('receiptDate').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const roomInfo={
