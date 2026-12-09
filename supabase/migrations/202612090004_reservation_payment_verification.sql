@@ -344,7 +344,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_id uuid; v_stay_status text;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
@@ -369,7 +369,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_method text; v_status text; v_id uuid; v_charges numeric(14,2); v_recorded numeric(14,2); v_stay_status text;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
