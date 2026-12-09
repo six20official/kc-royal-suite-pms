@@ -142,7 +142,7 @@ declare
 begin
   select id, role into v_staff, v_role
   from public.staff_profiles where auth_user_id = v_auth and is_active = true;
-  if v_auth is null or v_role not in ('owner','manager','receptionist') then
+  if v_auth is null or v_role is null or v_role not in ('owner','manager','receptionist') then
     raise exception 'Your account is not permitted to create reservations.';
   end if;
   if nullif(trim(p_guest_name),'') is null or nullif(trim(p_room_number),'') is null then
@@ -223,7 +223,7 @@ declare
 begin
   select id,role into v_staff,v_role from public.staff_profiles
   where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager','receptionist') then
+  if v_auth is null or v_role is null or v_role not in ('owner','manager','receptionist') then
     raise exception 'Your account is not permitted to record payments.';
   end if;
   if p_amount is null or p_amount <= 0 then raise exception 'Payment amount must be greater than zero.'; end if;
@@ -294,7 +294,7 @@ declare
 begin
   select id,role into v_staff,v_role from public.staff_profiles
   where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager') then
+  if v_auth is null or v_role is null or v_role not in ('owner','manager') then
     raise exception 'Only Owner or Manager can verify POS or bank transfers.';
   end if;
   if p_decision not in ('confirmed','voided') then raise exception 'Invalid payment decision.'; end if;
@@ -338,7 +338,7 @@ declare
 begin
   select id,role into v_staff,v_role from public.staff_profiles
   where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to check in guests.'; end if;
+  if v_auth is null or v_role is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to check in guests.'; end if;
   select * into v_res from public.reservations where id=p_reservation_id for update;
   if not found or v_res.reservation_status not in ('pending','confirmed') then raise exception 'Reservation is not eligible for check-in.'; end if;
   if (now() at time zone 'Africa/Lagos')::date < v_res.check_in_date or (now() at time zone 'Africa/Lagos')::date >= v_res.check_out_date then raise exception 'Check-in is outside the reservation dates.'; end if;
@@ -372,7 +372,7 @@ as $$
 declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_id uuid; v_stay_status text;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to add guest charges.'; end if;
+  if v_auth is null or v_role is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to add guest charges.'; end if;
   if p_amount is null or p_amount<=0 or coalesce(p_quantity,0)<=0 then raise exception 'Enter a valid amount and quantity.'; end if;
   if coalesce(p_charge_type,'') not in ('restaurant','swimming','room_service','mini_bar','other','damage') then raise exception 'Invalid guest charge type.'; end if;
   if nullif(trim(p_description),'') is null then raise exception 'Enter a description for this charge.'; end if;
@@ -397,7 +397,7 @@ as $$
 declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_method text; v_status text; v_id uuid; v_charges numeric(14,2); v_recorded numeric(14,2); v_stay_status text;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to receive guest payments.'; end if;
+  if v_auth is null or v_role is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to receive guest payments.'; end if;
   if p_amount is null or p_amount<=0 then raise exception 'Payment must be greater than zero.'; end if;
   select stay_status into v_stay_status from public.guest_stays where id=p_stay_id for update;
   if not found or v_stay_status<>'checked_in' then raise exception 'Guest stay is not active.'; end if;
@@ -428,7 +428,7 @@ as $$
 declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_pay public.guest_folio_payments%rowtype;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager') then raise exception 'Only Owner or Manager can verify POS or transfer payments.'; end if;
+  if v_auth is null or v_role is null or v_role not in ('owner','manager') then raise exception 'Only Owner or Manager can verify POS or transfer payments.'; end if;
   if p_decision not in ('confirmed','voided') then raise exception 'Invalid review decision.'; end if;
   select * into v_pay from public.guest_folio_payments where id=p_payment_id for update;
   if not found or v_pay.payment_status<>'pending' then raise exception 'Payment is not pending review.'; end if;
@@ -452,7 +452,7 @@ declare
   v_charges numeric(14,2); v_paid numeric(14,2); v_task uuid;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to check out guests.'; end if;
+  if v_auth is null or v_role is null or v_role not in ('owner','manager','receptionist') then raise exception 'Not permitted to check out guests.'; end if;
   select * into v_res from public.reservations where id=p_reservation_id for update;
   if not found or v_res.reservation_status<>'checked_in' then raise exception 'Only an in-house guest can check out.'; end if;
   select * into v_stay from public.guest_stays where reservation_id=p_reservation_id and stay_status='checked_in' for update;
@@ -485,7 +485,7 @@ as $$
 declare v_auth uuid:=auth.uid(); v_staff uuid; v_role text; v_task public.housekeeping_tasks%rowtype;
 begin
   select id,role into v_staff,v_role from public.staff_profiles where auth_user_id=v_auth and is_active=true;
-  if v_auth is null or v_role not in ('owner','manager') then raise exception 'Only Owner or Manager can approve room inspection.'; end if;
+  if v_auth is null or v_role is null or v_role not in ('owner','manager') then raise exception 'Only Owner or Manager can approve room inspection.'; end if;
   select * into v_task from public.housekeeping_tasks where id=p_task_id for update;
   if not found or v_task.task_status not in ('dirty','cleaning','inspection') then raise exception 'Housekeeping task is not awaiting clearance.'; end if;
   update public.housekeeping_tasks set task_status='ready',completed_at=now(),inspected_at=now(),inspected_by=v_staff,inspection_notes=p_notes where id=p_task_id;
