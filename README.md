@@ -6,85 +6,97 @@ Single-property hotel management system for K&C Royal Suite, Abule Egba / Oja-Ob
 
 - Keep the existing plain HTML, CSS and JavaScript application (no React/Vite conversion).
 - Responsive for desktop and mobile browsers; installable as a PWA.
-- Offline-first local operation with later Supabase synchronisation.
-- Receptionist handles both front desk and cashier operations.
+- Receptionist handles front desk and cashier operations.
 - Manager controls operations, approvals and oversight.
 - Owner is the sole role permitted to create and manage staff accounts.
 - Accountant uses the read-only Auditor role.
-- No seven-day trial or automatic expiry lock.
+
+## Reservation, payment and guest folio workflow
+
+The feature branch now uses the existing normalized operational tables rather than creating duplicate reservation, guest, room or accommodation-payment tables:
+
+- `guests` stores guest identity.
+- `rooms` stores room numbers, room types, rates and live occupancy/housekeeping states.
+- `reservations` stores bookings and date ranges. A reservation does not itself occupy a room.
+- `payments` stores accommodation deposits/balances. Only confirmed `deposit`, `balance` and `settlement` payments count toward accommodation payment.
+- `guest_stays` stores actual check-in and check-out.
+- `guest_folio_charges` stores restaurant, swimming, room service, minibar, damage and other charges linked to an active stay.
+- `guest_folio_payments` stores payments against those extra charges.
+- `housekeeping_tasks` and `rooms.housekeeping_status` control room release after checkout.
+
+### Business controls
+
+- Room/date overlap is checked against existing reservations.
+- Only active rooms from the database are selectable; room rates are read from `rooms`.
+- Cash is recorded as received. POS and bank transfers remain pending until a different Owner or Manager verifies them.
+- Only Owner/Manager can verify or reject POS and transfers. A person cannot verify their own payment.
+- Check-in requires 100% confirmed accommodation payment and a room that is vacant, active and housekeeping-ready.
+- Restaurant, swimming and other extras do not count toward accommodation payment.
+- Checkout is blocked until confirmed guest-folio payments cover all active folio charges.
+- After checkout, the room becomes vacant but dirty and a housekeeping task is created. Only an Owner or Manager can approve inspection and mark it ready.
+- The legacy browser receipt form is blocked for a matching in-house guest so staff cannot bypass that guest's cloud folio by saving a local-only receipt.
+- Auditor can view the reservation and folio records but cannot perform operational actions.
 
 ## Current implementation status
 
-- [x] Existing HTML PMS interface committed as `index.html`.
-- [x] Seven-day trial and expiry-lock code removed.
-- [x] PWA manifest and service-worker shell added.
-- [x] Supabase browser client is loaded by the main page.
-- [x] Database foundation migration added.
-- [x] Role-permissions migration added: Owner, Manager, Receptionist and Auditor.
-- [x] Central shift-closure table and validation RPC added.
-- [x] Apply migrations 002 and 003 in Supabase SQL Editor.
-- [x] Create the initial Owner Auth user and matching `staff_profiles` row (`KC001`, `owner`).
-- [ ] Create the remaining staff accounts through the Owner-controlled workflow.
-- [x] Replace the temporary local PIN login with Supabase Auth and profile-based roles.
-- [ ] Connect payment, settlement and shift records to the cloud.
-- [ ] Connect the Close Shift button to the central shift-closure RPC.
-- [ ] Add IndexedDB write queue and conflict-safe background synchronisation.
-- [ ] Verify end-to-end offline/online behaviour on desktop and mobile.
+- [x] Existing PMS interface, embedded historical records, room list and rates preserved.
+- [x] Supabase Auth sign-in and profile-based roles.
+- [x] Role-permissions and central shift-closure migrations 001–003.
+- [x] Migration 004 redesigned to extend the existing normalized schema.
+- [x] Reservation register, database-driven room selection, payment capture and manager verification UI.
+- [x] Actual guest check-in/check-out, guest folio charge/payment controls and housekeeping approval UI.
+- [ ] Review migration 004 and apply it in Supabase SQL Editor.
+- [ ] Test the workflow against the live Supabase project and verify each role.
+- [ ] Import or reconcile historical browser-localStorage receipts only after a separately reviewed import plan.
+- [ ] Connect Close Shift to the central database RPC.
+- [ ] Complete device, printer and end-to-end operational testing.
 
-**Not yet ready for live hotel transactions.** Supabase Auth is now used for staff sign-in, but payment, settlement and shift records still use browser-local storage. The PWA shell can cache the app for offline reopening, but cross-device cloud synchronisation is not active yet. The central shift-closure RPC will only enforce the bill check once payment and settlement records are synchronised to Supabase.
+**Not yet ready for live hotel transactions.** Migration 004 is on the feature branch only and has not been applied to Supabase. Do not use the new reservation/folio controls for real transactions until the migration has been reviewed, applied and tested. Existing legacy receipts and settlements remain in browser localStorage and are not automatically imported into guest folios.
 
 ## Supabase configuration
 
 Project URL: `https://wycocdfmsbsnlzwqechx.supabase.co`
 
-The public publishable key is stored in `js/config.js`. A publishable key is intended for browser use, but it is safe only when database Row Level Security (RLS) policies are correctly applied. Never place a service-role/secret key in browser code or this repository.
+The public publishable key is stored in `js/config.js`. Never place a service-role/secret key in browser code or this repository.
 
 ## Database setup
 
-The foundation migration `202612090001_kc_pms_foundation.sql` and migrations 002 and 003 have been applied successfully in Supabase.
+Migrations 001–003 have previously been applied to the Supabase project. Migration 004 is an additive migration for the existing `guests`, `rooms`, `reservations`, `payments`, `guest_stays` and `housekeeping_tasks` tables. It adds only the two guest-folio tables and database functions/policies/indexes; it does not create duplicate reservation or payment ledgers and does not delete existing records.
 
-Migration 002 sets the supported staff roles to `owner`, `manager`, `receptionist` and `auditor`. Migration 003 creates the central shift-closure ledger and the `kc_close_shift` RPC. The RPC rejects closure when synced payment records still have an outstanding balance after synced settlements are applied. It also prevents duplicate closure records for the same shift ID and writes an audit entry.
+Migration 004 creates:
 
-The RPC expects synced records to use:
-- `record_type = 'payment'` with `receipt`, `total`, `paid` and/or `balance` in `payload`.
-- `record_type = 'settlement'` with `settlementOf` and `amount` or `paid` in `payload`.
+- `guest_folio_charges`
+- `guest_folio_payments`
+- `kc_create_reservation`
+- `kc_submit_reservation_payment`
+- `kc_review_reservation_payment`
+- `kc_check_in_reservation`
+- `kc_add_guest_folio_charge`
+- `kc_submit_guest_folio_payment`
+- `kc_review_guest_folio_payment`
+- `kc_check_out_reservation`
+- `kc_clear_housekeeping_task`
 
-**Important:** the application-to-Supabase record synchronisation and the Close Shift button integration are not implemented yet. Until those are complete and tested, the central RPC is database groundwork—not a live enforcement guarantee. Do not use it as the only shift-control safeguard yet.
-
-The initial Owner Auth user and matching `staff_profiles` row have been created. Do not enable public staff self-registration.
+Writes are performed through security-definer RPCs with authenticated staff role checks. The migration also replaces the existing guest check-in payment validation function so it requires full confirmed accommodation payment.
 
 ## Run locally
 
-Serve this folder through a local web server (not `file://`) so the service worker can register. For example, use VS Code Live Server or `python -m http.server 8080`.
+Serve this folder through a local web server (not `file://`) so the service worker can register. For example, use VS Code Live Server.
 
 ## Data protection
 
-- The database intentionally provides no DELETE policy for operational records.
-- Refund requests are separate from refund approval; only Owner and Manager can review them.
+- Existing operational records and embedded historical data must be preserved.
+- No public staff self-registration.
+- Refund requests remain separate from refund approval; only Owner and Manager can review them.
 - Auditor access is read-only.
-- Export the current browser payment history before moving devices or replacing browser storage.
-- Historical records embedded in the starter HTML are not automatically uploaded to Supabase. Any historical import must be reviewed and explicitly approved first.
+- Export browser payment history before moving devices or replacing browser storage.
+- Any historical import must be reviewed and explicitly approved first.
 
-
-## Staff authentication status
-
-The temporary browser PIN login has been removed. The login screen now uses Supabase Auth password sign-in and then loads the matching active `staff_profiles` row to determine the staff name, ID and role. The Auditor role is read-only in the current interface.
+## Staff authentication
 
 - The initial Owner profile is registered as `KC001` / `K&C HOTEL` / `owner`.
-- For this initial Owner account, sign in using the **email address originally used to create its Supabase Auth user** and its password.
-- Staff ID sign-in uses the alias convention `lowercase-staffid@staff.kcroyalsuite.invalid`. A staff Auth user must be provisioned with that exact email alias and then linked to a profile.
-- When linking a staff Auth user, set both `staff_profiles.id` and `staff_profiles.auth_user_id` to that Auth user's UUID. The live database has a foreign key from `staff_profiles.id` to `auth.users(id)`; do not generate a separate random ID.
-- Example profile insert (replace the UUID and staff details with the matching Auth user and staff member):
-  
-  ```sql
-  insert into public.staff_profiles
-    (id, staff_id, full_name, role, is_active, auth_user_id)
-  values
-    ('AUTH-USER-UUID', 'KC002', 'Staff Full Name', 'receptionist', true, 'AUTH-USER-UUID');
-  ```
-
+- For the initial Owner account, sign in using the email address originally used to create its Supabase Auth user and its password.
+- Staff ID sign-in uses `lowercase-staffid@staff.kcroyalsuite.invalid`.
+- When linking a staff Auth user, `staff_profiles.auth_user_id` must match that Auth user's UUID.
 - Sessions are held in memory only. Reloading or reopening the page requires staff to sign in again.
-- There is not yet an in-app Owner workflow to create Supabase Auth users. Auth users still need to be created in Supabase Authentication and linked to their profiles.
-- Password changes use the signed-in Supabase Auth session; the old local PIN store is no longer used.
-
-**Data status:** payment receipts, settlements, active shifts and shift history still use the existing browser-local storage. This authentication change does not upload, modify or delete any of those records. Cloud record synchronisation and the Close Shift RPC integration remain outstanding.
+- There is not yet an in-app Owner workflow to create Supabase Auth users.
