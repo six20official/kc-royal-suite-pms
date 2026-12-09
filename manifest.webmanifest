@@ -1,0 +1,12 @@
+{
+  "name": "K&C Royal Suite PMS",
+  "short_name": "K&C PMS",
+  "description": "K&C Royal Suite hotel management system",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#17263b",
+  "orientation": "any",
+  "icons": []
+}
