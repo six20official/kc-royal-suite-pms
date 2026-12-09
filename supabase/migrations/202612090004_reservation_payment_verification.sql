@@ -164,6 +164,7 @@ declare
   v_role text;
   v_res public.pms_reservations%rowtype;
   v_id uuid;
+  v_recorded numeric(14,2);
   v_status text;
   v_channel text;
 begin
@@ -184,6 +185,15 @@ begin
   if not found then raise exception 'Reservation not found.'; end if;
   if v_res.status not in ('reserved','checked_in') then
     raise exception 'Payments cannot be added to this reservation status.';
+  end if;
+
+  select coalesce(sum(amount),0) into v_recorded
+  from public.pms_reservation_payments
+  where reservation_id = p_reservation_id and status in ('pending','verified');
+  if v_recorded + p_amount > v_res.accommodation_amount + 0.009 then
+    raise exception 'This payment would exceed the accommodation amount. Current pending and verified entries: %, accommodation due: %.',
+      to_char(v_recorded,'FM999999999999990.00'),
+      to_char(v_res.accommodation_amount,'FM999999999999990.00');
   end if;
 
   v_channel := case when p_payment_method = 'Bank Transfer' then nullif(trim(p_transfer_channel),'') else null end;
