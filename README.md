@@ -23,9 +23,9 @@ Single-property hotel management system for K&C Royal Suite, Abule Egba / Oja-Ob
 - [x] Role-permissions migration added: Owner, Manager, Receptionist and Auditor.
 - [x] Central shift-closure table and validation RPC added.
 - [ ] Apply migrations 002 and 003 in Supabase SQL Editor.
-- [ ] Create the initial Owner Auth user and matching `staff_profiles` row.
+- [x] Create the initial Owner Auth user and matching `staff_profiles` row (`KC001`, `owner`).
 - [ ] Create the remaining staff accounts through the Owner-controlled workflow.
-- [ ] Replace the temporary local PIN login with Supabase Auth.
+- [x] Replace the temporary local PIN login with Supabase Auth and profile-based roles.
 - [ ] Connect payment, settlement and shift records to the cloud.
 - [ ] Connect the Close Shift button to the central shift-closure RPC.
 - [ ] Add IndexedDB write queue and conflict-safe background synchronisation.
@@ -69,3 +69,27 @@ Serve this folder through a local web server (not `file://`) so the service work
 - Auditor access is read-only.
 - Export the current browser payment history before moving devices or replacing browser storage.
 - Historical records embedded in the starter HTML are not automatically uploaded to Supabase. Any historical import must be reviewed and explicitly approved first.
+
+
+## Staff authentication status
+
+The temporary browser PIN login has been removed. The login screen now uses Supabase Auth password sign-in and then loads the matching active `staff_profiles` row to determine the staff name, ID and role. The Auditor role is read-only in the current interface.
+
+- The initial Owner profile is registered as `KC001` / `K&C HOTEL` / `owner`.
+- For this initial Owner account, sign in using the **email address originally used to create its Supabase Auth user** and its password.
+- Staff ID sign-in uses the alias convention `lowercase-staffid@staff.kcroyalsuite.invalid`. A staff Auth user must be provisioned with that exact email alias and then linked to a profile.
+- When linking a staff Auth user, set both `staff_profiles.id` and `staff_profiles.auth_user_id` to that Auth user's UUID. The live database has a foreign key from `staff_profiles.id` to `auth.users(id)`; do not generate a separate random ID.
+- Example profile insert (replace the UUID and staff details with the matching Auth user and staff member):
+  
+  ```sql
+  insert into public.staff_profiles
+    (id, staff_id, full_name, role, is_active, auth_user_id)
+  values
+    ('AUTH-USER-UUID', 'KC002', 'Staff Full Name', 'receptionist', true, 'AUTH-USER-UUID');
+  ```
+
+- Sessions are held in memory only. Reloading or reopening the page requires staff to sign in again.
+- There is not yet an in-app Owner workflow to create Supabase Auth users. Auth users still need to be created in Supabase Authentication and linked to their profiles.
+- Password changes use the signed-in Supabase Auth session; the old local PIN store is no longer used.
+
+**Data status:** payment receipts, settlements, active shifts and shift history still use the existing browser-local storage. This authentication change does not upload, modify or delete any of those records. Cloud record synchronisation and the Close Shift RPC integration remain outstanding.
