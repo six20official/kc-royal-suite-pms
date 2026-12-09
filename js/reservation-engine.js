@@ -37,12 +37,12 @@
       </details>
       <h2>Reservation register</h2>
       <div class="tablewrap"><table><thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Accommodation</th><th>Confirmed paid</th><th>Pending</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="9">Sign in to load reservations.</td></tr></tbody></table></div>
-      <details class="compactDetails"><summary>Pending accommodation POS / transfer verification</summary>
+      <h2>Recent accommodation payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Reservation</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Verified by</th></tr></thead><tbody id="krPaymentHistoryRows"></tbody></table></div>\n      <details class="compactDetails"><summary>Pending accommodation POS / transfer verification</summary>
         <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Amount</th><th>Method</th><th>Reference</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krPendingRows"></tbody></table></div>
       </details>
       <h2>In-house guest folios</h2>
       <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Stay</th><th>Extra charges</th><th>Confirmed paid</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="krFolioRows"><tr><td colspan="6">No in-house guests loaded.</td></tr></tbody></table></div>
-      <details class="compactDetails"><summary>Pending folio POS / transfer verification</summary>
+      <h2>Guest folio payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Stay</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Verified by</th></tr></thead><tbody id="krFolioHistoryRows"></tbody></table></div>\n      <details class="compactDetails"><summary>Pending folio POS / transfer verification</summary>
         <div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Amount</th><th>Method</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krFolioPendingRows"></tbody></table></div>
       </details>
       <details class="compactDetails"><summary>Housekeeping clearance</summary>
@@ -115,7 +115,7 @@
       c.from('reservations').select('*').order('created_at',{ascending:false}).limit(200),
       c.from('guests').select('id,full_name,phone,guest_code'),
       c.from('rooms').select('id,room_number,room_type,nightly_rate,occupancy_status,housekeeping_status,is_active'),
-      c.from('payments').select('id,reservation_id,amount,payment_type,payment_method,payment_status,transaction_reference,received_by,verified_by,payment_notes,created_at').order('created_at',{ascending:false}).limit(1000),
+      c.from('payments').select('id,receipt_number,reservation_id,amount,payment_type,payment_method,payment_status,transaction_reference,received_by,verified_by,payment_notes,created_at').order('created_at',{ascending:false}).limit(1000),
       c.from('guest_stays').select('*').order('actual_check_in',{ascending:false}).limit(200),
       c.from('guest_folio_charges').select('*').order('created_at',{ascending:false}).limit(1000),
       c.from('guest_folio_payments').select('*').order('created_at',{ascending:false}).limit(1000),
@@ -146,6 +146,11 @@
       return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(paid.pending)}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
     }).join('')||'<tr><td colspan="9">No reservations found.</td></tr>';
 
+    $('krPaymentHistoryRows').innerHTML=payments.slice(0,100).map(p=>{
+      const r=reservations.find(x=>x.id===p.reservation_id);
+      return `<tr><td>${esc(p.receipt_number||'—')}</td><td>${esc(r?.reservation_code||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.payment_status)}</td><td>${esc(p.received_by||'—')}</td><td>${esc(p.verified_by||'—')}</td></tr>`;
+    }).join('')||'<tr><td colspan="7">No accommodation payments recorded.</td></tr>';
+
     const pending=payments.filter(p=>p.payment_status==='pending'&&p.payment_method!=='cash');
     $('krPendingRows').innerHTML=pending.map(p=>{
       const r=reservations.find(x=>x.id===p.reservation_id),g=guestMap.get(r?.guest_id),room=roomMap.get(r?.room_id);
@@ -162,6 +167,11 @@
       const folioActions=['owner','manager','receptionist'].includes(role)?`<button class="secondary" data-action="charge" data-id="${s.id}">Add charge</button> <button class="secondary" data-action="folioPay" data-id="${s.id}">Record payment</button> <button class="gold" data-action="checkout" data-id="${s.reservation_id}">Check out</button>`:'Read only';
       return `<tr><td>${esc(g.full_name||'Guest')} / Room ${esc(room.room_number||'—')}</td><td>${esc(s.stay_number||s.id.slice(0,8))}</td><td>${money(ch)}</td><td>${money(pay)}</td><td class="${due>0?'danger':'good'}">${money(due)}</td><td>${folioActions}</td></tr>`;
     }).join('')||'<tr><td colspan="6">No guests currently checked in.</td></tr>';
+
+    $('krFolioHistoryRows').innerHTML=folioPayments.slice(0,100).map(p=>{
+      const s=stays.find(x=>x.id===p.stay_id);
+      return `<tr><td>${esc(p.receipt_number)}</td><td>${esc(s?.stay_number||s?.id?.slice(0,8)||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} ${esc(p.transfer_channel||'')}</td><td>${esc(p.payment_status)}</td><td>${esc(p.received_by||'—')}</td><td>${esc(p.verified_by||'—')}</td></tr>`;
+    }).join('')||'<tr><td colspan="7">No guest folio payments recorded.</td></tr>';
 
     const fp=folioPayments.filter(p=>p.payment_status==='pending');
     $('krFolioPendingRows').innerHTML=fp.map(p=>`<tr><td>${esc(p.receipt_number)}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} ${esc(p.transfer_channel||'')}</td><td>${esc(p.received_by)}</td><td>${['owner','manager'].includes(role)&&p.received_by!==staffId?`<button class="gold" data-action="verifyFolio" data-id="${p.id}">Verify</button> <button class="secondary" data-action="rejectFolio" data-id="${p.id}">Reject</button>`:'Awaiting another Manager / Owner'}</td></tr>`).join('')||'<tr><td colspan="5">No pending folio payments.</td></tr>';
