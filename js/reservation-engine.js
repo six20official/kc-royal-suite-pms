@@ -133,6 +133,9 @@
     if (pErr) throw pErr;
     const profiles = window.kcCurrentProfile || null;
     const role = profiles?.role || '';
+    const canOperate = ['owner','manager','receptionist'].includes(role);
+    const formDetails = $('kcReservationForm')?.closest('details');
+    if (formDetails) formDetails.style.display = canOperate ? '' : 'none';
     const byReservation = new Map();
     (payments||[]).forEach(p=>{
       const a=byReservation.get(p.reservation_id)||{verified:0,pending:0};
@@ -143,8 +146,8 @@
     $('krReservationRows').innerHTML = (reservations||[]).map(r=>{
       const paid=byReservation.get(r.id)||{verified:0,pending:0};
       let action='';
-      if(r.status==='reserved') action=`<button class="secondary" data-action="pay" data-id="${r.id}">Record payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
-      else if(r.status==='checked_in') action=`<button class="secondary" data-action="checkout" data-id="${r.id}">Check out</button>`;
+      if(canOperate && r.status==='reserved') action=`<button class="secondary" data-action="pay" data-id="${r.id}">Record payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
+      else if(canOperate && r.status==='checked_in') action=`<button class="secondary" data-action="checkout" data-id="${r.id}">Check out</button>`;
       return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(r.guest_name)}</td><td>${esc(r.room_number)}</td><td>${esc(r.checkin_date)} → ${esc(r.checkout_date)}</td><td>${money(r.accommodation_amount)}</td><td>${money(paid.verified)}${paid.pending?'<div class="muted">Pending: '+money(paid.pending)+'</div>':''}</td><td>${esc(r.status)}</td><td>${action||'—'}</td></tr>`;
     }).join('') || '<tr><td colspan="8">No reservations found.</td></tr>';
     const pending=(payments||[]).filter(p=>p.status==='pending' && p.payment_method!=='Cash');
