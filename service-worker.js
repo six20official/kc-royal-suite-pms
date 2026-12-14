@@ -1,5 +1,11 @@
-const CACHE_NAME = "kc-pms-shell-v1";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE_NAME = "kc-pms-shell-v14";
+const APP_SHELL = [
+  "./", "./index.html", "./home.html", "./manifest.webmanifest", "./manifest-home.webmanifest", "./service-worker.js",
+  "./js/config.js", "./js/supabase-client.js", "./js/reservation-engine.js",
+  "./js/vendor/supabase.js", "./js/kc-float.js", "./js/pwa-install.js",
+  "./css/kc-float.css", "./assets/icons/favicon-64.png", "./assets/icons/apple-touch-icon.png",
+  "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/icon-maskable-512.png"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -14,22 +20,24 @@ self.addEventListener("activate", event => {
   })());
 });
 
+// Network-first: always try the live file so a corrected index.html or script is picked up
+// immediately; fall back to the cache only when offline.
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
     try {
-      const response = await fetch(request);
-      if (response.ok && (request.destination === "script" || request.destination === "style" || request.destination === "document")) {
+      const response = await fetch(request, { cache: "no-cache" });
+      if (response.ok) {
         const cache = await caches.open(CACHE_NAME);
         cache.put(request, response.clone());
       }
       return response;
     } catch (error) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
       if (request.mode === "navigate") return (await caches.match("./index.html")) || Response.error();
       throw error;
     }

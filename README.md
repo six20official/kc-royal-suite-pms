@@ -1,6 +1,6 @@
 # K&C Royal Suite PMS
 
-Single-property hotel management system for K&C Royal Suite, Abule Egba / Oja-Oba, Lagos.
+Single-property hotel management system for K&C Royal Suites and Event Place, Abule Egba / Oja-Oba, Lagos.
 
 ## Product direction
 
@@ -99,4 +99,18 @@ Serve this folder through a local web server (not `file://`) so the service work
 - Staff ID sign-in uses `lowercase-staffid@staff.kcroyalsuite.invalid`.
 - When linking a staff Auth user, `staff_profiles.auth_user_id` must match that Auth user's UUID.
 - Sessions are held in memory only. Reloading or reopening the page requires staff to sign in again.
-- There is not yet an in-app Owner workflow to create Supabase Auth users.
+- The Owner creates staff logins in **Staff & Permissions**. This calls the `kc-provision-staff` Edge Function, which must be deployed first (see `STAFF-ACCOUNT-ACTIVATION.md`). New staff must change their temporary password (minimum 6 characters) at first sign-in.
+
+
+## Publish and install (GitHub Pages + PWA)
+1. Push this folder to a GitHub repository (see commands in the chat / below).
+2. GitHub repo → Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save.
+3. Open `https://<your-username>.github.io/<repo-name>/home.html` (public site) and `.../index.html` (staff app).
+4. On supported browsers, use the **Install app** button shown on the page. The public homepage installs to `home.html`; the staff dashboard installs to `index.html`. On iPhone Safari, use Share → Add to Home Screen.
+5. In Supabase → Authentication → URL Configuration, add your GitHub Pages address to the allowed Site URL / Redirect URLs.
+
+## Database migrations (run once, in this order)
+`202612090001` → `0002` → `0003` → `0004` → `0005` → `202612130006` → `202612130007`. Back up first, and test reservations with a non-live booking before real use.
+
+## Quick local start (Windows)
+Double-click `START-HERE.bat` (needs Node.js), then open the address it shows.

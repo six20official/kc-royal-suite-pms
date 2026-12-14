@@ -4,12 +4,542 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>K&C ROYAL SUITE — Hotel Management</title>
+<title>K&C ROYAL SUITES AND EVENT PLACE — Hotel Management</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#17263b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
+
+/* =====================================================
+   K&C ROYAL SUITE — PREMIUM UI UPGRADE
+   Safe visual layer: preserves existing HTML and JS
+===================================================== */
+
+:root {
+  --kc-navy: #101d31;
+  --kc-navy-light: #1d304b;
+  --kc-gold: #c9a45c;
+  --kc-gold-light: #ead6a5;
+  --kc-bg: #f3f5f9;
+  --kc-card: #ffffff;
+  --kc-text: #1c2b40;
+  --kc-muted: #718096;
+  --kc-border: #e5eaf1;
+  --kc-green: #15966b;
+  --kc-red: #c74747;
+  --kc-radius: 16px;
+  --kc-shadow: 0 12px 35px rgba(16,29,49,.07);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  min-height: 100vh;
+  color: var(--kc-text);
+  background:
+    radial-gradient(ellipse at 10% 0%, #e6edf8 0, transparent 40%),
+    linear-gradient(135deg, #f3f5f9, #f9f8f5);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+/* APPLICATION SHELL */
+
+.app {
+  max-width: 1500px;
+  margin: auto;
+  animation: kcFadeIn .65s ease both;
+}
+
+header {
+  position: relative;
+  overflow: hidden;
+  padding: 30px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 10%, #c9a45c33, transparent 32%),
+    linear-gradient(120deg, #101d31, #263d5d);
+  border: 1px solid #ffffff15;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 15px 35px #101d3125;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -90px;
+  top: -140px;
+  border: 1px solid #ead6a522;
+  border-radius: 50%;
+  box-shadow: 0 0 0 25px #ead6a509,
+              0 0 0 50px #ead6a506;
+  pointer-events: none;
+}
+
+header h1 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+header p {
+  position: relative;
+  z-index: 1;
+  color: var(--kc-gold-light);
+  font-size: 13px;
+  letter-spacing: .5px;
+}
+
+/* MAIN CONTENT */
+
+main {
+  padding: 28px;
+  background: rgba(255,255,255,.94);
+  border: 1px solid #ffffff;
+  border-radius: 0 0 20px 20px;
+  box-shadow: var(--kc-shadow);
+}
+
+h2 {
+  color: var(--kc-navy);
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.3px;
+}
+
+.notice {
+  padding: 15px 18px;
+  color: #775b20;
+  background: #fff9e9;
+  border: 1px solid #f0dfb5;
+  border-radius: 12px;
+}
+
+/* ROOM DASHBOARD */
+
+.roomdash {
+  padding: 22px;
+  margin-bottom: 22px;
+  background: linear-gradient(145deg, #f9fafc, #fff);
+  border: 1px solid var(--kc-border);
+  border-radius: var(--kc-radius);
+  box-shadow: var(--kc-shadow);
+}
+
+.roomdash h2 {
+  font-size: 20px;
+}
+
+.roomcards {
+  gap: 14px;
+}
+
+.roomcard {
+  padding: 19px;
+  background: #fff;
+  border: 1px solid var(--kc-border);
+  border-radius: 14px;
+  box-shadow: 0 5px 16px #172b4408;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.roomcard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px #172b4415;
+}
+
+.roomcard small {
+  color: var(--kc-muted);
+  font-size: 11px;
+}
+
+.roomcard strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--kc-navy);
+  font-size: 27px;
+  font-weight: 800;
+}
+
+/* ROOM TILES */
+
+.roomActivityGrid {
+  gap: 12px;
+}
+
+.roomTile {
+  min-height: 130px;
+  padding: 15px;
+  border: 1px solid var(--kc-border);
+  border-left: 4px solid var(--kc-green);
+  border-radius: 13px;
+  box-shadow: 0 5px 15px #172b4408;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.roomTile:hover {
+  transform: translateY(-5px) scale(1.015);
+  box-shadow: 0 14px 28px #172b4418;
+}
+
+.roomTile.isOccupied {
+  border-left-color: var(--kc-gold);
+}
+
+/* SUMMARY CARDS */
+
+.summary {
+  gap: 13px;
+}
+
+.summary > div {
+  padding: 18px;
+  background: linear-gradient(145deg, #f7f9fc, #fff);
+  border: 1px solid var(--kc-border);
+  border-radius: 14px;
+  transition: transform .2s ease;
+}
+
+.summary > div:hover {
+  transform: translateY(-3px);
+}
+
+.summary small {
+  color: var(--kc-muted);
+  font-size: 11px;
+}
+
+.summary strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--kc-navy);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* FORMS */
+
+.grid {
+  gap: 17px;
+}
+
+label {
+  margin-bottom: 7px;
+  color: #40516a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  min-height: 43px;
+  padding: 11px 13px;
+  color: var(--kc-text);
+  background: #fff;
+  border: 1px solid #dce3ec;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color .2s ease,
+              box-shadow .2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--kc-gold);
+  box-shadow: 0 0 0 4px #c9a45c22;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #a2adbc;
+}
+
+/* BUTTONS */
+
+button {
+  min-height: 40px;
+  padding: 11px 17px;
+  color: white;
+  background: var(--kc-navy);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .2s ease,
+              box-shadow .2s ease,
+              background .2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px #101d3125;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+button.gold {
+  color: #182334;
+  background: linear-gradient(135deg, #c9a45c, #ead6a5);
+}
+
+button.secondary {
+  color: var(--kc-navy);
+  background: #edf1f6;
+  border-color: #e2e8f0;
+}
+
+.actions {
+  gap: 10px;
+  margin: 20px 0;
+}
+
+/* TABLES */
+
+.tablewrap {
+  border: 1px solid var(--kc-border);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+table {
+  margin-top: 0;
+  font-size: 12px;
+}
+
+th {
+  padding: 13px;
+  color: #5d6d83;
+  background: #f3f6fa;
+  font-size: 10px;
+  letter-spacing: .6px;
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+tbody tr {
+  transition: background .2s ease;
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* PANELS */
+
+.panel,
+.todayPanel {
+  padding: 20px;
+  margin: 20px 0;
+  background: #fff;
+  border: 1px solid var(--kc-border);
+  border-radius: var(--kc-radius);
+  box-shadow: 0 5px 20px #172b4407;
+}
+
+.todayCount {
+  color: #73551b;
+  background: #fff8e9;
+  border: 1px solid #efdfb9;
+  border-radius: 12px;
+}
+
+/* LOGIN SCREEN */
+
+#loginScreen {
+  position: relative;
+  overflow: hidden;
+  max-width: 450px !important;
+  margin: 9vh auto !important;
+  padding: 38px !important;
+  background: rgba(255,255,255,.97) !important;
+  border: 1px solid #fff !important;
+  border-radius: 22px !important;
+  box-shadow: 0 25px 80px #101d3120 !important;
+  animation: kcLoginIn .7s cubic-bezier(.2,.8,.2,1) both;
+}
+
+#loginScreen::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  background: linear-gradient(90deg, #101d31, #c9a45c, #ead6a5);
+}
+
+#loginScreen h1 {
+  color: var(--kc-navy);
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: 1.5px;
+}
+
+#loginScreen h2 {
+  margin-top: 20px;
+  font-size: 23px;
+}
+
+#loginScreen .actions button {
+  width: 100%;
+  min-height: 48px;
+  background: linear-gradient(120deg, #101d31, #294464);
+  font-size: 14px;
+}
+
+/* CONNECTION STATUS */
+
+#connectionStatus {
+  padding: 7px 11px;
+  background: #ffffff15;
+  border: 1px solid #ffffff20;
+  border-radius: 20px;
+}
+
+#connectionStatus.offline {
+  color: #ffdb85;
+}
+
+/* MODAL */
+
+#settlementModal .modalbox {
+  border-radius: 18px;
+  box-shadow: 0 25px 80px #0005;
+  animation: kcModalIn .25s ease both;
+}
+
+/* ANIMATIONS */
+
+@keyframes kcFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kcLoginIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kcModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ACCESSIBILITY */
+
+:focus-visible {
+  outline: 3px solid #c9a45c88;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 850px) {
+  body {
+    padding: 12px;
+  }
+
+  main {
+    padding: 18px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 6px;
+  }
+
+  header {
+    padding: 20px;
+  }
+
+  main {
+    padding: 13px;
+  }
+
+  .grid,
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .roomActivityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #loginScreen {
+    margin: 5vh 12px !important;
+    padding: 27px !important;
+  }
+
+  .actions button {
+    flex: 1 1 100%;
+  }
+}
+
 :root{font-family:Arial,Helvetica,sans-serif;color:#202124;background:#f3f5f7}
 *{box-sizing:border-box}body{margin:0;padding:20px}.app{max-width:1100px;margin:auto}
 header{background:#252a31;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0}
@@ -76,6 +606,7 @@ button{border-radius:8px;padding:9px 13px;font-size:12px;transition:transform .1
 button:hover{transform:translateY(-1px);box-shadow:0 5px 12px #16243a18}
 button.gold{background:linear-gradient(135deg,#b58a2a,#d1ad5e)}
 h2{font-size:15px;margin:14px 0 9px;color:#1c2c43}
+.transaction-date-filter{max-width:260px;margin:14px 0}
 .summary{background:transparent;padding:0;gap:9px}
 .summary>div{background:linear-gradient(135deg,#f6f8fb,#fff);border:1px solid #e5eaf0;border-radius:10px;padding:12px}
 .summary small{font-size:10px}.summary strong{font-size:16px;color:#1c2c43}
@@ -129,10 +660,125 @@ tbody tr:hover{background:#fafbfd}
 @media(max-width:700px){.roomActivityGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.roomTile{padding:9px;min-height:108px}}
 @media(max-width:480px){.roomActivityGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* K&C ROYAL SUITE — corrected dashboard navigation */
+#mainApp{max-width:1600px;margin:0 auto}
+#mainApp>header{border-radius:18px;margin-bottom:18px;padding:24px 30px}
+.kc-app-header{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.kc-app-header>div{min-width:0}
+.kc-app-header #activeStaff{display:block;color:#fff;font-size:11px;margin-top:7px}
+.kc-app-header #connectionStatus{display:inline-block;float:none;color:#fff;font-size:10px;font-weight:700;margin-top:5px}
+.kc-header-signout{flex:none;position:relative;z-index:2;padding:10px 16px;border:1px solid #ead6a5;color:#17263b;background:linear-gradient(135deg,#ead6a5,#c9a45c);box-shadow:0 8px 18px #0002}
+.kc-header-signout:hover{background:linear-gradient(135deg,#f3e5bd,#d1b16a)}
+#mainApp>main{display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px;padding:0;background:transparent;border:0;box-shadow:none;align-items:start}
+.kc-sidebar{position:sticky;top:16px;padding:18px 12px;background:#101d31;color:#fff;border-radius:16px;min-height:520px;box-shadow:0 12px 30px #101d311c}
+.kc-side-brand{padding:8px 12px 22px;border-bottom:1px solid #ffffff20;margin-bottom:18px}
+.kc-side-brand strong{display:block;font-size:15px;letter-spacing:1px}
+.kc-side-brand span{display:block;color:#d8bd7d;font-size:10px;margin-top:5px}
+.kc-nav-label{color:#9eacc0;font-size:9px;font-weight:800;letter-spacing:1.4px;padding:8px 12px}
+.kc-nav-button{display:flex;align-items:center;gap:11px;width:100%;margin:5px 0;padding:12px;color:#dce4ef;background:transparent;border:1px solid transparent;border-radius:10px;text-align:left;font-size:12px;font-weight:650;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.kc-nav-button:hover{background:#ffffff12;transform:translateX(3px);box-shadow:none}
+.kc-nav-button.active{color:#17263b;background:linear-gradient(120deg,#c9a45c,#ead6a5);box-shadow:0 6px 16px #0002}
+.kc-nav-button:focus-visible{outline:3px solid #ead6a5;outline-offset:2px}
+.kc-nav-icon{width:20px;text-align:center;font-size:16px}
+.kc-workspace{min-width:0;padding:22px;background:#f5f7fa;border:1px solid #e5eaf1;border-radius:18px;min-height:650px}
+.kc-page{display:none;animation:kcPageEnter .28s ease both}
+.kc-page.active{display:block}
+.kc-page-heading{margin:0 0 18px}
+.kc-page-heading h2{margin:0 0 5px;font-size:21px;color:#14243a}
+.kc-page-heading p{margin:0;color:#78869a;font-size:12px}
+.kc-page .roomdash,.kc-page .panel,.kc-page .todayPanel{margin-top:0}
+.kc-page .notice{margin-bottom:18px}
+.kc-page>.muted{line-height:1.6}
+@keyframes kcPageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){
+ #mainApp>main{grid-template-columns:1fr}
+ .kc-sidebar{position:static;min-height:0;display:flex;flex-wrap:wrap;gap:5px;padding:10px}
+ .kc-side-brand,.kc-nav-label{display:none}
+ .kc-nav-button{width:auto;flex:1 1 130px;justify-content:center;margin:0}
+ .kc-workspace{padding:14px}
+}
+@media(max-width:480px){
+ body{padding:6px}
+ #mainApp>header{padding:18px}
+ .kc-app-header{align-items:flex-start}
+ .kc-header-signout{padding:8px 10px;font-size:11px}
+ .kc-nav-button{flex:1 1 40%;font-size:11px;padding:10px 6px}
+ .kc-workspace{padding:10px}
+}
+</style>
+
+<style id="kcSplashStyle">
+#kcSplash{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#05080f;color:#e9d8ae;display:grid;place-items:center;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kcSplash *{box-sizing:border-box}
+/* two curtain halves that part at the end */
+#kcSplash .kcs-half{position:absolute;top:0;bottom:0;width:50%;background:radial-gradient(120% 90% at 50% 40%,rgba(22,35,58,.72) 0%,rgba(10,18,32,.84) 55%,rgba(5,8,15,.94) 100%);z-index:1;transition:transform 1.25s cubic-bezier(.77,0,.18,1)}
+#kcSplash .kcs-half.l{left:0}#kcSplash .kcs-half.r{right:0}
+#kcSplash.kcs-open .kcs-half.l{transform:translateX(-101%)}#kcSplash.kcs-open .kcs-half.r{transform:translateX(101%)}
+#kcSplash.kcs-open .kcs-stage{opacity:0;transform:scale(1.12);filter:blur(8px);transition:opacity .7s ease,transform 1.2s ease,filter .9s ease}
+#kcSplash.kcs-gone{opacity:0;visibility:hidden;transition:opacity .4s ease .9s,visibility 0s linear 1.4s}
+/* moving gold light beams */
+#kcSplash .kcs-photo{position:absolute;inset:-5%;z-index:0;background:url(assets/img/hero.jpg) center/cover;animation:kcsKb 14s ease-out forwards}
+@keyframes kcsKb{from{transform:scale(1.04)}to{transform:scale(1.16)}}
+#kcSplash .kcs-beam{position:absolute;inset:-30%;z-index:2;pointer-events:none;background:conic-gradient(from 0deg at 50% 50%,transparent 0 30deg,rgba(201,164,92,.10) 45deg,transparent 60deg 150deg,rgba(201,164,92,.07) 170deg,transparent 190deg 300deg,rgba(255,236,190,.08) 320deg,transparent 340deg);animation:kcsSpin 26s linear infinite;mix-blend-mode:screen}
+#kcSplash .kcs-vig{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.72) 100%)}
+#kcSplash canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+/* stage */
+#kcSplash .kcs-stage{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;width:min(92vw,720px)}
+#kcSplash .kcs-frame{position:absolute;inset:-46px -6px;pointer-events:none;opacity:0;transform:scale(1.08);animation:kcsFrame 1.8s cubic-bezier(.2,.8,.2,1) .4s forwards}
+#kcSplash .kcs-frame i{position:absolute;width:44px;height:44px;border:0 solid #c9a45c;filter:drop-shadow(0 0 6px rgba(201,164,92,.6))}
+#kcSplash .kcs-frame i:nth-child(1){top:0;left:0;border-width:1.5px 0 0 1.5px}#kcSplash .kcs-frame i:nth-child(2){top:0;right:0;border-width:1.5px 1.5px 0 0}
+#kcSplash .kcs-frame i:nth-child(3){bottom:0;left:0;border-width:0 0 1.5px 1.5px}#kcSplash .kcs-frame i:nth-child(4){bottom:0;right:0;border-width:0 1.5px 1.5px 0}
+@keyframes kcsFrame{to{opacity:1;transform:none}}
+#kcSplash .kcs-eyebrow{font:600 11px/1 'Cinzel',Georgia,serif;letter-spacing:.7em;margin-right:-.7em;color:#b99a58;opacity:0;animation:kcsRise 1.2s ease 1.1s forwards}
+#kcSplash .kcs-mono{width:clamp(120px,26vw,170px);margin:26px 0 8px;opacity:0;animation:kcsFade 1s ease .5s forwards;filter:drop-shadow(0 0 22px rgba(201,164,92,.45))}
+#kcSplash .kcs-mono path,#kcSplash .kcs-mono circle{fill:none;stroke:url(#kcsGold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;animation:kcsDraw 2.4s ease .6s forwards}
+#kcSplash .kcs-mono text{font:700 46px 'Cinzel',Georgia,serif;fill:url(#kcsGold);opacity:0;animation:kcsFade 1.2s ease 2s forwards;letter-spacing:2px}
+#kcSplash .kcs-title{display:flex;flex-wrap:wrap;justify-content:center;gap:0;font:700 clamp(30px,8.4vw,66px)/1.05 'Cinzel',Georgia,serif;letter-spacing:.14em;margin-right:-.14em;background:linear-gradient(100deg,#8a6b2c 0%,#f3dfae 28%,#c9a45c 45%,#fff3cf 55%,#b08a3e 75%,#e9d8ae 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kcsShine 4.2s ease-in-out 1.8s infinite}
+#kcSplash .kcs-title span{display:inline-block;opacity:0;transform:translateY(34px) scale(1.25);filter:blur(14px);animation:kcsLetter 1.1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(1.5s + var(--i)*.075s)}
+#kcSplash .kcs-title .sp{width:.35em}
+#kcSplash .kcs-rule{display:flex;align-items:center;gap:14px;width:min(78%,420px);margin:20px 0 14px;opacity:0;animation:kcsFade 1.2s ease 2.7s forwards}
+#kcSplash .kcs-rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a45c,transparent)}
+#kcSplash .kcs-rule b{width:9px;height:9px;transform:rotate(45deg);border:1px solid #e3c887;box-shadow:0 0 12px #c9a45c;background:#c9a45c33}
+#kcSplash .kcs-tag{font:600 clamp(13px,3.2vw,20px)/1.3 'Cinzel',Georgia,serif;letter-spacing:.5em;margin-right:-.5em;color:#e3d2a2;opacity:0;animation:kcsRise 1.3s ease 3s forwards}
+#kcSplash .kcs-loc{margin-top:10px;font:600 10px/1 'Cinzel',Georgia,serif;letter-spacing:.5em;margin-right:-.5em;color:#8f7a49;opacity:0;animation:kcsRise 1.3s ease 3.3s forwards}
+#kcSplash .kcs-bar{position:relative;width:min(70%,260px);height:2px;margin-top:34px;background:#ffffff14;border-radius:2px;overflow:hidden;opacity:0;animation:kcsFade .8s ease 3.2s forwards}
+#kcSplash .kcs-bar::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,#8a6b2c,#fff3cf,#c9a45c);box-shadow:0 0 10px #c9a45c;animation:kcsLoad 2.2s cubic-bezier(.5,0,.2,1) 3.25s forwards}
+#kcSplash .kcs-skip{position:absolute;z-index:5;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:600 10px 'Cinzel',Georgia,serif;letter-spacing:.4em;color:#8f7a49aa;opacity:0;animation:kcsFade 1s ease 1.6s forwards}
+@keyframes kcsSpin{to{transform:rotate(360deg)}}
+@keyframes kcsDraw{to{stroke-dashoffset:0}}
+@keyframes kcsFade{to{opacity:1}}
+@keyframes kcsRise{from{opacity:0;transform:translateY(16px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes kcsLetter{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes kcsShine{0%,18%{background-position:130% 0}70%,100%{background-position:-60% 0}}
+@keyframes kcsLoad{to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#kcSplash .kcs-beam,#kcSplash canvas{display:none}#kcSplash *{animation-duration:.01s!important;animation-delay:0s!important}#kcSplash .kcs-half{transition-duration:.2s}}
 </style>
 </head>
 <body>
+
+<div id="kcSplash" role="dialog" aria-label="K&C Royal Suite welcome">
+ <div class="kcs-photo"></div><div class="kcs-half l"></div><div class="kcs-half r"></div>
+ <div class="kcs-beam"></div><canvas id="kcsDust"></canvas><div class="kcs-vig"></div>
+ <div class="kcs-stage">
+  <div class="kcs-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="kcs-eyebrow">WELCOME TO</div>
+  <svg class="kcs-mono" viewBox="0 0 120 120" aria-hidden="true">
+   <defs><linearGradient id="kcsGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6b2c"/><stop offset=".45" stop-color="#f6e3b0"/><stop offset="1" stop-color="#b08a3e"/></linearGradient></defs>
+   <circle cx="60" cy="60" r="55" pathLength="900"/>
+   <path pathLength="900" d="M28 40 L40 24 L50 36 L60 18 L70 36 L80 24 L92 40"/>
+   <text x="60" y="84" text-anchor="middle">K&amp;C</text>
+  </svg>
+  <div class="kcs-title" id="kcsTitle" aria-label="Royal Suites"></div>
+  <div class="kcs-rule"><i></i><b></b><i></i></div>
+  <div class="kcs-tag">AND EVENT PLACE</div>
+  <div class="kcs-loc">ABULE EGBA · LAGOS</div>
+  <div class="kcs-bar"></div>
+ </div>
+ <div class="kcs-skip">TAP ANYWHERE TO ENTER</div>
+</div>
+
 <div id="loginScreen" style="max-width:420px;margin:8vh auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 18px #0001">
+<a href="home.html" style="display:inline-block;margin-bottom:10px;font-size:12px;color:#9a7838;text-decoration:none;font-weight:700">← Back to homepage</a>
 <h1 style="margin-top:0">K&C HOTEL</h1><h2 style="margin-top:8px">Staff Login</h2>
 <p class="muted">Sign in with your assigned Staff ID or email and password.</p>
 <div class="field"><label for="loginIdentifier">Staff ID or email</label><input id="loginIdentifier" type="text" autocomplete="username" placeholder="e.g. KC001 or your email" required></div>
@@ -142,10 +788,17 @@ tbody tr:hover{background:#fafbfd}
 <p class="muted">The initial Owner account should sign in with the email used when its Supabase Auth user was created. Staff ID sign-in uses the assigned Auth alias.</p>
 </div>
 <div class="app" id="mainApp" style="display:none">
-<header><h1>K&C HOTEL</h1><p>Guest Payment & Receipt System <span id="activeStaff" style="float:right;color:#fff"></span><span id="connectionStatus">● Checking connection</span></p></header>
+<header class="kc-app-header">
+ <div>
+  <h1>K&C HOTEL</h1>
+  <p>Guest Payment & Receipt System <span id="activeStaff"></span></p>
+  <span id="connectionStatus">● Checking connection</span>
+ </div>
+ <button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button>
+</header>
 <main>
 <section class="roomdash" id="roomActivity">
- <h2>Room Activity Dashboard</h2>
+ <div class="roomDashIntro"><div><span class="roomEyebrow">LIVE FRONT DESK WORKSPACE</span><h2>Room Activity Dashboard</h2><p>Select a vacant room to open booking with that room preselected. Availability is rechecked against the reservation database when you save.</p></div><span class="roomDashIcon">⌂</span></div>
  <div class="roomcards">
   <div class="roomcard"><small>Total configured rooms</small><strong id="roomTotal">23</strong></div>
   <div class="roomcard"><small>Occupied (receipt-based)</small><strong id="roomOccupied">0</strong></div>
@@ -194,13 +847,14 @@ tbody tr:hover{background:#fafbfd}
 <button type="button" class="secondary" id="newBtn">New receipt</button>
 <button type="button" class="secondary" id="exportBtn">Export payment history (CSV)</button>
 <button type="button" class="secondary" id="changePinBtn">Change Password</button>
-<button type="button" class="secondary" id="logoutBtn">Log out</button>
+<button type="button" class="secondary" id="logoutBtn">Sign out</button>
 </div>
 <section class="todayPanel">
- <div class="todayHead"><div><h2>Today's Transactions</h2><p class="muted">Daily view · <span id="todayTransactionDate"></span></p></div><div class="todayCount"><strong id="todayTransactionCount">0</strong><span>Transactions today</span></div></div>
+ <div class="todayHead"><div><h2>Transactions by date</h2><p class="muted">Daily view · <span id="todayTransactionDate"></span></p></div><div class="todayCount"><strong id="todayTransactionCount">0</strong><span>Transactions</span></div></div>
+ <div class="field transaction-date-filter"><label for="transactionDateFilter">Select transaction date</label><input id="transactionDateFilter" type="date"></div>
 <div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Guest</th><th>Room</th><th>Total</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead><tbody id="history"></tbody></table></div>
 </section>
-<p class="muted">Previous dates remain saved in the full CSV export. Use Export payment history (CSV) to keep a separate backup. This is not an accounting system and does not verify bank transfers or card encoding.</p>
+<p class="muted">Select a date to review that day's transactions. All dates remain saved locally and are included in the full CSV export. This is not an accounting system and does not verify bank transfers or card encoding.</p>
 <section class="panel" id="settlementPanel"><details class="compactDetails"><summary>Outstanding guest bills</summary><p class="muted">Record part-payments or final settlements against an original accommodation receipt. Each settlement is retained as a separate transaction.</p><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Guest</th><th>Room</th><th>Original total</th><th>Paid / settled</th><th>Outstanding</th><th>Action</th></tr></thead><tbody id="debtRows"></tbody></table></div></details></section>
 <section class="panel" id="shiftPanel"><h2>Shift Account Closure</h2><div class="summary"><div><small>Current shift</small><strong id="shiftStatus">Not started</strong></div><div><small>Transactions</small><strong id="shiftCount">0</strong></div><div><small>Shift total received</small><strong id="shiftTotal">₦0.00</strong></div></div><p class="muted">At the end of each shift, the logged-in staff member should review and close their own shift. The next staff member can then log in and start a fresh shift.</p><div class="actions"><button type="button" class="gold" id="closeShiftBtn">Close my shift & print summary</button></div><details class="compactDetails"><summary>View previous shift closures</summary><div class="tablewrap"><table><thead><tr><th>Closed by</th><th>Opened</th><th>Closed</th><th>Transactions</th><th>Total received</th><th>Cash</th><th>Bank Transfer</th><th>POS</th><th>Moniepoint</th><th>BT</th><th>Room Charge</th></tr></thead><tbody id="shiftHistoryRows"></tbody></table></div></details></section>
 </main>
@@ -234,7 +888,7 @@ async function login(){
  const password=$('loginPassword').value;
  const client=window.kcSupabase;
  $('loginError').textContent='';
- if(!client){$('loginError').textContent='Secure login is unavailable. Check the Supabase connection and refresh.';return}
+ if(!client){$('loginError').textContent=location.protocol==='file:'?'Login cannot work from an opened file. Open the system from its website address.':'Secure login could not load. Check the internet connection, wait a few seconds and try again.';return}
  if(!identifier||!password){$('loginError').textContent='Enter your Staff ID or email and password.';return}
  const email=identifier.includes('@')?identifier:identifier.toLowerCase()+'@staff.kcroyalsuite.invalid';
  $('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';
@@ -244,6 +898,15 @@ async function login(){
   const {data:profile,error:profileError}=await client.from('staff_profiles').select('id,staff_id,full_name,role,is_active,auth_user_id').eq('auth_user_id',authData.user.id).maybeSingle();
   if(profileError)throw profileError;
   if(!profile||!profile.is_active){await client.auth.signOut();throw new Error('This login has no active K&C staff profile. Ask the Owner to check the staff account.')}
+  if(authData.user.user_metadata?.must_change_password===true){
+   const nextPassword=prompt('SECURITY STEP: Set your own new password before continuing. Use at least 6 characters and do not reuse the temporary password.');
+   if(nextPassword===null){await client.auth.signOut();throw new Error('Password setup was cancelled. Sign in again when ready.')}
+   if(nextPassword.length<6){await client.auth.signOut();throw new Error('Your new password must contain at least 6 characters. Please sign in again to retry.')}
+   if(nextPassword===password){await client.auth.signOut();throw new Error('Your new password must be different from the temporary password. Please sign in again to retry.')}
+   const {error:passwordError}=await client.auth.updateUser({password:nextPassword,data:{must_change_password:false}});
+   if(passwordError){await client.auth.signOut();throw new Error('Could not update your password: '+passwordError.message)}
+   alert('Your password has been updated. Keep it private.');
+  }
   currentProfile=profile;currentStaff=profile.full_name;activeShift=startShift(profile.staff_id);
   $('loginScreen').style.display='none';$('mainApp').style.display='block';
   $('activeStaff').textContent=profile.full_name+' · '+profile.staff_id+' · '+profile.role.toUpperCase();
@@ -257,9 +920,20 @@ $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('loginIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginPassword').focus()});
 async function logoutStaff(){const client=window.kcSupabase;try{if(client)await client.auth.signOut()}catch(error){console.warn('Supabase sign-out issue:',error)}currentStaff='';currentProfile=null;activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPassword').value='';$('loginIdentifier').value='';window.dispatchEvent(new CustomEvent('kc:staff-logout'))}
 $('logoutBtn').addEventListener('click',logoutStaff);
+$('headerSignoutBtn').addEventListener('click',logoutStaff);
 $('changePinBtn').textContent='Change Password';
-$('changePinBtn').addEventListener('click',async()=>{if(!currentProfile||!window.kcSupabase)return;const newPassword=prompt('Enter a new password (at least 8 characters):');if(newPassword===null)return;if(newPassword.length<8){alert('Use at least 8 characters for the password.');return}const {error}=await window.kcSupabase.auth.updateUser({password:newPassword});if(error){alert('Password was not changed: '+error.message);return}alert('Your Supabase password has been changed.')});
-function applyRolePermissions(){const auditor=currentProfile?.role==='auditor';['paymentForm','printBtn','saveBtn','newBtn','closeShiftBtn'].forEach(id=>{const el=$(id);if(el)el.style.display=auditor?'none':''});$('settlementPanel').style.display='';$('changePinBtn').style.display=''}
+$('changePinBtn').addEventListener('click',async()=>{if(!currentProfile||!window.kcSupabase)return;const newPassword=prompt('Enter a new password (at least 6 characters):');if(newPassword===null)return;if(newPassword.length<6){alert('Use at least 6 characters for the password.');return}const {error}=await window.kcSupabase.auth.updateUser({password:newPassword});if(error){alert('Password was not changed: '+error.message);return}alert('Your Supabase password has been changed.')});
+function applyRolePermissions(){
+ const role=currentProfile?.role||'receptionist';
+ const isOwner=role==='owner', isManager=role==='manager', isAuditor=role==='auditor';
+ const canOperate=['owner','manager','receptionist'].includes(role);
+ ['paymentForm','printBtn','saveBtn','newBtn'].forEach(id=>{const el=$(id);if(el)el.style.display=canOperate?'':'none'});
+ const close=$('closeShiftBtn');if(close)close.style.display=canOperate?'':'none';
+ const settlement=$('settlementPanel');if(settlement)settlement.style.display=(isOwner||isManager)?'':'none';
+ const pin=$('changePinBtn');if(pin)pin.style.display='';
+ document.body.dataset.kcRole=role;
+ window.dispatchEvent(new CustomEvent('kc:permissions-applied',{detail:{role}}));
+}
 const money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=new Date(); $('receiptDate').value=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const roomInfo={
@@ -314,7 +988,7 @@ function renderRoomActivity(){
    if(active){occupied++;guests.add(r.guest||'');}
    const cat=(roomInfo[room]||['—'])[0];
    rows.push(`<tr><td>${room}</td><td>${cat}</td><td class="roomstatus ${active?'occupied':'vacant'}">${active?'Occupied*':'Available*'}</td><td>${active?escapeHtml(r.guest||'—'):'—'}</td><td>${active?escapeHtml(r.checkout):'—'}</td></tr>`);
-   cards.push(`<article class="roomTile ${active?'isOccupied':'isAvailable'}"><div class="roomTileTop"><span class="roomNumber">${room}</span><span class="roomState"><i></i>${active?'Occupied':'Available'}</span></div><div class="roomCategory">${escapeHtml(cat)}</div><div class="roomGuest">${active?escapeHtml(r.guest||'Guest name not recorded'):'Ready for guest'}</div><div class="roomTileBottom">${active?`<span>Checkout</span><strong>${escapeHtml(r.checkout)}</strong>`:`<span>Room status</span><strong>Vacant</strong>`}</div></article>`);
+   cards.push(`<button type="button" class="roomTile ${active?'isOccupied':'isAvailable'}" ${active?'disabled aria-disabled="true"':'data-room-book="'+room+'" aria-label="Book or reserve vacant room '+room+'"'}><div class="roomTileTop"><span class="roomNumber">${room}</span><span class="roomState"><i></i>${active?'Occupied':'Vacant*'}</span></div><div class="roomCategory">${escapeHtml(cat)}</div><div class="roomGuest">${active?escapeHtml(r.guest||'Guest name not recorded'):'Available for your next guest'}</div><div class="roomTileBottom">${active?`<span>Expected checkout</span><strong>${escapeHtml(r.checkout)}</strong>`:`<span>Start a booking</span><strong>＋ Reserve room</strong>`}</div></button>`);
  });
  $('roomActivityGrid').innerHTML=cards.join('');$('roomTotal').textContent=all.length;$('roomOccupied').textContent=occupied;$('roomAvailable').textContent=all.length-occupied;$('activeGuests').textContent=guests.size;
  $('roomActivityRows').innerHTML=rows.join('');
@@ -327,12 +1001,14 @@ return {receipt:nextReceipt(),serviceType:$('serviceType').value,serviceAmount:N
 function receiptMarkup(r){return `<h1>K&C HOTEL</h1><div class="center">${escapeHtml(r.serviceType||'Accommodation')} PAYMENT RECEIPT</div><div class="line"></div><div><b>Receipt:</b> ${escapeHtml(r.receipt)}</div><div><b>Date:</b> ${escapeHtml(r.date)}</div><div><b>Guest:</b> ${escapeHtml(r.guest)}</div><div><b>Room:</b> ${escapeHtml(r.room)}</div>${r.checkin?`<div><b>Check-in:</b> ${escapeHtml(r.checkin)}</div>`:''}${r.checkout?`<div><b>Check-out:</b> ${escapeHtml(r.checkout)} at 12:00 noon</div>`:''}${r.roomCategory?`<div><b>Room category:</b> ${escapeHtml(r.roomCategory)}</div>`:''}<div><b>Nights:</b> ${r.nights}</div><div class="line"></div>${r.serviceType==='Swimming'||r.serviceType==='Other'?'':`<div class="pair"><span>Room (${r.nights} × ${money(r.rate)})</span><span>${money(r.nights*r.rate)}</span></div>`}${r.serviceAmount?`<div class="pair"><span>${escapeHtml(r.serviceType==='Swimming'?'Swimming fee':'Service fee')}</span><span>${money(r.serviceAmount)}</span></div>`:''}<div class="pair"><span>Other charges</span><span>${money(r.other)}</span></div>${Number(r.discount||0)>0?`<div class="pair"><span>Discount</span><span>-${money(r.discount)}</span></div>`:''}<div class="pair total"><span>Total charges</span><span>${money(r.total)}</span></div><div class="pair total"><span>Paid now</span><span>${money(r.paid)}</span></div><div class="pair"><span>Balance after payment*</span><span>${money(r.balance)}</span></div><div class="line"></div><div><b>Method:</b> ${escapeHtml(r.method)}</div>${r.reference?`<div><b>Reference:</b> ${escapeHtml(r.reference)}</div>`:''}${r.staff?`<div><b>Received by:</b> ${escapeHtml(r.staff)}</div>`:''}${r.notes?`<div><b>Notes:</b> ${escapeHtml(r.notes)}</div>`:''}<div class="line"></div><div class="center">Thank you for staying with us.</div><div class="center">Please keep this receipt.</div><div class="center" style="font-size:10px;margin-top:8px">*Balance based on this entry.</div>`}
 function outstandingFor(r){const settled=getSettlements().filter(x=>x.settlementOf===r.receipt).reduce((a,x)=>a+Number(x.amount||0),0);return Math.max(0,Number(r.balance??(Number(r.total||0)-Number(r.paid||0)))-settled)}
 function renderHistory(){
- const todayStr=localDateString(new Date());
- const rs=getRecords().filter(r=>(r.date||'')===todayStr).slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
- $('history').innerHTML=rs.map(r=>{const bal=outstandingFor(r);return `<tr><td>${escapeHtml(r.receipt)}</td><td>${escapeHtml(r.guest)}</td><td>${escapeHtml(r.room||'—')}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${money(bal)}</td><td><button type="button" class="secondary" onclick="reprint('${r.receipt}')">Receipt</button></td></tr>`}).join('')||'<tr><td colspan="7" class="emptyToday">No transactions recorded today yet.</td></tr>';
+ const selectedDate=$('transactionDateFilter').value||localDateString(new Date());
+ const rs=getRecords().filter(r=>(r.date||'')===selectedDate).slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ $('history').innerHTML=rs.map(r=>{const bal=outstandingFor(r);return `<tr><td>${escapeHtml(r.receipt)}</td><td>${escapeHtml(r.guest)}</td><td>${escapeHtml(r.room||'—')}</td><td>${money(r.total)}</td><td>${money(r.paid)}</td><td>${money(bal)}</td><td><button type="button" class="secondary" onclick="reprint('${r.receipt}')">Receipt</button></td></tr>`}).join('')||'<tr><td colspan="7" class="emptyToday">No transactions recorded for this date.</td></tr>';
  const countEl=$('todayTransactionCount');if(countEl)countEl.textContent=rs.length;
- const dateEl=$('todayTransactionDate');if(dateEl)dateEl.textContent=todayStr;
+ const dateEl=$('todayTransactionDate');if(dateEl)dateEl.textContent=selectedDate;
 }
+$('transactionDateFilter').value=localDateString(new Date());
+$('transactionDateFilter').addEventListener('change',renderHistory);
 function renderDebts(){const rs=getRecords().filter(r=>!r.settlementOf&&r.serviceType!=='Debt Settlement');const outstanding=rs.map(r=>({r,b:outstandingFor(r)})).filter(x=>x.b>0.009).reverse();$('debtRows').innerHTML=outstanding.map(x=>`<tr><td>${escapeHtml(x.r.receipt)}</td><td>${escapeHtml(x.r.guest)}</td><td>${escapeHtml(x.r.room)}</td><td>${money(x.r.total)}</td><td>${money(Number(x.r.total||0)-x.b)}</td><td class="danger">${money(x.b)}</td><td>${currentProfile?.role==='auditor'?'<span class="muted">Read only</span>':`<button class="gold" type="button" onclick="settleDebt('${x.r.receipt}')">Record settlement</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="good">No outstanding guest bills.</td></tr>'}
 let pendingSettlement=null;
 window.settleDebt=receiptId=>{if(currentProfile?.role==='auditor'){alert('Auditor accounts are read-only.');return}if(!currentStaff){alert('Please log in to record a settlement.');return}const base=getRecords().find(r=>r.receipt===receiptId);if(!base)return;const due=outstandingFor(base);pendingSettlement={base,due};$('settlementDetails').textContent=`Guest: ${base.guest} | Room: ${base.room} | Receipt: ${base.receipt} | Outstanding: ${money(due)}`;$('settlementAmount').value=due.toFixed(2);$('settlementMethod').value='';$('settlementTransferChannel').value='';$('settlementTransferChannelWrap').style.display='none';$('settlementReference').value='';$('settlementModal').style.display='flex';$('settlementAmount').focus()};
@@ -356,9 +1032,312 @@ initialiseImportedHistory();updateCheckout();refresh();renderHistory();renderRoo
 function updateConnectionStatus(){const el=$('connectionStatus');if(!el)return;const online=navigator.onLine;el.textContent=online?'● ONLINE':'● OFFLINE';el.classList.toggle('offline',!online);}
 window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('Service worker registration failed:',err)));}
+
+/* K&C ROYAL SUITE — dashboard navigation.
+   Existing business logic and form controls are moved, not recreated. */
+(function initialiseKCDashboardNavigation(){
+  function build(){
+    const main=document.querySelector('#mainApp > main');
+    if(!main || main.dataset.kcNavigationReady==='true') return;
+    const roomActivity=document.getElementById('roomActivity');
+    const notice=main.querySelector('.notice');
+    const paymentForm=document.getElementById('paymentForm');
+    const todayPanel=main.querySelector('.todayPanel');
+    const settlementPanel=document.getElementById('settlementPanel');
+    const shiftPanel=document.getElementById('shiftPanel');
+    const paymentHeading=[...main.querySelectorAll(':scope > h2')].find(el=>el.textContent.trim()==='Payment summary');
+    const summary=paymentHeading?.nextElementSibling;
+    const paymentNote=summary?.nextElementSibling;
+    const paymentActions=paymentNote?.nextElementSibling;
+    const transactionNote=todayPanel?.nextElementSibling;
+    if(!roomActivity||!paymentForm||!todayPanel||!settlementPanel||!shiftPanel||!paymentHeading||!summary||!paymentActions){
+      console.error('K&C dashboard navigation was not started: a required section is missing.');
+      return;
+    }
+    const sidebar=document.createElement('nav');
+    sidebar.className='kc-sidebar';
+    sidebar.setAttribute('aria-label','Main navigation');
+    sidebar.innerHTML=`
+      <div class="kc-side-brand"><strong>K&C ROYAL SUITE</strong><span>HOTEL MANAGEMENT SYSTEM</span></div>
+      <div class="kc-nav-label">MAIN MENU</div>
+      <button type="button" class="kc-nav-button active" data-page="dashboard" aria-current="page"><span class="kc-nav-icon" aria-hidden="true">▦</span>Dashboard</button>
+      <button type="button" class="kc-nav-button" data-page="reservations"><span class="kc-nav-icon" aria-hidden="true">▣</span>Reservations & Booking</button>
+      <button type="button" class="kc-nav-button" data-page="payments"><span class="kc-nav-icon" aria-hidden="true">₦</span>Guest Payments</button>
+      <button type="button" class="kc-nav-button" data-page="folio"><span class="kc-nav-icon" aria-hidden="true">▥</span>Guest Folio</button>
+      <button type="button" class="kc-nav-button" data-page="transactions"><span class="kc-nav-icon" aria-hidden="true">▤</span>Transactions</button>
+      <button type="button" class="kc-nav-button" data-page="accounts"><span class="kc-nav-icon" aria-hidden="true">▣</span>Accounts & Shifts</button>`;
+    const workspace=document.createElement('div');
+    workspace.className='kc-workspace';
+    const makePage=(id,title,description)=>{
+      const page=document.createElement('section');
+      page.className='kc-page';
+      page.dataset.page=id;
+      page.setAttribute('aria-label',title);
+      const heading=document.createElement('div');
+      heading.className='kc-page-heading';
+      const h=document.createElement('h2');h.textContent=title;
+      const p=document.createElement('p');p.textContent=description;
+      heading.append(h,p);page.appendChild(heading);workspace.appendChild(page);
+      return page;
+    };
+    const dashboard=makePage('dashboard','Hotel Dashboard','Room activity and estimated occupancy overview.');
+    const reservations=makePage('reservations','Reservations & Booking','Create reservations, collect accommodation payments, verify transfers and manage guest stays.');
+    const payments=makePage('payments','Guest Payments','Record guest payments and issue receipts.');
+    const folio=makePage('folio','Guest Folio','Restaurant, swimming and other charges for guests currently checked in.');
+    const transactions=makePage('transactions','Transactions','Review today’s payment transactions and backup history.');
+    const accounts=makePage('accounts','Accounts & Shift Closure','Review outstanding guest bills and staff shift accounts.');
+    dashboard.appendChild(roomActivity);
+    if(notice) payments.appendChild(notice);
+    payments.append(paymentForm,paymentHeading,summary,paymentNote,paymentActions);
+    transactions.appendChild(todayPanel);
+    if(transactionNote) transactions.appendChild(transactionNote);
+    accounts.append(settlementPanel,shiftPanel);
+    main.replaceChildren(sidebar,workspace);
+    const showPage=(name)=>{
+      workspace.querySelectorAll('.kc-page').forEach(page=>{
+        const active=page.dataset.page===name;
+        page.classList.toggle('active',active);
+        page.setAttribute('aria-hidden',String(!active));
+      });
+      sidebar.querySelectorAll('.kc-nav-button').forEach(button=>{
+        const active=button.dataset.page===name;
+        button.classList.toggle('active',active);
+        if(active) button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+      });
+    };
+    sidebar.addEventListener('click',event=>{
+      const button=event.target.closest('button[data-page]');
+      if(button) showPage(button.dataset.page);
+    });
+    roomActivity.addEventListener('click',event=>{
+      const tile=event.target.closest('[data-room-book]');
+      if(!tile)return;
+      const roomNumber=tile.dataset.roomBook;
+      showPage('reservations');
+      window.dispatchEvent(new CustomEvent('kc:dashboard-room-select',{detail:{roomNumber}}));
+    });
+    const placeReservationPanel=()=>{
+      const panel=document.getElementById('reservationEnginePanel');
+      if(!panel || panel.parentElement===reservations) return;
+      reservations.appendChild(panel);
+      const rows=document.getElementById('krFolioRows');
+      const pending=document.getElementById('krFolioPendingRows');
+      if(!rows || !pending) return;
+      const card=document.createElement('section');
+      card.className='panel';
+      const notice=panel.querySelector('.notice');
+      if(notice) card.appendChild(notice);
+      const table=rows.closest('.tablewrap');
+      const title=table.previousElementSibling;
+      const receiptsTitle=table.nextElementSibling;
+      const receipts=receiptsTitle.nextElementSibling;
+      card.append(title,table,receiptsTitle,receipts,pending.closest('details'));
+      folio.appendChild(card);
+      const heading=panel.querySelector('.todayHead h2');
+      if(heading) heading.textContent='Reservations & Check-in';
+    };
+    window.addEventListener('kc:reservation-engine-mounted',placeReservationPanel);
+    placeReservationPanel();
+    main.dataset.kcNavigationReady='true';
+    showPage('dashboard');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build,{once:true});
+  else build();
+})();
+
 </script>
 <script src="./js/config.js"></script>
 <script type="module" src="./js/supabase-client.js"></script>
 <script type="module" src="./js/reservation-engine.js"></script>
+
+<style>
+.kc-admin-panel{background:#fff;border:1px solid #e5eaf1;border-radius:16px;padding:22px;box-shadow:0 8px 24px #101d310b;margin-top:16px}
+.kc-admin-panel h3{margin:0 0 8px;color:#17263b}.kc-admin-panel p{color:#718096;font-size:13px;line-height:1.6}
+.kc-admin-table{width:100%;border-collapse:collapse;font-size:13px}.kc-admin-table th,.kc-admin-table td{padding:12px 10px;border-bottom:1px solid #edf0f4;text-align:left}.kc-admin-table th{color:#718096;font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+.kc-admin-table select,.kc-admin-table button{padding:8px 10px;border:1px solid #dce2ea;border-radius:8px;background:#fff;color:#1c2b40}.kc-admin-table button{cursor:pointer;font-weight:700}.kc-admin-table button:disabled{opacity:.5;cursor:not-allowed}
+.kc-role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}.kc-role-card{border:1px solid #e5eaf1;border-radius:12px;padding:14px}.kc-role-card strong{display:block;color:#17263b;margin-bottom:7px}.kc-role-card span{font-size:12px;color:#718096;line-height:1.5}
+.kc-security-note{padding:12px 14px;background:#fff8e8;border:1px solid #f0dfb8;border-radius:10px;color:#72551c;font-size:12px;line-height:1.6}
+.kc-page[aria-hidden="true"]{display:none!important}
+@media(max-width:650px){.kc-admin-panel{padding:14px;overflow-x:auto}.kc-admin-table{min-width:620px}}
+</style>
+<script>
+/* K&C Professional RBAC layer. Server/database policies remain authoritative. */
+(function(){
+ const ROLE_RULES={
+  owner:{label:'Owner',pages:['dashboard','reservations','payments','folio','transactions','accounts','staff-permissions'],description:'Full access, staff administration, approvals, settlements and oversight.'},
+  manager:{label:'Manager',pages:['dashboard','reservations','payments','folio','transactions','accounts'],description:'Operational oversight, payment verification, shift review and approvals. No staff-account administration.'},
+  receptionist:{label:'Receptionist',pages:['dashboard','reservations','payments','folio'],description:'Front desk and guest payment entry. No management reports, settlements or staff settings.'},
+  auditor:{label:'Auditor',pages:['dashboard','transactions','accounts'],description:'Read-only review of authorised operational and financial records.'}
+ };
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function nav(){return document.querySelector('.kc-sidebar')}
+ function workspace(){return document.querySelector('.kc-workspace')}
+ function page(id){return document.querySelector('.kc-page[data-page="'+id+'"]')}
+ function buildAdmin(){
+  if(!nav()||!workspace()||page('staff-permissions'))return;
+  const b=document.createElement('button');b.type='button';b.className='kc-nav-button';b.dataset.page='staff-permissions';b.innerHTML='<span class="kc-nav-icon" aria-hidden="true">⚙</span>Staff & Permissions';nav().appendChild(b);
+  const section=document.createElement('section');section.className='kc-page';section.dataset.page='staff-permissions';section.setAttribute('aria-label','Staff and permissions');
+  section.innerHTML=`<div class="kc-page-heading"><h2>Staff & Permissions</h2><p>Owner-only staff access administration and role controls.</p></div>
+   <div class="kc-admin-panel"><h3>Access management</h3><p>Review staff profiles, change assigned roles or deactivate access. Changes are saved to Supabase and take effect on the next sign-in/permission refresh.</p><div id="kcStaffStatus" role="status" aria-live="polite">Loading staff directory…</div><div style="overflow-x:auto"><table class="kc-admin-table"><thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Status</th><th>Access</th><th>Action</th></tr></thead><tbody id="kcStaffRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>`;
+  workspace().appendChild(section);
+ }
+ async function loadStaff(){
+  const status=document.getElementById('kcStaffStatus'),rows=document.getElementById('kcStaffRows');
+  if(!rows||!currentProfile||currentProfile.role!=='owner')return;
+  status.textContent='Loading staff directory…';
+  const client=window.kcSupabase;if(!client){status.textContent='Database connection unavailable.';return;}
+  const {data,error}=await client.from('staff_profiles').select('id,staff_id,full_name,role,is_active,auth_user_id').order('staff_id');
+  if(error){status.textContent='Could not load staff profiles: '+error.message;rows.innerHTML='';return;}
+  rows.innerHTML=(data||[]).map(st=>`<tr data-staff-row="${esc(st.id)}"><td>${esc(st.staff_id)}</td><td>${esc(st.full_name)}</td><td><select aria-label="Role for ${esc(st.full_name)}" data-role>${(st.role==='owner'?['owner']:['manager','receptionist','auditor']).map(r=>`<option value="${r}" ${st.role===r?'selected':''}>${ROLE_RULES[r].label}</option>`).join('')}</select></td><td>${st.is_active?'Active':'Inactive'}</td><td><button type="button" data-toggle>${st.is_active?'Deactivate':'Reactivate'}</button></td><td><button type="button" data-save>Save changes</button></td></tr>`).join('')||'<tr><td colspan="6">No staff profiles found.</td></tr>';
+  rows.querySelectorAll('[data-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const tr=btn.closest('tr'),id=tr.dataset.staffRow,staff=data.find(x=>x.id===id);if(!staff)return;
+   if(staff.role==='owner'&&staff.id===currentProfile.id){status.textContent='You cannot deactivate your own active Owner profile.';return;}
+   const next=!staff.is_active;if(!confirm((next?'Reactivate':'Deactivate')+' '+staff.full_name+'?'))return;
+   btn.disabled=true;const {error:toggleError}=await client.from('staff_profiles').update({is_active:next,updated_at:new Date().toISOString()}).eq('id',id);
+   btn.disabled=false;if(toggleError){status.textContent='Access update failed: '+toggleError.message;return;}
+   status.textContent='Staff access updated.';await loadStaff();
+  }));
+  rows.querySelectorAll('[data-save]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const tr=btn.closest('tr'),id=tr.dataset.staffRow,role=tr.querySelector('[data-role]').value;
+   if(!confirm('Save this staff role as '+ROLE_RULES[role].label+'?'))return;
+   btn.disabled=true;const {error:updateError}=await client.from('staff_profiles').update({role,updated_at:new Date().toISOString()}).eq('id',id);
+   btn.disabled=false;if(updateError){status.textContent='Update failed: '+updateError.message;return;}
+   status.textContent='Role updated. The staff member must sign in again for the new access level to apply.';await loadStaff();
+  }));
+  status.textContent='Loaded '+(data||[]).length+' staff profile(s).';
+ }
+ function apply(){
+  const role=currentProfile?.role||'';const rules=ROLE_RULES[role];if(!rules)return;
+  buildAdmin();
+  document.querySelectorAll('.kc-nav-button[data-page]').forEach(b=>{b.hidden=!rules.pages.includes(b.dataset.page)});
+  document.querySelectorAll('.kc-page[data-page]').forEach(p=>{if(!rules.pages.includes(p.dataset.page)){p.classList.remove('active');p.setAttribute('aria-hidden','true')}});
+  const current=document.querySelector('.kc-page.active');if(!current||!rules.pages.includes(current.dataset.page)){
+   const first=rules.pages[0];document.querySelectorAll('.kc-page').forEach(p=>{const on=p.dataset.page===first;p.classList.toggle('active',on);p.setAttribute('aria-hidden',String(!on))});
+   document.querySelectorAll('.kc-nav-button').forEach(b=>{const on=b.dataset.page===first;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  }
+  if(role==='owner'){
+  loadStaff();
+  window.kcMountStaffProvisioning?.();
+}
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('.kc-nav-button[data-page]');if(!b||b.hidden)return;const id=b.dataset.page;if(!ROLE_RULES[currentProfile?.role]?.pages.includes(id)){e.preventDefault();e.stopImmediatePropagation();return;}if(id==='staff-permissions')loadStaff();},true);
+ window.addEventListener('kc:staff-ready',()=>setTimeout(apply,0));
+ window.addEventListener('kc:permissions-applied',()=>setTimeout(apply,0));
+ window.addEventListener('kc:staff-logout',()=>{document.querySelectorAll('.kc-nav-button[data-page="staff-permissions"]').forEach(x=>x.hidden=true);});
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{if(currentProfile)apply()},0));
+})();
+</script>
+
+<style>
+/* Booking-first dashboard visual refinement */
+.roomDashIntro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.roomEyebrow{display:block;color:#9a7838;font-size:10px;font-weight:850;letter-spacing:1.6px;margin-bottom:7px}.roomDashIntro h2{margin:0 0 6px!important;font-size:24px!important;color:#17263b}.roomDashIntro p{margin:0;color:#718096;font-size:13px;line-height:1.55}.roomDashIcon{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#f6ecd6,#fff);color:#9a7838;font-size:28px;flex:none}.roomActivityGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}.roomTile{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;min-height:158px;padding:15px;background:#fff;border:1px solid #e5eaf1;border-left:4px solid #27966b;border-radius:15px;color:#17263b;box-shadow:0 5px 16px #172b4408;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.roomTile.isAvailable:hover{transform:translateY(-4px);border-color:#8ac9ad;box-shadow:0 13px 28px #16734b18}.roomTile.isAvailable:focus-visible{outline:3px solid #c9a45c;outline-offset:3px}.roomTile.isOccupied{border-left-color:#c99a42;background:linear-gradient(145deg,#fffdf8,#fff);cursor:not-allowed;opacity:.9}.roomTile:disabled{transform:none;box-shadow:none}.roomNumber{font-size:23px;font-weight:850;letter-spacing:-.6px}.roomState{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#20815c}.roomState i{width:7px;height:7px;border-radius:50%;background:#27966b}.isOccupied .roomState{color:#986b20}.isOccupied .roomState i{background:#c99a42}.roomCategory{margin-top:7px;color:#718096;font-size:11px;font-weight:700}.roomGuest{margin-top:8px;color:#475569;font-size:11px;line-height:1.4;min-height:30px}.roomTileBottom{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #edf0f4}.roomTileBottom span{color:#8792a2;font-size:9px;font-weight:700}.roomTileBottom strong{color:#197451;font-size:10px;font-weight:850}.isOccupied .roomTileBottom strong{color:#986b20}.kc-page-heading{margin-bottom:18px}.kc-page-heading h2{font-size:25px;letter-spacing:-.5px}.kc-page-heading p{max-width:680px;line-height:1.6}.kc-page[data-page="reservations"] #reservationEnginePanel{margin-top:0;padding:22px;border-radius:18px;box-shadow:0 12px 32px #172b440d}.kc-page[data-page="reservations"] #reservationEnginePanel h2{margin-top:22px;color:#17263b}.kc-page[data-page="reservations"] #reservationEnginePanel .todayHead h2{margin-top:0}.kc-page[data-page="reservations"] #krCreateDetails{padding:17px;border:1px solid #e8edf3;border-radius:14px;background:#fbfcfe}.kc-page[data-page="reservations"] #krCreateDetails summary{font-weight:800;color:#20334d;cursor:pointer}.kc-page[data-page="reservations"] #krReservationForm{margin-top:16px!important}@media(max-width:650px){.roomDashIntro h2{font-size:20px!important}.roomDashIcon{width:44px;height:44px}.roomActivityGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.roomTile{min-height:150px;padding:12px}.kc-page[data-page="reservations"] #reservationEnginePanel{padding:13px}}
+</style>
+
+
+<style>
+.kc-provision-card{background:linear-gradient(135deg,#fff 0%,#fbfcff 100%);border:1px solid #e3e9f1;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 10px 28px #172b440a}
+.kc-provision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kc-provision-field label{display:block;font-size:11px;font-weight:800;color:#536176;margin:0 0 7px}.kc-provision-field input,.kc-provision-field select{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #dbe2eb;border-radius:10px;background:#fff;color:#17263b;font:inherit}.kc-provision-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px}.kc-provision-btn{border:0;border-radius:10px;padding:12px 17px;background:linear-gradient(135deg,#a88443,#d3b16d);color:#fff;font-weight:800;cursor:pointer}.kc-provision-btn:disabled{opacity:.55;cursor:wait}.kc-provision-message{font-size:12px;line-height:1.55;margin-top:12px}.kc-provision-success{padding:13px;border-radius:11px;background:#edf8f1;border:1px solid #c8e8d3;color:#17643d}.kc-provision-warning{padding:13px;border-radius:11px;background:#fff8e8;border:1px solid #f0dfb8;color:#72551c}@media(max-width:620px){.kc-provision-grid{grid-template-columns:1fr}.kc-provision-card{padding:15px}}
+</style>
+<script>
+/* Secure staff provisioning UI. Privileged Auth operations are performed only by the Edge Function. */
+(function(){
+ const $id=id=>document.getElementById(id);
+ function mount(){
+  const section=document.querySelector('.kc-page[data-page="staff-permissions"]');
+  if(!section||$id('kcCreateStaffForm'))return;
+  const card=document.createElement('div');card.className='kc-provision-card';
+  card.innerHTML=`<h3 style="margin:0 0 7px;color:#17263b">Create staff account</h3>
+   <p style="margin:0 0 16px;color:#718096;font-size:13px;line-height:1.55">Create a unique Staff ID and a Supabase Auth login. The secure server function verifies your active Owner account before creating anything. Staff will be required to change the temporary password at first sign-in.</p>
+   <form id="kcCreateStaffForm">
+    <div class="kc-provision-grid">
+     <div class="kc-provision-field"><label for="kcNewStaffId">STAFF ID</label><input id="kcNewStaffId" required pattern="KC[0-9]{3,6}" maxlength="8" placeholder="KC002" autocomplete="off"></div>
+     <div class="kc-provision-field"><label for="kcNewStaffName">FULL NAME</label><input id="kcNewStaffName" required minlength="2" maxlength="100" placeholder="Staff full name" autocomplete="off"></div>
+     <div class="kc-provision-field"><label for="kcNewStaffRole">ROLE</label><select id="kcNewStaffRole" required><option value="receptionist">Receptionist</option><option value="manager">Manager</option><option value="auditor">Auditor (read-only)</option></select></div>
+     <div class="kc-provision-field"><label for="kcNewStaffPassword">TEMPORARY PASSWORD</label><input id="kcNewStaffPassword" type="password" required minlength="6" maxlength="128" placeholder="At least 6 characters" autocomplete="new-password"></div>
+    </div>
+    <div class="kc-provision-actions"><button class="kc-provision-btn" id="kcCreateStaffBtn" type="submit">＋ Create staff account</button><span style="font-size:11px;color:#718096">Login email is generated automatically from the Staff ID.</span></div>
+    <div id="kcCreateStaffMessage" class="kc-provision-message" role="status" aria-live="polite"></div>
+   </form>`;
+  const heading=section.querySelector('.kc-page-heading');if(heading&&heading.nextSibling)section.insertBefore(card,heading.nextSibling);else section.appendChild(card);
+  $id('kcNewStaffId').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+  $id('kcCreateStaffForm').addEventListener('submit',createStaff);
+ }
+ async function createStaff(event){
+  event.preventDefault();
+  if(!window.kcSupabase||!currentProfile||currentProfile.role!=='owner'){alert('Only the signed-in Owner can create staff accounts.');return}
+  const button=$id('kcCreateStaffBtn'),message=$id('kcCreateStaffMessage');
+  const payload={staffId:$id('kcNewStaffId').value.trim().toUpperCase(),fullName:$id('kcNewStaffName').value.trim(),role:$id('kcNewStaffRole').value,temporaryPassword:$id('kcNewStaffPassword').value};
+  if(!/^KC[0-9]{3,6}$/.test(payload.staffId)){message.textContent='Use a Staff ID such as KC002.';return}
+  if(payload.temporaryPassword.length<6){message.textContent='Temporary password must contain at least 6 characters.';return}
+  if(!confirm(`Create ${payload.fullName} as ${payload.role.toUpperCase()} with Staff ID ${payload.staffId}?`))return;
+  button.disabled=true;button.textContent='Creating securely…';message.textContent='Verifying Owner access and creating the Auth account…';
+  try{
+   const {data,error}=await window.kcSupabase.functions.invoke('kc-provision-staff',{body:payload});
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.error||'Staff account could not be created.');
+   const auditWarning=data.auditWarning?`\n\nWARNING: ${data.auditWarning}`:'';
+   message.className='kc-provision-message kc-provision-success';
+   message.textContent=`Account created successfully.\nStaff ID: ${data.loginId}\nLogin email: ${data.loginEmail}\nRole: ${data.profile.role}\nGive the temporary password securely to the staff member. They must change it on first login.${auditWarning}`;
+   $id('kcCreateStaffForm').reset();
+   document.querySelector('.kc-nav-button[data-page="staff-permissions"]')?.click();
+  }catch(error){
+   message.className='kc-provision-message kc-provision-warning';
+   let detail=error?.message||'Staff provisioning failed.';
+   try{
+    const response=error?.context;
+    if(response&&typeof response.clone==='function'){
+     const body=await response.clone().json().catch(()=>null);
+     if(body?.error)detail=body.error;
+     else if(body?.message)detail=body.message;
+     else if(response.status===404)detail='The kc-provision-staff Edge Function is not deployed to this Supabase project yet.';
+     else if(response.status===401)detail='Your Owner session is missing or expired. Sign out and sign in again.';
+     else if(response.status===403)detail='Supabase rejected this request. Only an active Owner can create staff accounts.';
+     else if(response.status>=500)detail='The staff provisioning server is not configured correctly. Check the Edge Function secrets and Supabase function logs.';
+    }
+   }catch(_){}
+   message.textContent=detail;
+  }finally{button.disabled=false;button.textContent='＋ Create staff account'}
+ }
+ window.kcMountStaffProvisioning = mount;
+ window.addEventListener('kc:staff-ready',()=>setTimeout(mount,50));
+ window.addEventListener('kc:permissions-applied',()=>setTimeout(mount,100));
+ document.addEventListener('click',event=>{if(event.target.closest('.kc-nav-button[data-page="staff-permissions"]'))setTimeout(mount,50)});
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,0)); else setTimeout(mount,0);
+ window.addEventListener('kc:staff-logout',()=>{const card=document.querySelector('.kc-provision-card');if(card)card.remove()});
+})();
+</script>
+
+
+<script>
+/* Cinematic welcome screen. Cosmetic only: never touches login, data or Supabase. */
+(function(){
+ const root=document.getElementById('kcSplash');if(!root)return;
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const title=document.getElementById('kcsTitle');
+ 'ROYAL SUITES'.split('').forEach((ch,i)=>{const s=document.createElement('span');s.style.setProperty('--i',i);if(ch===' '){s.className='sp';s.innerHTML='&nbsp;'}else s.textContent=ch;title.appendChild(s)});
+ document.body.style.overflow='hidden';
+ /* drifting gold dust */
+ const cv=document.getElementById('kcsDust'),cx=cv.getContext&&cv.getContext('2d');let raf=0,parts=[],W=0,H=0;
+ function size(){const d=Math.min(window.devicePixelRatio||1,2);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d;cv._d=d}
+ function spawn(init){return{x:Math.random()*W,y:init?Math.random()*H:H+10,r:(Math.random()*1.8+.4)*cv._d,v:(Math.random()*.5+.15)*cv._d,a:Math.random()*.6+.25,t:Math.random()*6.28,s:Math.random()*.02+.005}}
+ if(cx&&!reduce){size();parts=Array.from({length:Math.min(90,Math.round(innerWidth/12))},()=>spawn(true));
+  (function loop(){cx.clearRect(0,0,W,H);for(const p of parts){p.y-=p.v;p.t+=p.s;p.x+=Math.sin(p.t)*.4*cv._d;if(p.y<-10){Object.assign(p,spawn(false))}
+   const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,'rgba(255,236,170,'+p.a+')');g.addColorStop(1,'rgba(201,164,92,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r*4,0,6.283);cx.fill()}
+   raf=requestAnimationFrame(loop)})();addEventListener('resize',size)}
+ /* gentle parallax on pointer */
+ const stage=root.querySelector('.kcs-stage');
+ if(!reduce)root.addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5)*14,y=(e.clientY/innerHeight-.5)*10;stage.style.transform='translate('+x+'px,'+y+'px)'});
+ /* sequence: play, then open the curtains onto the login screen */
+ let done=false,t1,t2;
+ function finish(){if(done)return;done=true;clearTimeout(t1);root.classList.add('kcs-open');
+  t2=setTimeout(()=>{root.classList.add('kcs-gone');cancelAnimationFrame(raf);setTimeout(()=>{root.remove();document.getElementById('kcSplashStyle')?.remove();document.body.style.overflow='';const f=document.getElementById('loginIdentifier');if(f&&getComputedStyle(document.getElementById('loginScreen')).display!=='none')try{f.focus({preventScroll:true})}catch(e){}},1500)},1100)}
+ root.addEventListener('click',finish);addEventListener('keydown',function k(e){if(root.isConnected&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();finish()}});
+ t1=setTimeout(finish,reduce?1200:6200);
+})();
+</script>
+<link rel="stylesheet" href="./css/kc-float.css">
+<script src="./js/kc-float.js"></script>
+<script src="./js/pwa-install.js"></script>
 </body>
 </html>

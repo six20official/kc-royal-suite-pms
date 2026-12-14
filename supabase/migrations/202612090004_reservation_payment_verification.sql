@@ -181,11 +181,11 @@ begin
 
   insert into public.reservations(
     reservation_code,guest_id,room_id,check_in_date,check_out_date,
-    adults,children,nightly_rate,number_of_nights,total_amount,
+    adults,children,nightly_rate,total_amount,
     reservation_status,booking_source,notes
   ) values (
     v_code,v_guest,v_room.id,p_checkin_date,p_checkout_date,
-    p_adults,p_children,v_room.nightly_rate,v_nights,
+    p_adults,p_children,v_room.nightly_rate,
     round(v_room.nightly_rate * v_nights,2),
     'pending','walk_in',nullif(trim(p_notes),'')
   ) returning id into v_id;

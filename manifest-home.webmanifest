@@ -1,0 +1,18 @@
+{
+  "id": "./home.html",
+  "name": "K&C Royal Suites and Event Place",
+  "short_name": "K&C Royal Suites",
+  "description": "Rooms, events, dining and leisure at K&C Royal Suites in Abule Egba, Lagos.",
+  "start_url": "./home.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1220",
+  "theme_color": "#0a1220",
+  "orientation": "any",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

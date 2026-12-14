@@ -32,7 +32,7 @@
           <div class="field"><label for="krChildren">Children</label><input id="krChildren" type="number" min="0" value="0" required></div>
           <div class="field"><label for="krAmount">Accommodation total</label><input id="krAmount" readonly></div>
           <div class="field span3"><label for="krNotes">Notes</label><textarea id="krNotes" rows="2"></textarea></div>
-          <div class="field span3"><button class="gold" type="submit" id="krCreate">Save reservation</button></div>
+          <div class="field span3"><button class="gold" type="submit" id="krCreate">Save & collect payment</button></div>
         </form>
       </details>
       <h2>Reservation register</h2>
@@ -51,6 +51,7 @@
       </details>
     `;
     $('paymentForm').insertAdjacentElement('beforebegin',section);
+    window.dispatchEvent(new CustomEvent('kc:reservation-engine-mounted'));
     $('krReservationForm').addEventListener('submit',createReservation);
     ['krRoom','krCheckin','krCheckout'].forEach(id=>$(id).addEventListener('change',updateAmount));
     $('krReservationRows').addEventListener('click',reservationAction);
@@ -95,7 +96,7 @@
     const code='KCR-'+new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,5).toUpperCase();
     setBusy(true);
     try{
-      const {error}=await client().rpc('kc_create_reservation',{
+      const {data:newId,error}=await client().rpc('kc_create_reservation',{
         p_reservation_code:code,p_guest_name:$('krGuest').value.trim(),p_guest_phone:$('krPhone').value.trim()||null,
         p_room_number:room.room_number,p_checkin_date:$('krCheckin').value,p_checkout_date:$('krCheckout').value,
         p_adults:Number($('krAdults').value||1),p_children:Number($('krChildren').value||0),p_notes:$('krNotes').value.trim()||null
@@ -103,7 +104,7 @@
       if(error)throw error;
       $('krReservationForm').reset();
       $('krCheckin').value=localDate(new Date());$('krCheckout').value=localDate(new Date(Date.now()+86400000));$('krAdults').value='1';$('krChildren').value='0';updateAmount();
-      await refresh();alert('Reservation saved: '+code+'. The room is not occupied until check-in.');
+      await refresh();openPayment(newId);
     }catch(e){alert(e.message||'Could not save reservation.');}
     finally{setBusy(false);}
   }
@@ -142,6 +143,7 @@
       const g=guestMap.get(r.guest_id)||{}, room=roomMap.get(r.room_id)||{}, paid=paidBy.get(r.id)||{confirmed:0,pending:0};
       let actions='';
       if(['owner','manager','receptionist'].includes(role)&&['pending','confirmed'].includes(r.reservation_status))actions=`<button class="secondary" data-action="pay" data-id="${r.id}">Payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
+      if(['owner','manager'].includes(role)&&['pending','confirmed'].includes(r.reservation_status))actions+=` <button class="secondary" data-action="cancel" data-id="${r.id}">Cancel</button>`;
       else if(r.reservation_status==='checked_in')actions='<span class="muted">See folio below</span>';
       return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(paid.pending)}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
     }).join('')||'<tr><td colspan="9">No reservations found.</td></tr>';
@@ -164,8 +166,8 @@
       const ch=charges.filter(x=>x.stay_id===s.id&&x.charge_status==='active').reduce((a,x)=>a+Number(x.total_amount),0);
       const pay=folioPayments.filter(x=>x.stay_id===s.id&&x.payment_status==='confirmed').reduce((a,x)=>a+Number(x.amount),0);
       const due=Math.max(0,ch-pay);
-      const folioActions=['owner','manager','receptionist'].includes(role)?`<button class="secondary" data-action="charge" data-id="${s.id}">Add charge</button> <button class="secondary" data-action="folioPay" data-id="${s.id}">Record payment</button> <button class="gold" data-action="checkout" data-id="${s.reservation_id}">Check out</button>`:'Read only';
-      return `<tr><td>${esc(g.full_name||'Guest')} / Room ${esc(room.room_number||'—')}</td><td>${esc(s.stay_number||s.id.slice(0,8))}</td><td>${money(ch)}</td><td>${money(pay)}</td><td class="${due>0?'danger':'good'}">${money(due)}</td><td>${folioActions}</td></tr>`;
+      const folioActions=['owner','manager','receptionist'].includes(role)?`<button class="secondary" data-action="charge" data-id="${s.id}">Add charge</button> <button class="secondary" data-action="folioPay" data-id="${s.id}">Record payment</button> <button class="gold" data-action="checkout" data-id="${s.reservation_id}">Check out</button> <button class="secondary" data-action="retain" data-id="${s.id}">Retain</button> <button class="secondary" data-action="void" data-id="${s.id}">Void charge</button>`:'Read only';
+      return `<tr><td>${esc(g.full_name||'Guest')} / Room ${esc(room.room_number||'—')}${new Date(s.expected_check_out)<=new Date()?' <strong class="danger">OVERDUE</strong>':''}</td><td>${esc(s.stay_number||s.id.slice(0,8))}</td><td>${money(ch)}</td><td>${money(pay)}</td><td class="${due>0?'danger':'good'}">${money(due)}</td><td>${folioActions}</td></tr>`;
     }).join('')||'<tr><td colspan="6">No guests currently checked in.</td></tr>';
 
     $('krFolioHistoryRows').innerHTML=folioPayments.slice(0,100).map(p=>{
@@ -184,20 +186,61 @@
     $('krCreateDetails').style.display=['owner','manager','receptionist'].includes(role)?'':'none';
   }
 
+  // Room payment window: opens straight after booking, or from the Payment button.
+  function openPayment(id){
+    const r=reservations.find(x=>x.id===id);
+    if(!r)return alert('Booking saved. Use its Payment button in the register.');
+    const recorded=payments.filter(p=>p.reservation_id===id&&['pending','confirmed'].includes(p.payment_status)).reduce((a,p)=>a+Number(p.amount),0);
+    const due=Math.max(0,Number(r.total_amount)-recorded);
+    if(!due)return alert('The full room amount is already recorded.');
+    const box=document.createElement('dialog');
+    box.style.cssText='width:min(420px,92vw);border:0;border-radius:18px;padding:22px;box-shadow:0 30px 80px #0008';
+    box.innerHTML=`<form class="grid" style="display:grid;gap:12px">
+      <h2 style="margin:0">Collect room payment</h2>
+      <p style="margin:0">${esc(r.reservation_code)}<br>Amount due: <strong>${money(due)}</strong></p>
+      <label>Amount (₦)<input name="amount" type="number" min="1" step="0.01" max="${due}" value="${due}" required style="width:100%"></label>
+      <label>Payment mode<select name="method" required style="width:100%"><option value="">Select</option><option value="cash">Cash</option><option value="pos">POS</option><option value="moniepoint">Moniepoint transfer</option><option value="bt">BT transfer</option></select></label>
+      <label>Reference (optional)<input name="ref" style="width:100%"></label>
+      <button class="gold" type="submit">Record payment</button>
+      <button class="secondary" type="button" data-later>Pay later</button></form>`;
+    document.body.appendChild(box);
+    box.addEventListener('close',()=>box.remove());
+    box.querySelector('[data-later]').addEventListener('click',()=>box.close());
+    box.querySelector('form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const form=event.target,button=event.submitter||form.querySelector('[type=submit]');
+      if(button.disabled)return;
+      const method=form.elements.method.value,amount=Number(form.elements.amount.value);
+      button.disabled=true;
+      try{
+        const {error}=await client().rpc('kc_submit_reservation_payment',{p_reservation_id:id,p_amount:amount,p_payment_method:method,
+          p_transfer_channel:method==='moniepoint'?'Moniepoint':method==='bt'?'BT':null,p_payment_reference:form.elements.ref.value.trim()||null,p_notes:null});
+        if(error)throw error;
+      }catch(e){button.disabled=false;return alert(e.message||'Payment was not recorded.');}
+      box.close();
+      await refresh().catch(showError);
+      if(method!=='cash')return alert('Payment recorded. A different Owner or Manager must verify it before check-in.');
+      if(amount<due-0.009)return alert('Part payment recorded. Check-in needs the full amount.');
+      if(r.check_in_date>localDate(new Date()))return alert('Paid in full. Check in on the arrival date.');
+      if(!confirm('Paid in full. Check in the guest now?'))return;
+      const {error}=await client().rpc('kc_check_in_reservation',{p_reservation_id:id});
+      if(error)return alert(error.message);
+      await refresh().catch(showError);alert('Guest checked in.');
+    });
+    box.showModal();
+  }
+
   async function reservationAction(event){
     const b=event.target.closest('button[data-action]');if(!b||busy)return;
     const {action,id}=b.dataset;
     try{
+      if(action==='cancel'){
+        const reason=prompt('Reason for cancelling this booking:');if(!reason)return;
+        const {error}=await client().rpc('kc_cancel_reservation',{p_reservation_id:id,p_reason:reason});
+        if(error)throw error;await refresh();return alert('Booking cancelled.');
+      }
       if(action==='pay'){
-        const r=reservations.find(x=>x.id===id);if(!r)return;
-        const amount=prompt('Enter accommodation payment amount (₦):');if(amount===null)return;
-        const method=prompt('Payment method: CASH, POS, MONIEPOINT or BT:','CASH');if(method===null)return;
-        const m=method.trim().toLowerCase();let channel=null;
-        if(['moniepoint','bt','transfer'].includes(m)){channel=m==='moniepoint'?'Moniepoint':'BT';}
-        const ref=prompt('Payment reference (optional):','');if(ref===null)return;
-        setBusy(true);
-        const {error}=await client().rpc('kc_submit_reservation_payment',{p_reservation_id:id,p_amount:Number(amount),p_payment_method:m,p_transfer_channel:channel,p_payment_reference:ref||null,p_notes:null});
-        if(error)throw error;await refresh();alert(m==='cash'?'Cash recorded as received.':'Payment is pending until another Owner or Manager verifies it.');
+        openPayment(id);
       }else if(action==='checkin'){
         if(!confirm('Check in this guest? The system will require 100% confirmed accommodation payment and a vacant, ready room.'))return;
         setBusy(true);const {error}=await client().rpc('kc_check_in_reservation',{p_reservation_id:id});if(error)throw error;await refresh();alert('Guest checked in.');
@@ -206,10 +249,39 @@
     finally{setBusy(false);}
   }
 
+  setInterval(()=>{if(!document.hidden&&!busy&&$('reservationEnginePanel'))refresh().catch(showError);},60000);
+
   async function folioAction(event){
     const b=event.target.closest('button[data-action]');if(!b||busy)return;
     const {action,id}=b.dataset;
     try{
+      if(action==='void'){
+        const {data,error}=await client().from('guest_folio_charges').select('id,description,total_amount').eq('stay_id',id).eq('charge_status','active');
+        if(error)throw error;
+        if(!data.length)return alert('No active charges.');
+        const n=prompt(data.map((c,i)=>(i+1)+'. '+c.description+' ₦'+c.total_amount).join('\n')+'\n\nNumber to void:');if(!n)return;
+        const charge=data[Number(n)-1];if(!charge)return alert('Invalid number.');
+        const reason=prompt('Reason:');if(!reason)return;
+        const res=await client().rpc('kc_void_folio_charge',{p_charge_id:charge.id,p_reason:reason});
+        if(res.error)throw res.error;await refresh();return alert('Charge voided.');
+      }
+      if(action==='retain'){
+        const stay=stays.find(x=>x.id===id);if(!stay)return;
+        const date=prompt('New check-out date (YYYY-MM-DD). Keep the current date only to record an unpaid room balance.','');
+        if(!date)return;
+        const mode=prompt('Payment mode for any amount due: cash, pos, transfer or moniepoint');
+        if(mode===null)return;
+        const method=mode.trim().toLowerCase()==='moniepoint'?'money_point_transfer':mode.trim().toLowerCase();
+        const channel=method==='money_point_transfer'?'Moniepoint':method==='transfer'?'BT':null;
+        const reference=method==='cash'?null:prompt('Payment reference (optional):','');
+        if(!confirm('Retain this guest until '+date+' at 12:00 noon? Only continue if the payment has been received.'))return;
+        setBusy(true);
+        try{
+          const {data,error}=await client().rpc('kc_retain_stay',{p_reservation_id:stay.reservation_id,p_new_checkout:date.trim(),p_payment_method:method||null,p_transfer_channel:channel,p_reference:reference});
+          if(error)throw error;await refresh();alert('Stay retained. Amount recorded: ₦'+Number(data).toLocaleString());
+        }finally{setBusy(false);}
+        return;
+      }
       if(action==='charge'){
         const type=prompt('Charge type: restaurant, swimming, room_service, mini_bar, other or damage:','restaurant');if(type===null)return;
         const desc=prompt('Description of charge:','');if(desc===null||!desc.trim())return alert('Enter a description.');
@@ -293,5 +365,4 @@
     if($('krReservationRows'))$('krReservationRows').innerHTML='<tr><td colspan="9">Sign in to load reservations.</td></tr>';
     if($('krFolioRows'))$('krFolioRows').innerHTML='<tr><td colspan="6">Sign in to load guest folios.</td></tr>';
   });
-  window.addEventListener('kc:supabase-ready',()=>mount());
 })();
