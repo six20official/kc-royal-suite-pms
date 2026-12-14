@@ -784,8 +784,19 @@ tbody tr:hover{background:#fafbfd}
 <div class="field"><label for="loginIdentifier">Staff ID or email</label><input id="loginIdentifier" type="text" autocomplete="username" placeholder="e.g. KC001 or your email" required></div>
 <div class="field" style="margin-top:12px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required></div>
 <div class="actions"><button type="button" id="loginBtn">Log in</button></div>
+<button type="button" id="forgotPasswordBtn" class="secondary" style="padding:0;background:transparent;color:#8a6b2c;box-shadow:none">Forgot password?</button>
 <p id="loginError" style="color:#b00020;font-size:13px"></p>
 <p class="muted">The initial Owner account should sign in with the email used when its Supabase Auth user was created. Staff ID sign-in uses the assigned Auth alias.</p>
+</div>
+<div id="passwordRecoveryOverlay" role="dialog" aria-modal="true" aria-labelledby="passwordRecoveryTitle" style="display:none;position:fixed;inset:0;z-index:10020;background:#101d31bb;align-items:center;justify-content:center;padding:18px">
+ <section style="width:min(420px,100%);background:#fff;border-radius:14px;padding:24px;box-shadow:0 18px 55px #0005">
+  <h2 id="passwordRecoveryTitle" style="margin:0 0 8px">Set a new password</h2>
+  <p class="muted">Choose a new password for your staff account.</p>
+  <div class="field" style="margin-top:14px"><label for="recoveryPassword">New password</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="6"></div>
+  <div class="field" style="margin-top:12px"><label for="recoveryPasswordConfirm">Confirm new password</label><input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" minlength="6"></div>
+  <p id="passwordRecoveryError" role="alert" style="color:#b00020;font-size:13px"></p>
+  <div class="actions"><button type="button" id="saveRecoveredPasswordBtn">Update password</button></div>
+ </section>
 </div>
 <div class="app" id="mainApp" style="display:none">
 <header class="kc-app-header">
@@ -918,6 +929,47 @@ async function login(){
 $('loginBtn').addEventListener('click',login);
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('loginIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginPassword').focus()});
+async function requestPasswordRecovery(){
+ const client=window.kcSupabase,email=$('loginIdentifier').value.trim();
+ $('loginError').textContent='';$('loginError').style.color='#b00020';
+ if(!client){$('loginError').textContent='Secure login is not ready. Check your internet connection and try again.';return}
+ if(!email.includes('@')){$('loginError').textContent='Enter the email address for the Owner Auth account above, then choose Forgot password again.';return}
+ const button=$('forgotPasswordBtn');button.disabled=true;button.textContent='Sending recovery email…';
+ try{
+  const redirectTo=location.origin+location.pathname;
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  $('loginError').style.color='#18794e';
+  $('loginError').textContent='If that email belongs to an account, a password recovery link has been sent. Check your inbox and spam folder.';
+ }catch(error){$('loginError').style.color='#b00020';$('loginError').textContent='Could not send the recovery email: '+(error?.message||'Please try again.')}
+ finally{button.disabled=false;button.textContent='Forgot password?'}
+}
+$('forgotPasswordBtn').addEventListener('click',requestPasswordRecovery);
+function showPasswordRecovery(){
+ $('passwordRecoveryError').textContent='';$('recoveryPassword').value='';$('recoveryPasswordConfirm').value='';
+ $('passwordRecoveryOverlay').style.display='flex';$('recoveryPassword').focus();
+}
+function closePasswordRecovery(){$('passwordRecoveryOverlay').style.display='none'}
+function attachPasswordRecoveryListener(){
+ const client=window.kcSupabase;if(!client||window.kcRecoveryListenerAttached)return;
+ window.kcRecoveryListenerAttached=true;
+ client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session)showPasswordRecovery()});
+}
+attachPasswordRecoveryListener();window.addEventListener('kc:supabase-ready',attachPasswordRecoveryListener);
+$('saveRecoveredPasswordBtn').addEventListener('click',async()=>{
+ const password=$('recoveryPassword').value,confirmPassword=$('recoveryPasswordConfirm').value;
+ const errorEl=$('passwordRecoveryError');errorEl.textContent='';
+ if(password.length<6){errorEl.textContent='Use at least 6 characters.';return}
+ if(password!==confirmPassword){errorEl.textContent='The passwords do not match.';return}
+ const button=$('saveRecoveredPasswordBtn');button.disabled=true;button.textContent='Updating…';
+ try{
+  const {error}=await window.kcSupabase.auth.updateUser({password});
+  if(error)throw error;
+  await window.kcSupabase.auth.signOut();closePasswordRecovery();
+  $('loginError').style.color='#18794e';$('loginError').textContent='Password updated. Sign in with your email and new password.';
+ }catch(error){errorEl.textContent='Password was not updated: '+(error?.message||'Please try again.')}
+ finally{button.disabled=false;button.textContent='Update password'}
+});
 async function logoutStaff(){const client=window.kcSupabase;try{if(client)await client.auth.signOut()}catch(error){console.warn('Supabase sign-out issue:',error)}currentStaff='';currentProfile=null;activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPassword').value='';$('loginIdentifier').value='';window.dispatchEvent(new CustomEvent('kc:staff-logout'))}
 $('logoutBtn').addEventListener('click',logoutStaff);
 $('headerSignoutBtn').addEventListener('click',logoutStaff);
