@@ -1,3 +1,4 @@
+Warning: fs was declared with const; use let for reassignable variables.
 <!doctype html>
 <html lang="en">
 <head>
@@ -934,6 +935,7 @@ async function requestPasswordRecovery(){
  $('loginError').textContent='';$('loginError').style.color='#b00020';
  if(!client){$('loginError').textContent='Secure login is not ready. Check your internet connection and try again.';return}
  if(!email.includes('@')){$('loginError').textContent='Enter the email address for the Owner Auth account above, then choose Forgot password again.';return}
+ if(email.toLowerCase().endsWith('@staff.kcroyalsuite.invalid')){$('loginError').textContent='This Staff ID alias cannot receive email. Enter the real email attached to the Owner account, or ask your Supabase project administrator to reset the account.';return}
  const button=$('forgotPasswordBtn');button.disabled=true;button.textContent='Sending recovery email…';
  try{
   const redirectTo=location.origin+location.pathname;
