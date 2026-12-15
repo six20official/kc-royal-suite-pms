@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>K&C Royal Suites and Event Place — Abule Egba, Lagos</title>
+<meta name="description" content="K&C Royal Suites and Event Place: rooms and suites, event hall, Executive Pavillon and Bar, lounge, restaurant and swimming pool in Abule Egba, Lagos.">
+<meta name="theme-color" content="#0a1220">
+<link rel="manifest" href="manifest-home.webmanifest">
+<link rel="icon" type="image/png" href="assets/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="K&C Royal Suites"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#05080f;--navy:#0a1220;--navy2:#111d33;--gold:#c9a45c;--gold-l:#f3dfae;--gold-d:#8a6b2c;--txt:#e9e2d0;--mute:#a9a597;--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--disp:'Cinzel',Georgia,'Times New Roman',serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--ink);color:var(--txt);font-family:var(--serif);font-size:19px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.gold{background:linear-gradient(100deg,var(--gold-d),var(--gold-l) 30%,var(--gold) 50%,#fff3cf 62%,#b08a3e);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out infinite}
+@keyframes shine{0%,20%{background-position:130% 0}75%,100%{background-position:-60% 0}}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+.eyebrow{font:600 11px/1 var(--disp);letter-spacing:.55em;color:var(--gold);text-transform:uppercase;display:block;margin-bottom:16px}
+h2{font:600 clamp(28px,5vw,46px)/1.15 var(--disp);letter-spacing:.06em;margin-bottom:18px}
+.lead{max-width:640px;color:var(--mute);font-size:clamp(19px,2.2vw,22px)}
+section{padding:clamp(70px,10vw,130px) 0;position:relative}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 4vw 14px;transition:background .4s,backdrop-filter .4s,box-shadow .4s}
+nav.solid{background:rgba(5,8,15,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(201,164,92,.25)}
+.brand{font:700 18px var(--disp);letter-spacing:.2em;display:flex;align-items:center;gap:10px}
+.brand i{display:grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;font:700 13px var(--disp);letter-spacing:0;font-style:normal;color:var(--gold-l)}
+.links{display:flex;gap:30px;align-items:center;font:600 11px var(--disp);letter-spacing:.28em;text-transform:uppercase}
+.links a{position:relative;padding:6px 0;color:#d8d0bb}
+.links a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--gold);transition:right .35s}
+.links a:hover::after{right:0}
+.btn{display:inline-block;padding:15px 30px;border:1px solid var(--gold);font:600 11px var(--disp);letter-spacing:.3em;text-transform:uppercase;color:var(--gold-l);position:relative;overflow:hidden;transition:color .4s,box-shadow .4s;cursor:pointer;background:transparent}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--gold-d),var(--gold),var(--gold-l));transform:translateX(-101%);transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:-1}
+.btn:hover{color:#0a1220;box-shadow:0 0 28px rgba(201,164,92,.45)}.btn:hover::before{transform:none}
+.btn.solid{background:linear-gradient(100deg,var(--gold-d),var(--gold),var(--gold-l));color:#0a1220;border-color:transparent}
+.links .btn{padding:11px 20px;font-size:10px}
+.burger{display:none;background:none;border:1px solid var(--gold);width:44px;height:44px;border-radius:50%;cursor:pointer;position:relative}
+.burger span,.burger span::before{position:absolute;left:12px;right:12px;height:1.5px;background:var(--gold-l);content:"";transition:.3s}
+.burger span{top:21px}.burger span::before{left:0;right:0;top:-6px}
+@media(max-width:860px){.burger{display:block}.links{position:fixed;inset:0;background:rgba(5,8,15,.97);flex-direction:column;justify-content:center;gap:34px;font-size:14px;opacity:0;visibility:hidden;transition:.4s}.links.open{opacity:1;visibility:visible}.burger{z-index:60}}
+/* HERO */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;padding:120px 0 90px;overflow:hidden;isolation:isolate}
+.hero .bg{position:absolute;inset:-4%;background:url(assets/img/hero.jpg) center/cover;z-index:-3;animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(5,8,15,.5) 0%,rgba(5,8,15,.22) 38%,rgba(5,8,15,.9) 100%),radial-gradient(ellipse at 50% 45%,rgba(5,8,15,.38),rgba(5,8,15,.1) 70%)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero h1.gold{background-image:linear-gradient(100deg,#c9a45c,#f6e6b8 30%,#e2c27a 50%,#fff6dc 62%,#d4b06a);background-size:240% 100%}
+.hero h1{filter:drop-shadow(0 4px 24px rgba(0,0,0,.65));font:700 clamp(38px,9.5vw,100px)/1.02 var(--disp);letter-spacing:.1em;margin:20px 0 10px}
+.hero h1 small{filter:none;display:block;font:600 clamp(14px,2.4vw,22px) var(--disp);letter-spacing:.55em;margin-top:18px;color:var(--gold-l);-webkit-text-fill-color:var(--gold-l)}
+.hero p.tag{font:italic 300 clamp(20px,3.4vw,30px) var(--serif);letter-spacing:.1em;color:#e3d6b2;margin:18px auto 38px;max-width:640px}
+.hero .cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hero .rise{opacity:0;transform:translateY(24px);filter:blur(6px);animation:rise 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+.scroll{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:600 9px var(--disp);letter-spacing:.5em;color:var(--gold);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.9}
+.scroll::after{content:"";width:1px;height:46px;background:linear-gradient(var(--gold),transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* ABOUT */
+.about{background:radial-gradient(ellipse at 20% 0,var(--navy2),var(--ink) 70%)}
+.about .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,6vw,80px);align-items:center}
+.stack{position:relative;aspect-ratio:4/5}
+.stack img{position:absolute;object-fit:cover;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.stack .a{inset:0 18% 14% 0;width:82%;height:86%;border:1px solid rgba(201,164,92,.4)}
+.stack .b{right:0;bottom:0;width:54%;height:46%;border:6px solid var(--ink)}
+.stack::before{content:"";position:absolute;inset:-14px auto auto -14px;width:55%;height:55%;border:1px solid var(--gold);opacity:.5}
+.facts{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px;padding-top:28px;border-top:1px solid rgba(201,164,92,.25)}
+.facts div b{display:block;font:700 26px var(--disp);color:var(--gold-l);letter-spacing:.08em}
+.facts div span{font:600 10px var(--disp);letter-spacing:.3em;color:var(--mute);text-transform:uppercase}
+@media(max-width:860px){.about .grid{grid-template-columns:1fr}.stack{max-width:480px;margin:0 auto 20px}}
+/* EXPERIENCES */
+.exp{background:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:48px}
+.card{position:relative;overflow:hidden;min-height:340px;grid-column:span 2;display:flex;align-items:flex-end;border:1px solid rgba(201,164,92,.18)}
+.card.wide{grid-column:span 3;min-height:400px}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.8,.2,1),filter .6s;filter:saturate(1.05)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,8,15,.92));transition:opacity .5s}
+.card:hover img{transform:scale(1.1)}
+.card .txt{position:relative;z-index:2;padding:26px;transform:translateY(22px);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover .txt{transform:none}
+.card h3{font:600 20px var(--disp);letter-spacing:.14em;margin-bottom:8px;color:var(--gold-l)}
+.card p{font-size:17px;color:#d3ccb9;line-height:1.5;opacity:.0;transition:opacity .6s .1s;max-width:420px}
+.card:hover p,.card:focus-within p{opacity:1}
+@media(hover:none){.card p{opacity:1}.card .txt{transform:none}}
+@media(max-width:860px){.cards{grid-template-columns:1fr 1fr}.card,.card.wide{grid-column:span 2;min-height:300px}}
+/* GALLERY */
+.gal{background:linear-gradient(180deg,var(--ink),var(--navy) 50%,var(--ink))}
+.masonry{columns:3 280px;column-gap:16px;margin-top:46px}
+.masonry button{display:block;width:100%;margin:0 0 16px;padding:0;border:1px solid rgba(201,164,92,.15);background:#000;cursor:zoom-in;position:relative;overflow:hidden;break-inside:avoid}
+.masonry img{width:100%;height:auto;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .5s;opacity:.92}
+.masonry button:hover img{transform:scale(1.07);opacity:1}
+.masonry button::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 0 var(--gold);transition:box-shadow .4s}
+.masonry button:hover::after{box-shadow:inset 0 0 0 2px var(--gold)}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(3,5,10,.96);display:none;align-items:center;justify-content:center;padding:4vh 4vw}
+.lb.on{display:flex;animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+.lb img{max-height:88vh;max-width:92vw;object-fit:contain;box-shadow:0 0 80px rgba(201,164,92,.18)}
+.lb button{position:absolute;background:none;border:1px solid var(--gold);color:var(--gold-l);width:48px;height:48px;border-radius:50%;font:22px var(--serif);cursor:pointer}
+.lb .x{top:max(18px,env(safe-area-inset-top));right:18px}.lb .p{left:14px;top:50%}.lb .n{right:14px;top:50%}
+.lb .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;font:600 10px var(--disp);letter-spacing:.35em;color:var(--gold)}
+/* LOCATION */
+.visit{background:radial-gradient(ellipse at 80% 100%,var(--navy2),var(--ink) 70%)}
+.visit .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,80px);align-items:center}
+.visit img{width:100%;aspect-ratio:16/11;object-fit:cover;border:1px solid rgba(201,164,92,.35);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.info{margin:28px 0 34px;display:grid;gap:18px}
+.info div{padding-left:20px;border-left:1px solid var(--gold)}
+.info b{display:block;font:600 10px var(--disp);letter-spacing:.35em;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+@media(max-width:860px){.visit .grid{grid-template-columns:1fr}}
+footer{padding:46px 0 calc(46px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid rgba(201,164,92,.2);font:600 10px var(--disp);letter-spacing:.35em;color:var(--mute)}
+footer a{color:var(--gold)}
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1.1s cubic-bezier(.2,.8,.2,1),transform 1.1s cubic-bezier(.2,.8,.2,1),filter 1.1s}
+.rv.in{opacity:1;transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}.rv{opacity:1;transform:none;filter:none}.hero canvas{display:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+ <a href="#top" class="brand"><i>K&amp;C</i><span class="gold">ROYAL SUITES</span></a>
+ <div class="links" id="links">
+  <a href="#about">The Hotel</a><a href="#experiences">Experiences</a><a href="#gallery">Gallery</a><a href="#visit">Visit</a>
+  <a href="index.html" class="btn">Staff Login</a>
+ </div>
+ <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span></button>
+</nav>
+
+<header class="hero" id="top">
+ <div class="bg" role="img" aria-label="K&C Royal Suites and Event Place building"></div>
+ <canvas id="dust"></canvas>
+ <div class="wrap">
+  <span class="eyebrow rise" style="animation-delay:.3s">Welcome to</span>
+  <h1 class="gold rise" style="animation-delay:.6s">ROYAL SUITES<small>AND EVENT PLACE</small></h1>
+  <p class="tag rise" style="animation-delay:1s">Comfortable environment for a healthy lifestyle</p>
+  <div class="cta rise" style="animation-delay:1.3s"><a class="btn solid" href="#experiences">Discover</a><a class="btn" href="#visit">Plan your visit</a></div>
+ </div>
+ <div class="scroll">SCROLL</div>
+</header>
+
+<section class="about" id="about">
+ <div class="wrap grid">
+  <div class="stack rv"><img class="a" src="assets/img/reception.jpg" alt="Warm, softly lit reception corridor with the K&C logo wall" loading="lazy"><img class="b" src="assets/img/room-gold.jpg" alt="Guest room with gold-trimmed wooden headboard" loading="lazy"></div>
+  <div class="rv">
+   <span class="eyebrow">The Hotel</span>
+   <h2 class="gold">Stay. Dine. Celebrate.</h2>
+   <p class="lead">K&amp;C Royal Suites and Event Place brings together comfortable guest rooms, a grand event hall, a lounge and restaurant, the Executive Pavillon and Bar, and a swimming pool, all in one address in Abule Egba, Lagos.</p>
+   <div class="facts">
+    <div><b>ROOMS</b><span>&amp; suites</span></div>
+    <div><b>EVENTS</b><span>hall &amp; décor</span></div>
+    <div><b>POOL</b><span>&amp; lounge</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="exp" id="experiences">
+ <div class="wrap">
+  <div class="rv"><span class="eyebrow">Experiences</span><h2 class="gold">Everything under one crown</h2><p class="lead">From a quiet night in a well-appointed room to a full-scale celebration, there is a space here for the occasion.</p></div>
+  <div class="cards">
+   <a class="card wide rv" href="#gallery" data-open="room-suite"><img src="assets/img/room-suite.jpg" alt="Comfortable guest room with double bed" loading="lazy"><div class="txt"><h3>Rooms &amp; Suites</h3><p>Restful rooms with air conditioning, television and quality bedding.</p></div></a>
+   <a class="card wide rv" href="#gallery" data-open="event-hall"><img src="assets/img/event-hall.jpg" alt="Event hall set for a reception with red carpet and floral centrepieces" loading="lazy"><div class="txt"><h3>Event Place</h3><p>A spacious hall for weddings, receptions and corporate gatherings.</p></div></a>
+   <a class="card rv" href="#gallery" data-open="pavilion"><img src="assets/img/pavilion.jpg" alt="Executive Pavillon and Bar frontage" loading="lazy"><div class="txt"><h3>Executive Pavillon</h3><p>Open-air seating and a lively bar.</p></div></a>
+   <a class="card rv" href="#gallery" data-open="lounge-booths"><img src="assets/img/lounge-booths.jpg" alt="Lounge with colourful tufted booth seating" loading="lazy"><div class="txt"><h3>The Lounge</h3><p>Plush booths, football on screen and a well-stocked bar.</p></div></a>
+   <a class="card rv" href="#gallery" data-open="pool"><img src="assets/img/pool.jpg" alt="Indoor swimming pool with waterfall feature" loading="lazy"><div class="txt"><h3>Swimming Pool</h3><p>A sheltered pool with a cascading water feature.</p></div></a>
+  </div>
+ </div>
+</section>
+
+<section class="gal" id="gallery">
+ <div class="wrap">
+  <div class="rv"><span class="eyebrow">Gallery</span><h2 class="gold">A look inside</h2></div>
+  <div class="masonry rv" id="masonry"></div>
+ </div>
+</section>
+
+<section class="visit" id="visit">
+ <div class="wrap grid">
+  <div class="rv">
+   <span class="eyebrow">Visit</span>
+   <h2 class="gold">Find us in Abule Egba</h2>
+   <p class="lead">Easy to spot from the road, with parking in front and flags flying above the entrance.</p>
+   <div class="info">
+    <div><b>Address</b>Oja-Oba, Abule Egba, Lagos</div>
+    <div><b>Facilities</b>Rooms &amp; suites · Event place · Executive Pavillon and Bar · Lounge &amp; restaurant · Swimming pool</div>
+   </div>
+   <div class="cta"><a class="btn solid" id="wa" href="#" style="display:none" target="_blank" rel="noopener">Enquire on WhatsApp</a> <a class="btn" href="index.html">Staff Login</a></div>
+  </div>
+  <div class="rv"><img src="assets/img/front.jpg" alt="K&C Royal Suites front entrance with flags and parking" loading="lazy"></div>
+ </div>
+</section>
+
+<footer>© <span id="yr"></span> K&amp;C ROYAL SUITES AND EVENT PLACE · ABULE EGBA, LAGOS · <a href="index.html">STAFF PORTAL</a></footer>
+
+<div class="lb" id="lb" role="dialog" aria-label="Photo viewer"><button class="x" aria-label="Close">×</button><button class="p" aria-label="Previous">‹</button><img alt=""><button class="n" aria-label="Next">›</button><div class="cap"></div></div>
+
+<script>
+/* ---- Set the hotel's WhatsApp number (digits only, with country code, e.g. 2348012345678) to show the enquiry button ---- */
+const WHATSAPP_NUMBER='';
+
+const PHOTOS=[
+ ['hero','The hotel front, daytime'],['room-suite','Guest room'],['event-hall','Event hall'],['pool','Swimming pool'],
+ ['lounge-blue','Restaurant & lounge'],['aerial','Aerial view of the property'],['room-gold','Guest room with gold headboard'],['pavilion','Executive Pavillon and Bar'],
+ ['bar','The bar'],['lounge-booths','The lounge'],['reception','Reception'],['facade','Facade and flags'],
+ ['restaurant','Restaurant counter'],['terrace','Garden terrace'],['pavilion-dusk','Pavillon at dusk'],['walkway','Guest wing walkway'],['front','Front entrance'],['wide-front','Lounge and Bar entrance']
+];
+const $=s=>document.querySelector(s);
+$('#yr').textContent=new Date().getFullYear();
+if(WHATSAPP_NUMBER){const a=$('#wa');a.href='https://wa.me/'+WHATSAPP_NUMBER;a.style.display='';}
+
+/* nav */
+const nav=$('#nav'),links=$('#links'),burger=$('#burger');
+addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>60),{passive:true});nav.classList.toggle('solid',scrollY>60);
+burger.onclick=()=>{const o=links.classList.toggle('open');burger.setAttribute('aria-expanded',o)};
+links.addEventListener('click',e=>{if(e.target.closest('a'))links.classList.remove('open')});
+
+/* gallery + lightbox */
+const m=$('#masonry');
+PHOTOS.forEach(([f,c],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Open photo: '+c);b.innerHTML='<img loading="lazy" src="assets/img/'+f+'.jpg" alt="'+c+'">';b.onclick=()=>show(i);m.appendChild(b)});
+const lb=$('#lb'),lbi=lb.querySelector('img'),cap=lb.querySelector('.cap');let cur=0;
+function show(i){cur=(i+PHOTOS.length)%PHOTOS.length;lbi.src='assets/img/'+PHOTOS[cur][0]+'.jpg';lbi.alt=PHOTOS[cur][1];cap.textContent=PHOTOS[cur][1].toUpperCase();lb.classList.add('on');document.body.style.overflow='hidden'}
+function hide(){lb.classList.remove('on');document.body.style.overflow=''}
+lb.querySelector('.x').onclick=hide;lb.querySelector('.p').onclick=()=>show(cur-1);lb.querySelector('.n').onclick=()=>show(cur+1);
+lb.addEventListener('click',e=>{if(e.target===lb)hide()});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+let tx=0;lb.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});lb.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(cur+(d<0?1:-1))});
+document.querySelectorAll('.card[data-open]').forEach(c=>c.addEventListener('click',e=>{e.preventDefault();const i=PHOTOS.findIndex(p=>p[0]===c.dataset.open);if(i>=0)show(i)}));
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+
+/* gold dust over hero */
+(function(){const cv=$('#dust'),cx=cv.getContext('2d');if(!cx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let W,H,d,P=[];
+ const sp=init=>({x:Math.random()*W,y:init?Math.random()*H:H+10,r:(Math.random()*1.6+.4)*d,v:(Math.random()*.45+.12)*d,a:Math.random()*.5+.2,t:Math.random()*6.28,s:Math.random()*.02+.005});
+ function size(){d=Math.min(devicePixelRatio||1,2);W=cv.width=cv.clientWidth*d;H=cv.height=cv.clientHeight*d;P=Array.from({length:Math.min(70,Math.round(cv.clientWidth/16))},()=>sp(true))}
+ size();addEventListener('resize',size);let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+ (function loop(){if(vis){cx.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.t+=p.s;p.x+=Math.sin(p.t)*.35*d;if(p.y<-10)Object.assign(p,sp(false));const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,'rgba(255,236,170,'+p.a+')');g.addColorStop(1,'rgba(201,164,92,0)');cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r*4,0,6.283);cx.fill()}}requestAnimationFrame(loop)})();
+})();
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+</script>
+<script src="./js/pwa-install.js"></script>
+</body>
+</html>
