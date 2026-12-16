@@ -253,7 +253,8 @@ begin
     raise exception 'Transfer channel is only valid for bank transfers.';
   end if;
 
-  v_status := case when v_method='cash' then 'confirmed' else 'pending' end;
+  -- Accommodation payments are confirmed when staff record them; no later approval is required.
+  v_status := 'confirmed';
   insert into public.payments(
     reservation_id,payment_type,payment_method,amount,payment_status,
     transaction_reference,payment_notes,received_by
@@ -514,3 +515,4 @@ grant execute on function public.kc_submit_guest_folio_payment(uuid,numeric,text
 grant execute on function public.kc_review_guest_folio_payment(uuid,text,text) to authenticated;
 grant execute on function public.kc_check_out_reservation(uuid) to authenticated;
 grant execute on function public.kc_clear_housekeeping_task(uuid,text) to authenticated;
+
