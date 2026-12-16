@@ -144,7 +144,7 @@
     ]);
     for(const x of results)if(x.error)throw x.error;
     [reservations,guests,rooms,payments,stays,charges,folioPayments,tasks]=results.map(x=>x.data||[]);
-    window.dispatchEvent(new CustomEvent('kc:cloud-sales-updated',{detail:{payments,folioPayments}}));
+    window.dispatchEvent(new CustomEvent('kc:cloud-sales-updated',{detail:{payments,folioPayments,reservations}}));
     renderRoomOptions();
     render();
   }
