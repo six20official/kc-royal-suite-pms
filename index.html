@@ -12,6 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+try {
+  const savedTheme = localStorage.getItem('kc-pms-theme');
+  document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+    ? savedTheme
+    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+} catch (_) { document.documentElement.dataset.theme = 'light'; }
+</script>
 <style>
 
 /* =====================================================
@@ -707,6 +715,42 @@ tbody tr:hover{background:#fafbfd}
 }
 </style>
 
+<style id="kcThemeStyle">
+.kc-theme-toggle{border:1px solid #c9a45c;border-radius:9px;padding:9px 12px;color:#17263b;background:#fff9e9;font-size:12px;font-weight:750;cursor:pointer}
+.kc-theme-toggle:hover{background:#f4e8c9}
+.kc-theme-toggle:focus-visible{outline:3px solid #c9a45c;outline-offset:2px}
+.kc-header-actions{display:flex;align-items:center;gap:9px;flex:none;position:relative;z-index:2}
+@media screen{
+ html[data-theme="dark"]{color-scheme:dark;--kc-bg:#101722;--kc-card:#192536;--kc-text:#e5edf7;--kc-muted:#a8b5c7;--kc-border:#344257}
+ html[data-theme="dark"] body{color:#e5edf7;background:radial-gradient(ellipse at 10% 0%,#243249 0,transparent 40%),linear-gradient(135deg,#101722,#151e2a)}
+ html[data-theme="dark"] #loginScreen,html[data-theme="dark"] #passwordRecoveryOverlay>section{color:#e5edf7!important;background:#1b2737!important;border:1px solid #344257;box-shadow:0 12px 35px #0005!important}
+ html[data-theme="dark"] #loginScreen h1,html[data-theme="dark"] #loginScreen h2,html[data-theme="dark"] #passwordRecoveryOverlay h2{color:#f0f4fa}
+ html[data-theme="dark"] #mainApp>main{color:#e5edf7}
+ html[data-theme="dark"] .kc-workspace,html[data-theme="dark"] main{background:#141e2b!important;border-color:#2d3b4f!important}
+ html[data-theme="dark"] .roomdash,html[data-theme="dark"] .roomcard,html[data-theme="dark"] .panel,html[data-theme="dark"] .todayPanel,html[data-theme="dark"] .summary>div,html[data-theme="dark"] #reservationEnginePanel,html[data-theme="dark"] #krCreateDetails{color:#e5edf7;background:#1b2839!important;border-color:#344257!important;box-shadow:0 8px 24px #0002}
+ html[data-theme="dark"] .roomTile,html[data-theme="dark"] .roomTile.isOccupied{color:#e5edf7;background:#202e40!important;border-color:#3a4a60!important}
+ html[data-theme="dark"] h2,html[data-theme="dark"] .roomdash h2,html[data-theme="dark"] .roomcard strong,html[data-theme="dark"] .kc-page-heading h2,html[data-theme="dark"] .summary strong{color:#e8eef7!important}
+ html[data-theme="dark"] .roomDashIntro p,html[data-theme="dark"] .roomLegend,html[data-theme="dark"] .roomGuest,html[data-theme="dark"] .roomCategory,html[data-theme="dark"] .roomTileBottom,html[data-theme="dark"] .roomTileBottom strong,html[data-theme="dark"] .kc-page-heading p,html[data-theme="dark"] .muted{color:#a8b5c7!important}
+ html[data-theme="dark"] label{color:#cad4e2}
+ html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color:#edf3fb;background:#111c2a;border-color:#40516a}
+ html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8392a7}
+ html[data-theme="dark"] input:disabled,html[data-theme="dark"] select:disabled{color:#8f9db1;background:#1b2737}
+ html[data-theme="dark"] table{color:#e5edf7;background:#192536}
+ html[data-theme="dark"] th{color:#c8d4e3;background:#253449;border-color:#3a4a60}
+ html[data-theme="dark"] td{border-color:#344257}
+ html[data-theme="dark"] tbody tr:hover{background:#243247}
+ html[data-theme="dark"] .compactDetails>summary{color:#dce6f2;background:#243247;border-color:#3a4a60}
+ html[data-theme="dark"] .notice{color:#ecd99f;background:#332d20;border-color:#67552b}
+ html[data-theme="dark"] .pill{color:#f1d58b;background:#40351f}
+ html[data-theme="dark"] .todayCount{color:#f0daa4;background:#302a20;border-color:#5b4c2d}
+ html[data-theme="dark"] .secondary:not(.kc-theme-toggle){color:#e5edf7;background:#2a3a50;border-color:#41536b}
+ html[data-theme="dark"] .kc-theme-toggle{color:#f2daa0;background:#263449;border-color:#8b7442}
+ html[data-theme="dark"] #settlementModal .modalbox,html[data-theme="dark"] dialog{color:#e5edf7;background:#1b2839!important;border-color:#3a4a60}
+ html[data-theme="dark"] #settlementDetails{color:#d8e2ef}
+}
+@media(max-width:480px){.kc-header-actions{gap:6px}.kc-theme-toggle{padding:8px 9px;font-size:11px}}
+</style>
+
 <style id="kcSplashStyle">
 #kcSplash{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#05080f;color:#e9d8ae;display:grid;place-items:center;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #kcSplash *{box-sizing:border-box}
@@ -778,6 +822,7 @@ tbody tr:hover{background:#fafbfd}
 </div>
 
 <div id="loginScreen" style="max-width:420px;margin:8vh auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 18px #0001">
+<button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">Switch to night mode</button>
 <a href="home.html" style="display:inline-block;margin-bottom:10px;font-size:12px;color:#9a7838;text-decoration:none;font-weight:700">← Back to homepage</a>
 <h1 style="margin-top:0">K&C HOTEL</h1><h2 style="margin-top:8px">Staff Login</h2>
 <p class="muted">Sign in with your assigned Staff ID or email and password.</p>
@@ -805,7 +850,7 @@ tbody tr:hover{background:#fafbfd}
   <p>Guest Payment & Receipt System <span id="activeStaff"></span></p>
   <span id="connectionStatus">● Checking connection</span>
  </div>
- <button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button>
+ <div class="kc-header-actions"><button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">Switch to night mode</button><button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button></div>
 </header>
 <main>
 <section class="roomdash" id="roomActivity">
@@ -1393,6 +1438,25 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 <link rel="stylesheet" href="./css/kc-float.css">
 <script src="./js/kc-float.js"></script>
 <script src="./js/pwa-install.js"></script>
+<script>
+(function initialiseThemeToggle(){
+ const buttons=document.querySelectorAll('[data-kc-theme-toggle]');
+ const media=window.matchMedia('(prefers-color-scheme: dark)');
+ function savedTheme(){try{return localStorage.getItem('kc-pms-theme')}catch(_){return null}}
+ function applyTheme(theme,save){
+  document.documentElement.dataset.theme=theme;
+  document.documentElement.style.colorScheme=theme;
+  if(save){try{localStorage.setItem('kc-pms-theme',theme)}catch(_){}}
+  buttons.forEach(button=>{
+   button.textContent=theme==='dark'?'Switch to day mode':'Switch to night mode';
+   button.setAttribute('aria-pressed',String(theme==='dark'));
+  });
+ }
+ applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
+ buttons.forEach(button=>button.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true)));
+ media.addEventListener?.('change',event=>{if(!savedTheme())applyTheme(event.matches?'dark':'light',false)});
+})();
+</script>
 </body>
 </html>
 
