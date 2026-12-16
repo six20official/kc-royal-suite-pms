@@ -25,6 +25,10 @@
         <form id="krReservationForm" class="grid" style="margin-top:12px">
           <div class="field"><label for="krGuest">Guest full name *</label><input id="krGuest" required></div>
           <div class="field"><label for="krPhone">Phone number</label><input id="krPhone" inputmode="tel"></div>
+          <div class="field"><label for="krAddress">Home address</label><textarea id="krAddress" rows="2" autocomplete="street-address"></textarea></div>
+          <div class="field"><label for="krEmergencyName">Emergency contact name</label><input id="krEmergencyName" autocomplete="name"></div>
+          <div class="field"><label for="krEmergencyPhone">Emergency contact phone</label><input id="krEmergencyPhone" inputmode="tel" autocomplete="tel"></div>
+          <div class="field"><label for="krEmergencyRelation">Relationship to guest</label><input id="krEmergencyRelation" placeholder="e.g. Spouse, parent"></div>
           <div class="field"><label for="krRoom">Room *</label><select id="krRoom" required><option value="">Loading rooms…</option></select></div>
           <div class="field"><label for="krCheckin">Arrival date *</label><input id="krCheckin" type="date" required></div>
           <div class="field"><label for="krCheckout">Departure date *</label><input id="krCheckout" type="date" required></div>
@@ -36,7 +40,7 @@
         </form>
       </details>
       <h2>Reservation register</h2>
-      <div class="tablewrap"><table><thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Accommodation</th><th>Confirmed paid</th><th>Balance due</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="9">Sign in to load reservations.</td></tr></tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Code</th><th>Guest</th><th>Home address</th><th>Emergency contact</th><th>Room</th><th>Dates</th><th>Accommodation</th><th>Confirmed paid</th><th>Balance due</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="11">Sign in to load reservations.</td></tr></tbody></table></div>
       <h2>Recent accommodation payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Reservation</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Confirmation</th></tr></thead><tbody id="krPaymentHistoryRows"></tbody></table></div>
       <h2>In-house guest folios</h2>
       <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Stay</th><th>Extra charges</th><th>Confirmed paid</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="krFolioRows"><tr><td colspan="6">No in-house guests loaded.</td></tr></tbody></table></div>
@@ -96,7 +100,11 @@
       const {data:newId,error}=await client().rpc('kc_create_reservation',{
         p_reservation_code:code,p_guest_name:$('krGuest').value.trim(),p_guest_phone:$('krPhone').value.trim()||null,
         p_room_number:room.room_number,p_checkin_date:$('krCheckin').value,p_checkout_date:$('krCheckout').value,
-        p_adults:Number($('krAdults').value||1),p_children:Number($('krChildren').value||0),p_notes:$('krNotes').value.trim()||null
+        p_adults:Number($('krAdults').value||1),p_children:Number($('krChildren').value||0),p_notes:$('krNotes').value.trim()||null,
+        p_guest_address:$('krAddress').value.trim()||null,
+        p_emergency_contact_name:$('krEmergencyName').value.trim()||null,
+        p_emergency_contact_phone:$('krEmergencyPhone').value.trim()||null,
+        p_emergency_contact_relationship:$('krEmergencyRelation').value.trim()||null
       });
       if(error)throw error;
       $('krReservationForm').reset();
@@ -111,7 +119,7 @@
     const c=client();
     const results=await Promise.all([
       c.from('reservations').select('*').order('created_at',{ascending:false}).limit(200),
-      c.from('guests').select('id,full_name,phone,guest_code'),
+      c.from('guests').select('id,full_name,phone,guest_code,home_address,emergency_contact_name,emergency_contact_phone,emergency_contact_relationship'),
       c.from('rooms').select('id,room_number,room_type,nightly_rate,occupancy_status,housekeeping_status,is_active'),
       c.from('payments').select('id,receipt_number,reservation_id,amount,payment_type,payment_method,payment_status,transaction_reference,received_by,verified_by,payment_notes,created_at').order('created_at',{ascending:false}).limit(1000),
       c.from('guest_stays').select('*').order('actual_check_in',{ascending:false}).limit(200),
@@ -141,8 +149,9 @@
       if(['owner','manager','receptionist'].includes(role)&&['pending','confirmed'].includes(r.reservation_status))actions=`<button class="secondary" data-action="pay" data-id="${r.id}">Payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
       if(['owner','manager'].includes(role)&&['pending','confirmed'].includes(r.reservation_status))actions+=` <button class="secondary" data-action="cancel" data-id="${r.id}">Cancel</button>`;
       else if(r.reservation_status==='checked_in')actions='<span class="muted">See folio below</span>';
-      return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(Math.max(0,Number(r.total_amount)-paid.confirmed))}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
-    }).join('')||'<tr><td colspan="9">No reservations found.</td></tr>';
+      const emergency=[g.emergency_contact_name,g.emergency_contact_relationship,g.emergency_contact_phone].filter(Boolean).map(esc).join(' · ')||'—';
+      return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}<br><span class="muted">${esc(g.phone||'')}</span></td><td>${esc(g.home_address||'—')}</td><td>${emergency}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(Math.max(0,Number(r.total_amount)-paid.confirmed))}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
+    }).join('')||'<tr><td colspan="11">No reservations found.</td></tr>';
 
     $('krPaymentHistoryRows').innerHTML=payments.slice(0,100).map(p=>{
       const r=reservations.find(x=>x.id===p.reservation_id);
@@ -350,7 +359,7 @@
   });
   window.addEventListener('kc:staff-logout',()=>{
     role='';staffId=null;authId=null;
-    if($('krReservationRows'))$('krReservationRows').innerHTML='<tr><td colspan="9">Sign in to load reservations.</td></tr>';
+    if($('krReservationRows'))$('krReservationRows').innerHTML='<tr><td colspan="11">Sign in to load reservations.</td></tr>';
     if($('krFolioRows'))$('krFolioRows').innerHTML='<tr><td colspan="6">Sign in to load guest folios.</td></tr>';
   });
 })();
