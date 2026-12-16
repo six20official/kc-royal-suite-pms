@@ -28,8 +28,8 @@ The feature branch now uses the existing normalized operational tables rather th
 
 - Room/date overlap is checked against existing reservations.
 - Only active rooms from the database are selectable; room rates are read from `rooms`.
-- Cash is recorded as received. POS and bank transfers remain pending until a different Owner or Manager verifies them.
-- Only Owner/Manager can verify or reject POS and transfers. A person cannot verify their own payment.
+- All recorded accommodation payments (cash, POS and transfers) are confirmed immediately and count toward check-in without a separate approval step.
+- Guest-folio POS and transfer payments still use Owner/Manager verification.
 - Check-in requires 100% confirmed accommodation payment and a room that is vacant, active and housekeeping-ready.
 - Restaurant, swimming and other extras do not count toward accommodation payment.
 - Checkout is blocked until confirmed guest-folio payments cover all active folio charges.
@@ -43,15 +43,15 @@ The feature branch now uses the existing normalized operational tables rather th
 - [x] Supabase Auth sign-in and profile-based roles.
 - [x] Role-permissions and central shift-closure migrations 001–003.
 - [x] Migration 004 redesigned to extend the existing normalized schema.
-- [x] Reservation register, database-driven room selection, payment capture and manager verification UI.
+- [x] Reservation register, database-driven room selection and immediate accommodation-payment confirmation.
 - [x] Actual guest check-in/check-out, guest folio charge/payment controls and housekeeping approval UI.
-- [ ] Review migration 004 and apply it in Supabase SQL Editor.
+- [ ] Review and apply migrations 004 and 008 in Supabase SQL Editor.
 - [ ] Test the workflow against the live Supabase project and verify each role.
 - [ ] Import or reconcile historical browser-localStorage receipts only after a separately reviewed import plan.
 - [ ] Connect Close Shift to the central database RPC.
 - [ ] Complete device, printer and end-to-end operational testing.
 
-**Not yet ready for live hotel transactions.** Migration 004 is on the feature branch only and has not been applied to Supabase. Do not use the new reservation/folio controls for real transactions until the migration has been reviewed, applied and tested. Existing legacy receipts and settlements remain in browser localStorage and are not automatically imported into guest folios.
+**Not yet ready for live hotel transactions.** Migrations 004–008 are on the feature branch and must be applied to Supabase before the reservation/folio controls are used for real transactions. Migration 008 automatically confirms existing pending accommodation payments as requested. Existing legacy receipts and settlements remain in browser localStorage and are not automatically imported into guest folios.
 
 ## Supabase configuration
 
@@ -61,7 +61,7 @@ The public publishable key is stored in `js/config.js`. Never place a service-ro
 
 ## Database setup
 
-Migrations 001–003 have previously been applied to the Supabase project. Migration 004 is an additive migration for the existing `guests`, `rooms`, `reservations`, `payments`, `guest_stays` and `housekeeping_tasks` tables. It adds only the two guest-folio tables and database functions/policies/indexes; it does not create duplicate reservation or payment ledgers and does not delete existing records.
+Migrations 001–003 have previously been applied to the Supabase project. Migration 004 is additive for the existing `guests`, `rooms`, `reservations`, `payments`, `guest_stays` and `housekeeping_tasks` tables. It adds the guest-folio tables and workflow functions without creating duplicate reservation or payment ledgers. Migration 008 confirms all existing pending accommodation payments, records each transition in the audit log, and sets future accommodation payments to confirmed when recorded. Folio payments retain their separate review process.
 
 Migration 004 creates:
 
@@ -77,7 +77,7 @@ Migration 004 creates:
 - `kc_check_out_reservation`
 - `kc_clear_housekeeping_task`
 
-Writes are performed through security-definer RPCs with authenticated staff role checks. The migration also replaces the existing guest check-in payment validation function so it requires full confirmed accommodation payment.
+Writes are performed through security-definer RPCs with authenticated staff role checks. Guest check-in still requires the full accommodation amount; recorded accommodation payments count as confirmed immediately.
 
 ## Run locally
 
@@ -110,7 +110,8 @@ Serve this folder through a local web server (not `file://`) so the service work
 5. In Supabase → Authentication → URL Configuration, add your GitHub Pages address to the allowed Site URL / Redirect URLs.
 
 ## Database migrations (run once, in this order)
-`202612090001` → `0002` → `0003` → `0004` → `0005` → `202612130006` → `202612130007`. Back up first, and test reservations with a non-live booking before real use.
+`202612090001` → `0002` → `0003` → `0004` → `0005` → `202612130006` → `202612130007` → `202612160008`. Back up first, and test reservations with a non-live booking before real use. Migration 008 converts existing pending accommodation payments to confirmed and enables immediate confirmation for new accommodation payments.
 
 ## Quick local start (Windows)
 Double-click `START-HERE.bat` (needs Node.js), then open the address it shows.
+
