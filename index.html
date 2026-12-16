@@ -671,10 +671,13 @@ tbody tr:hover{background:#fafbfd}
 /* K&C ROYAL SUITE — corrected dashboard navigation */
 #mainApp{max-width:1600px;margin:0 auto}
 #mainApp>header{border-radius:18px;margin-bottom:18px;padding:24px 30px}
-.salesOverview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 12px}
+.salesOverview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 9px}
+.salesBreakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 14px}
 .salesCard{min-width:0;padding:12px 14px;border:1px solid #e2e7ee;border-radius:11px;background:linear-gradient(145deg,#fff,#f6f8fb);box-shadow:0 3px 10px #172b4408}
+.salesPrimary{padding:16px 18px;min-height:84px}
 .salesCard small{display:block;color:#68768a;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
 .salesCard strong{display:block;margin-top:5px;color:#1c2c43;font-size:clamp(15px,2vw,21px);font-weight:850;white-space:nowrap}
+.salesPrimary strong{font-size:clamp(21px,2.6vw,29px)}
 .outstandingSalesCard strong{color:#9a6418}
 .bookingProgress{margin:0 0 13px;padding:11px 13px;border:1px solid #e2e7ee;border-radius:11px;background:#fff}
 .bookingProgressHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -713,6 +716,7 @@ tbody tr:hover{background:#fafbfd}
 @keyframes kcPageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){
  .salesOverview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .salesBreakdown{grid-template-columns:repeat(3,minmax(0,1fr))}
  #mainApp>main{grid-template-columns:1fr}
  .kc-sidebar{position:static;min-height:0;display:flex;flex-wrap:wrap;gap:5px;padding:10px}
  .kc-side-brand,.kc-nav-label{display:none}
@@ -721,6 +725,7 @@ tbody tr:hover{background:#fafbfd}
 }
 @media(max-width:480px){
  body{padding:6px}
+ .salesBreakdown{grid-template-columns:1fr}
  #mainApp>header{padding:18px}
  .kc-app-header{align-items:flex-start}
  .kc-header-signout{padding:8px 10px;font-size:11px}
@@ -900,11 +905,13 @@ body{padding:0!important}
 <section class="roomdash" id="roomActivity">
  <div class="roomDashIntro"><div><span class="roomEyebrow">LIVE FRONT DESK WORKSPACE</span><h2>Room Activity Dashboard</h2><p>Select a vacant room to open booking with that room selected. You can change it in the form; availability is rechecked against the reservation database when you save.</p></div><span class="roomDashIcon">⌂</span></div>
  <div class="salesOverview" aria-label="Today's payments received">
-  <div class="salesCard"><small>Today's total sales</small><strong id="salesTotalToday">₦0.00</strong></div>
+  <div class="salesCard salesPrimary"><small>Today's total sales</small><strong id="salesTotalToday">₦0.00</strong></div>
+  <div class="salesCard salesPrimary outstandingSalesCard"><small>Outstanding room balance</small><strong id="outstandingRoomBalance">₦0.00</strong></div>
+ </div>
+ <div class="salesBreakdown" aria-label="Today's sales by payment method">
   <div class="salesCard"><small>Cash</small><strong id="salesCashToday">₦0.00</strong></div>
   <div class="salesCard"><small>POS</small><strong id="salesPosToday">₦0.00</strong></div>
   <div class="salesCard"><small>Bank transfers</small><strong id="salesBtToday">₦0.00</strong></div>
-  <div class="salesCard outstandingSalesCard"><small>Outstanding room balance</small><strong id="outstandingRoomBalance">₦0.00</strong></div>
  </div>
  <div class="bookingProgress" id="bookingProgress">
   <div class="bookingProgressHead"><strong id="roomsSoldToday">Rooms sold: 0 / 23</strong><span id="bookingProgressText">0% booked</span></div>
@@ -1243,6 +1250,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     if(!main || main.dataset.kcNavigationReady==='true') return;
     const roomActivity=document.getElementById('roomActivity');
     const salesOverview=main.querySelector('.salesOverview');
+    const salesBreakdown=main.querySelector('.salesBreakdown');
     const bookingProgress=main.querySelector('#bookingProgress');
     const roomcards=main.querySelector('.roomcards');
     const notice=main.querySelector('.notice');
@@ -1255,7 +1263,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     const paymentNote=summary?.nextElementSibling;
     const paymentActions=paymentNote?.nextElementSibling;
     const transactionNote=todayPanel?.nextElementSibling;
-    if(!roomActivity||!salesOverview||!bookingProgress||!roomcards||!paymentForm||!todayPanel||!settlementPanel||!shiftPanel||!paymentHeading||!summary||!paymentActions){
+    if(!roomActivity||!salesOverview||!salesBreakdown||!bookingProgress||!roomcards||!paymentForm||!todayPanel||!settlementPanel||!shiftPanel||!paymentHeading||!summary||!paymentActions){
       console.error('K&C dashboard navigation was not started: a required section is missing.');
       return;
     }
@@ -1293,7 +1301,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     const folio=makePage('folio','Guest Folio','Restaurant, swimming and other charges for guests currently checked in.');
     const transactions=makePage('transactions','Transactions','Review today’s payment transactions and backup history.');
     const accounts=makePage('accounts','Accounts & Shift Closure','Review outstanding guest bills and staff shift accounts.');
-    dashboard.append(salesOverview,bookingProgress,roomcards);
+    dashboard.append(salesOverview,salesBreakdown,bookingProgress,roomcards);
     roomsPage.appendChild(roomActivity);
     if(notice) payments.appendChild(notice);
     payments.append(paymentForm,paymentHeading,summary,paymentNote,paymentActions);
