@@ -671,6 +671,18 @@ tbody tr:hover{background:#fafbfd}
 /* K&C ROYAL SUITE — corrected dashboard navigation */
 #mainApp{max-width:1600px;margin:0 auto}
 #mainApp>header{border-radius:18px;margin-bottom:18px;padding:24px 30px}
+.salesOverview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 12px}
+.salesCard{min-width:0;padding:12px 14px;border:1px solid #e2e7ee;border-radius:11px;background:linear-gradient(145deg,#fff,#f6f8fb);box-shadow:0 3px 10px #172b4408}
+.salesCard small{display:block;color:#68768a;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.salesCard strong{display:block;margin-top:5px;color:#1c2c43;font-size:clamp(15px,2vw,21px);font-weight:850;white-space:nowrap}
+.bookingProgress{margin:0 0 13px;padding:11px 13px;border:1px solid #e2e7ee;border-radius:11px;background:#fff}
+.bookingProgressHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.bookingProgressHead strong{font-size:12px;color:#293a52}.bookingProgressHead span{font-size:11px;font-weight:800;color:#8a6b2c}
+.bookingProgressTrack{height:9px;overflow:hidden;border-radius:99px;background:#e9edf2}
+.bookingProgressFill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#b58a2a,#d4b86e);transition:width .35s ease,background .25s ease}
+.bookingProgress.isFullyBooked{border-color:#9fd4bd;background:#f0fbf5}
+.bookingProgress.isFullyBooked .bookingProgressHead span{color:#14764d}
+.bookingProgress.isFullyBooked .bookingProgressFill{background:#15966b}
 .kc-app-header{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .kc-app-header>div{min-width:0}
 .kc-app-header #activeStaff{display:block;color:#fff;font-size:11px;margin-top:7px}
@@ -699,6 +711,7 @@ tbody tr:hover{background:#fafbfd}
 .kc-page>.muted{line-height:1.6}
 @keyframes kcPageEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){
+ .salesOverview{grid-template-columns:repeat(2,minmax(0,1fr))}
  #mainApp>main{grid-template-columns:1fr}
  .kc-sidebar{position:static;min-height:0;display:flex;flex-wrap:wrap;gap:5px;padding:10px}
  .kc-side-brand,.kc-nav-label{display:none}
@@ -747,6 +760,11 @@ tbody tr:hover{background:#fafbfd}
  html[data-theme="dark"] .kc-theme-toggle{color:#f2daa0;background:#263449;border-color:#8b7442}
  html[data-theme="dark"] #settlementModal .modalbox,html[data-theme="dark"] dialog{color:#e5edf7;background:#1b2839!important;border-color:#3a4a60}
  html[data-theme="dark"] #settlementDetails{color:#d8e2ef}
+ html[data-theme="dark"] .salesCard,html[data-theme="dark"] .bookingProgress{color:#e5edf7;background:#202e40;border-color:#3a4a60}
+ html[data-theme="dark"] .salesCard small{color:#a8b5c7}
+ html[data-theme="dark"] .salesCard strong,html[data-theme="dark"] .bookingProgressHead strong{color:#e5edf7}
+ html[data-theme="dark"] .bookingProgressTrack{background:#344257}
+ html[data-theme="dark"] .bookingProgress.isFullyBooked{background:#163829;border-color:#276d4c}
 }
 @media(max-width:480px){.kc-header-actions{gap:6px}.kc-theme-toggle{padding:8px 9px;font-size:11px}}
 </style>
@@ -855,10 +873,20 @@ tbody tr:hover{background:#fafbfd}
 <main>
 <section class="roomdash" id="roomActivity">
  <div class="roomDashIntro"><div><span class="roomEyebrow">LIVE FRONT DESK WORKSPACE</span><h2>Room Activity Dashboard</h2><p>Select a vacant room to open booking with that room selected. You can change it in the form; availability is rechecked against the reservation database when you save.</p></div><span class="roomDashIcon">⌂</span></div>
+ <div class="salesOverview" aria-label="Today's payments received">
+  <div class="salesCard"><small>Today's total sales</small><strong id="salesTotalToday">₦0.00</strong></div>
+  <div class="salesCard"><small>Cash</small><strong id="salesCashToday">₦0.00</strong></div>
+  <div class="salesCard"><small>POS</small><strong id="salesPosToday">₦0.00</strong></div>
+  <div class="salesCard"><small>Bank transfers</small><strong id="salesBtToday">₦0.00</strong></div>
+ </div>
+ <div class="bookingProgress" id="bookingProgress">
+  <div class="bookingProgressHead"><strong id="roomsSoldToday">Rooms sold: 0 / 23</strong><span id="bookingProgressText">0% booked</span></div>
+  <div class="bookingProgressTrack" role="progressbar" aria-label="Rooms booked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bookingProgressFill" id="bookingProgressFill"></div></div>
+ </div>
  <div class="roomcards">
   <div class="roomcard"><small>Total configured rooms</small><strong id="roomTotal">23</strong></div>
-  <div class="roomcard"><small>Occupied (receipt-based)</small><strong id="roomOccupied">0</strong></div>
-  <div class="roomcard"><small>Available (estimated)</small><strong id="roomAvailable">23</strong></div>
+  <div class="roomcard"><small>Rooms occupied</small><strong id="roomOccupied">0</strong></div>
+  <div class="roomcard"><small>Rooms available</small><strong id="roomAvailable">23</strong></div>
   <div class="roomcard"><small>Active guest records</small><strong id="activeGuests">0</strong></div>
  </div>
  <div class="roomLegend"><span><i class="legendDot occupiedDot"></i> Occupied</span><span><i class="legendDot availableDot"></i> Available</span><span class="muted">Select the room cards for a quick occupancy overview.</span></div>
@@ -1073,6 +1101,16 @@ function initialiseImportedHistory(){
 function exportSavedRecords(){const rs=getRecords();const cols=['receipt','date','serviceType','serviceAmount','guest','room','checkin','checkout','nights','rate','other','total','paid','balance','method','reference','staff','notes','settlementOf','shiftId'];const csv=[cols.join(','),...rs.map(r=>cols.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\\r\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='KC_Hotel_Payment_History_Backup.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 function markAutoCheckout(r){const key='kcHotelAutoCheckoutEvents';const events=readJson(key,[]);if(!events.some(e=>e.receipt===r.receipt)){events.push({receipt:r.receipt,guest:r.guest,room:r.room,dueAt:r.checkout+'T12:00:00',processedAt:new Date().toISOString(),status:'Auto checked out'});localStorage.setItem(key,JSON.stringify(events));}}
+let cloudSalesPayments=[],cloudSalesFolioPayments=[];
+function renderSalesOverview(){
+ const today=localDateString(new Date()), totals={cash:0,pos:0,bt:0};
+ const add=(method,amount)=>{const key=String(method||'').toLowerCase().replace(/[ _-]/g,'');const value=Number(amount)||0;if(key==='cash')totals.cash+=value;else if(key==='pos')totals.pos+=value;else if(['transfer','banktransfer','bt','moniepoint','moneypointtransfer'].includes(key))totals.bt+=value;};
+ getRecords().filter(r=>r.date===today&&r.method!=='Room Charge').forEach(r=>add(r.method,r.paid));
+ [...cloudSalesPayments,...cloudSalesFolioPayments].filter(p=>p.payment_status==='confirmed'&&p.created_at&&localDateString(new Date(p.created_at))===today).forEach(p=>add(p.payment_method,p.amount));
+ const total=totals.cash+totals.pos+totals.bt;
+ $('salesTotalToday').textContent=money(total);$('salesCashToday').textContent=money(totals.cash);$('salesPosToday').textContent=money(totals.pos);$('salesBtToday').textContent=money(totals.bt);
+}
+window.addEventListener('kc:cloud-sales-updated',event=>{cloudSalesPayments=event.detail?.payments||[];cloudSalesFolioPayments=event.detail?.folioPayments||[];renderSalesOverview()});
 function renderRoomActivity(){
  const all=Object.keys(roomInfo).sort((a,b)=>Number(a)-Number(b));
  const todayStr=localDateString(new Date());
@@ -1091,6 +1129,12 @@ function renderRoomActivity(){
  });
  $('roomActivityGrid').innerHTML=cards.join('');$('roomTotal').textContent=all.length;$('roomOccupied').textContent=occupied;$('roomAvailable').textContent=all.length-occupied;$('activeGuests').textContent=guests.size;
  $('roomActivityRows').innerHTML=rows.join('');
+ const percent=all.length?Math.round(occupied/all.length*100):0,fullyBooked=all.length>0&&occupied>=all.length;
+ $('roomsSoldToday').textContent=`Rooms sold: ${occupied} / ${all.length}`;
+ $('bookingProgressText').textContent=fullyBooked?'Fully booked · 100% booked':`${percent}% booked`;
+ $('bookingProgress').classList.toggle('isFullyBooked',fullyBooked);
+ const progress=$('bookingProgressTrack');progress.setAttribute('aria-valuenow',String(percent));$('bookingProgressFill').style.width=percent+'%';
+ renderSalesOverview();
 }
 
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1179,7 +1223,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
       heading.append(h,p);page.appendChild(heading);workspace.appendChild(page);
       return page;
     };
-    const dashboard=makePage('dashboard','Hotel Dashboard','Room activity and estimated occupancy overview.');
+    const dashboard=makePage('dashboard','Hotel Dashboard','Today’s sales and room occupancy overview.');
     const reservations=makePage('reservations','Reservations & Booking','Create reservations, collect accommodation payments, verify transfers and manage guest stays.');
     const payments=makePage('payments','Guest Payments','Record guest payments and issue receipts.');
     const folio=makePage('folio','Guest Folio','Restaurant, swimming and other charges for guests currently checked in.');
