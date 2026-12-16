@@ -1,4 +1,4 @@
-doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1256,6 +1256,71 @@ body{padding:18px !important;background:#e9edf2 !important;}
   #mainApp .kc-workspace{padding:16px !important;min-height:0 !important;}
 }
 </style>
+
+<style id="kc-night-day-dashboard">
+/* DAY / NIGHT MODE - dashboard */
+:root{--kc-day-bg:#f4f6f9;--kc-day-card:#ffffff;--kc-day-text:#14243a;}
+html[data-theme="dark"]{color-scheme:dark;}
+html[data-theme="dark"] body{background:#0b1220 !important;color:#e8ecf1 !important;}
+html[data-theme="dark"] #mainApp>main{background:#111a2b !important;}
+html[data-theme="dark"] #mainApp .kc-workspace{background:#16223a !important;border-color:#24344f !important;color:#e8ecf1 !important;}
+html[data-theme="dark"] #mainApp .kc-page-heading h2, html[data-theme="dark"] #mainApp h2{color:#fff !important;}
+html[data-theme="dark"] #mainApp .kc-page-heading p{color:#a8b4c6 !important;}
+html[data-theme="dark"] .salesCard, html[data-theme="dark"] .roomcard, html[data-theme="dark"] .summary>div{background:linear-gradient(145deg,#1b2942,#16223a) !important;border-color:#2a3a56 !important;color:#e8ecf1 !important;}
+html[data-theme="dark"] .salesCard strong, html[data-theme="dark"] .roomcard strong{color:#fff !important;}
+html[data-theme="dark"] .salesCard small, html[data-theme="dark"] .roomcard small{color:#a8b4c6 !important;}
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea{background:#0f1a2e !important;color:#fff !important;border-color:#2a3a56 !important;}
+html[data-theme="dark"] .kc-theme-toggle{background:#c9a45c !important;color:#101d31 !important;border-color:#c9a45c !important;}
+/* Dashboard date + sales bar */
+.kc-dash-datebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:14px 16px;background:linear-gradient(120deg,#101d31,#263d5d);color:#fff;border-radius:14px;}
+html[data-theme="dark"] .kc-dash-datebar{background:linear-gradient(120deg,#0a1424,#1b2f4d);}
+.kc-dash-datebar strong{font-size:16px;letter-spacing:.4px;}
+.kc-dash-datebar span{color:#ead6a5;font-size:13px;font-weight:700;}
+.kc-dash-datebar .kc-date-pill{background:#c9a45c;color:#101d31;padding:7px 12px;border-radius:999px;font-weight:800;font-size:13px;}
+.kc-sales-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.kc-sales-grid .salesCard{padding:16px;border:1px solid #e5eaf1;border-radius:14px;background:#fff;}
+.kc-sales-grid .salesCard small{color:#718096;font-size:11px;text-transform:uppercase;letter-spacing:.6px;}
+.kc-sales-grid .salesCard strong{display:block;margin-top:6px;font-size:22px;color:#14243a;}
+.kc-sales-grid .salesCard.gold{border-color:#e8d5a3;background:linear-gradient(145deg,#fff9e9,#fff);}
+.kc-occupancy{padding:14px 16px;border:1px solid #e5eaf1;border-radius:14px;background:#fff;margin-bottom:16px;}
+.kc-occupancy .kc-occ-top{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px;}
+.kc-occ-track{height:12px;background:#eef1f5;border-radius:999px;overflow:hidden;}
+.kc-occ-fill{height:100%;background:linear-gradient(90deg,#c9a45c,#ead6a5);border-radius:999px;width:0%;transition:width .5s ease;}
+@media(max-width:700px){.kc-sales-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+</style>
+<script id="kc-night-day-dashboard-js">
+(function(){
+  function todayStr(){ try{ return new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}); }catch(e){ return new Date().toDateString(); } }
+  function build(){
+    var ws=document.querySelector('.kc-workspace'); if(!ws) return;
+    var dash=ws.querySelector('[data-page="dashboard"]'); if(!dash||dash.querySelector('.kc-dash-datebar')) return;
+    var bar=document.createElement('div'); bar.className='kc-dash-datebar';
+    bar.innerHTML='<div><strong>Dashboard</strong><br><span>Today\u2019s sales, Cash / POS / Bank Transfer & room occupancy</span></div><div class="kc-date-pill" id="kcDashboardDate">'+todayStr()+'</div>';
+    dash.prepend(bar);
+    // Occupancy card synced from existing booking progress if present
+    var occ=document.createElement('div'); occ.className='kc-occupancy';
+    occ.innerHTML='<div class="kc-occ-top"><span>Room Occupancy</span><span id="kcOccText">0 / 23 rooms • 0%</span></div><div class="kc-occ-track"><div class="kc-occ-fill" id="kcOccFill"></div></div>';
+    // insert after sales overview if it exists in dashboard, else after bar
+    var so=dash.querySelector('.salesOverview'); if(so&&so.parentNode) so.parentNode.insertBefore(occ, so.nextSibling); else dash.appendChild(occ);
+    function sync(){
+      var sold=document.getElementById('roomsSoldToday'); var pct=document.getElementById('bookingProgressText'); var fill=document.getElementById('bookingProgressFill');
+      var txt=sold? sold.textContent : 'Rooms sold: 0 / 23';
+      var m=txt.match(/(\d+)\s*\/\s*(\d+)/); var s=m?parseInt(m[1],10):0; var tot=m?parseInt(m[2],10):23;
+      var p=tot? Math.round(s/tot*100):0;
+      var ot=document.getElementById('kcOccText'); if(ot) ot.textContent=s+' / '+tot+' rooms • '+p+'% occupied';
+      var of=document.getElementById('kcOccFill'); if(of) of.style.width=p+'%';
+    }
+    sync(); setInterval(sync,2000);
+    // Keep date fresh at midnight boundary
+    setInterval(function(){ var d=document.getElementById('kcDashboardDate'); if(d) d.textContent=todayStr(); },60000);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(build,800);}); else setTimeout(build,800);
+  document.addEventListener('click',function(e){ if(e.target.closest('.kc-nav-button[data-page="dashboard"]')) setTimeout(build,300); });
+  // Theme toggle label: Day / Night
+  function labelBtns(){ document.querySelectorAll('[data-kc-theme-toggle]').forEach(function(b){ b.textContent=(document.documentElement.dataset.theme==='dark'?'☀️ Day Mode':'🌙 Night Mode'); }); }
+  labelBtns(); new MutationObserver(labelBtns).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
 </body></html>`);printWin.document.close();printWin.focus();printWin.print()}if(window.kcSupabase){try{await window.kcSupabase.auth.signOut()}catch(err){console.warn('Supabase sign-out issue:',err)}}currentStaff='';currentProfile=null;activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPassword').value='';$('loginIdentifier').value='';renderShiftPanel();alert('Shift closed. The next staff member can now log in.')} 
 $('closeShiftBtn').addEventListener('click',closeMyShift);$('method').addEventListener('change',()=>{$('transferChannelWrap').style.display=$('method').value==='Bank Transfer'?'block':'none';if($('method').value!=='Bank Transfer')$('transferChannel').value='';if($('method').value==='Room Charge')$('paid').value=String(totals().total)});$('settlementMethod').addEventListener('change',()=>{$('settlementTransferChannelWrap').style.display=$('settlementMethod').value==='Bank Transfer'?'block':'none';if($('settlementMethod').value!=='Bank Transfer')$('settlementTransferChannel').value=''});
 async function saveCurrent(print){const r=record();if(!r)return;if(typeof window.kcBeforeLegacyReceiptSave==='function'){const allowed=await window.kcBeforeLegacyReceiptSave(r);if(!allowed)return}const rs=getRecords();rs.push(r);try{setRecords(rs)}catch(e){alert('Could not save locally. Export/backup existing records and check browser storage settings.');return}$('receipt').innerHTML=receiptMarkup(r);renderHistory();renderRoomActivity();renderDebts();renderShiftPanel();if(print){window.print()}}
@@ -1594,7 +1659,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   document.documentElement.style.colorScheme=theme;
   if(save){try{localStorage.setItem('kc-pms-theme',theme)}catch(_){}}
   buttons.forEach(button=>{
-   button.textContent=theme==='dark'?'Switch to day mode':'Switch to night mode';
+   button.textContent=theme==='dark'?'☀️ Day Mode':'🌙 Night Mode';
    button.setAttribute('aria-pressed',String(theme==='dark'));
   });
  }
