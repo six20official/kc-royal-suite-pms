@@ -75,3 +75,47 @@ html[data-theme="dark"] .kc-quick-metric span{color:#a8b5c7}
   .kc-quick-metric strong{font-size:18px}
   .kc-quick-action{grid-column:span 2;min-height:38px;padding:8px;font-size:11px}
 }
+
+
+/* K&C Royal Suite â stable, conventional two-column PMS layout.
+   Keep the header full width; keep navigation and workspace in the main grid. */
+:root{--ink:#0b1630;--navy:#14264a;--gold:#d4af63;--paper:#f7f8fc;--line:#e2e7f0}
+#mainApp{max-width:1600px!important;width:100%;margin:0 auto!important;padding:18px 22px 120px!important;background:transparent!important;box-shadow:none!important;box-sizing:border-box}
+#mainApp>.kc-app-header{width:100%;margin:0 0 20px!important;padding:22px 28px!important;box-sizing:border-box;border-radius:20px!important;border:1px solid #ffffff22}
+#mainApp>main{display:grid!important;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;width:100%;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;box-sizing:border-box}
+.kc-sidebar{position:sticky!important;top:18px;left:auto!important;width:auto!important;min-width:0;max-height:calc(100vh - 36px);overflow-y:auto;box-sizing:border-box;z-index:10;padding:18px 12px;border-radius:20px!important;background:#101f3ef2!important;border:1px solid #d4af6355;box-shadow:0 18px 42px #0005!important;color:#fff}
+.kc-side-brand{padding:8px 12px 20px;border-bottom:1px solid #ffffff20;margin-bottom:16px}
+.kc-side-brand strong{display:block;font-size:15px;letter-spacing:1px}
+.kc-side-brand span{display:block;color:#d8bd7d;font-size:10px;margin-top:5px}
+.kc-nav-label{color:#9eacc0;font-size:9px;font-weight:800;letter-spacing:1.4px;padding:8px 12px}
+.kc-nav-button{display:flex;align-items:center;gap:11px;width:100%;margin:5px 0;padding:12px;color:#dce4ef;background:transparent;border:1px solid transparent;border-radius:12px!important;text-align:left;font-size:12px;font-weight:700;cursor:pointer;white-space:normal}
+.kc-nav-button:hover{background:#ffffff12;transform:translateX(2px);box-shadow:none}
+.kc-nav-button.active{color:#17263b;background:linear-gradient(120deg,#c9a45c,#ead6a5);box-shadow:0 6px 16px #0002}
+.kc-nav-button[hidden]{display:none!important}
+.kc-nav-icon{width:20px;flex:none;text-align:center;font-size:16px}
+.kc-workspace{display:block!important;min-width:0;width:100%;margin:0!important;padding:26px!important;box-sizing:border-box;border-radius:22px!important;background:var(--paper)!important;border:1px solid #e2e7f0!important;box-shadow:0 18px 48px #0003!important;min-height:650px}
+.kc-page{display:none!important;min-width:0;animation:kcIn .25s ease-out}
+.kc-page.active{display:block!important}
+.kc-page[aria-hidden="true"]{display:none!important}
+.kc-page-heading{padding-bottom:16px;border-bottom:2px solid var(--line);margin:0 0 20px!important}
+.kc-page-heading h2{font-size:27px!important;font-weight:800;color:var(--ink)!important;margin:0 0 6px!important}
+.kc-page-heading p{color:#718096;font-size:13px;line-height:1.6;margin:0;max-width:760px}
+.kc-page .panel,.kc-page .todayPanel,.kc-page form,.kc-page .kc-admin-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 28px #14264a12;margin:0 0 18px}
+.kc-page .grid{gap:16px}
+.kc-page input,.kc-page select,.kc-page textarea{min-height:44px;border-radius:11px}
+.kc-page :focus-visible,.kc-dock :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.kc-page .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.kc-page .actions{display:flex;flex-wrap:wrap;gap:10px}
+.kc-page .roomdash{margin:0!important;width:100%;box-sizing:border-box}
+.kc-page .roomActivityGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.kc-dock{position:fixed;z-index:45;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;padding:10px;border-radius:22px;background:#0f1d3aeF;backdrop-filter:blur(14px);border:1px solid #d4af6377;box-shadow:0 16px 42px #0008;color:#fff;max-width:calc(100vw - 24px);overflow-x:auto}
+.kc-dock[hidden],.kc-stat[hidden],.kc-dock button[hidden]{display:none!important}
+.kc-stat{min-width:92px;padding:4px 12px;white-space:nowrap}
+.kc-stat small{display:block;font-size:11px;color:#b9c6dc}
+.kc-stat b{font-size:21px;font-weight:800;color:#f1d99c;font-variant-numeric:tabular-nums}
+.kc-dock button{border:0;border-radius:12px;padding:11px 14px;font:700 13px inherit;font-family:inherit;white-space:nowrap;cursor:pointer;background:var(--gold);color:var(--ink);margin:0}
+@keyframes kcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1000px){#mainApp{padding:14px 14px 110px!important}#mainApp>main{grid-template-columns:210px minmax(0,1fr);gap:14px}.kc-workspace{padding:18px!important}}
+@media(max-width:760px){#mainApp{padding:10px 10px 105px!important}#mainApp>main{grid-template-columns:1fr;gap:12px}.kc-sidebar{position:relative!important;top:auto;max-height:none;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;overflow-x:auto;padding:9px;border-radius:15px!important}.kc-side-brand,.kc-nav-label{display:none}.kc-nav-button{flex:0 0 auto!important;width:auto!important;margin:0;white-space:nowrap;padding:11px 13px}.kc-workspace{padding:15px!important;min-height:500px}.kc-page-heading h2{font-size:23px!important}.kc-dock{width:calc(100vw - 20px);justify-content:flex-start}.kc-stat{min-width:70px;padding:2px 8px}}
+@media(prefers-reduced-motion:reduce){.kc-page.active{animation:none}}
+@media print{.kc-dock,.kc-sidebar{display:none!important}}
