@@ -902,6 +902,7 @@ body{padding:0!important}
  <div class="kc-header-actions"><a class="kc-header-home" href="./home.html">Homepage</a><button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">Switch to night mode</button><button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button></div>
 </header>
 <main>
+<aside class="kc-sidebar">
 <section class="roomdash" id="roomActivity">
  <div class="roomDashIntro"><div><span class="roomEyebrow">LIVE FRONT DESK WORKSPACE</span><h2>Room Activity Dashboard</h2><p>Select a vacant room to open booking with that room selected. You can change it in the form; availability is rechecked against the reservation database when you save.</p></div><span class="roomDashIcon">⌂</span></div>
  <div class="salesOverview" aria-label="Today's payments received">
@@ -931,6 +932,8 @@ body{padding:0!important}
  <div class="tablewrap"><table><thead><tr><th>Room</th><th>Category</th><th>Status</th><th>Guest</th><th>Expected checkout</th></tr></thead><tbody id="roomActivityRows"></tbody></table></div>
 </details>
 </section>
+</aside>
+<div class="kc-workspace">
 <div class="notice"><b>System note:</b> Payment receipts are separate from DS668 door-card encoding. Keep regular payment-history backups.</div>
 <form id="paymentForm">
 <div class="grid">
@@ -975,6 +978,7 @@ body{padding:0!important}
 <p class="muted">Select a date to review that day's transactions. All dates remain saved locally and are included in the full CSV export. This is not an accounting system and does not verify bank transfers or card encoding.</p>
 <section class="panel" id="settlementPanel"><details class="compactDetails"><summary>Outstanding guest bills</summary><p class="muted">Record part-payments or final settlements against an original accommodation receipt. Each settlement is retained as a separate transaction.</p><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Guest</th><th>Room</th><th>Original total</th><th>Paid / settled</th><th>Outstanding</th><th>Action</th></tr></thead><tbody id="debtRows"></tbody></table></div></details></section>
 <section class="panel" id="shiftPanel"><h2>Shift Account Closure</h2><div class="summary"><div><small>Current shift</small><strong id="shiftStatus">Not started</strong></div><div><small>Transactions</small><strong id="shiftCount">0</strong></div><div><small>Shift total received</small><strong id="shiftTotal">₦0.00</strong></div></div><p class="muted">At the end of each shift, the logged-in staff member should review and close their own shift. The next staff member can then log in and start a fresh shift.</p><div class="actions"><button type="button" class="gold" id="closeShiftBtn">Close my shift & print summary</button></div><details class="compactDetails"><summary>View previous shift closures</summary><div class="tablewrap"><table><thead><tr><th>Closed by</th><th>Opened</th><th>Closed</th><th>Transactions</th><th>Total received</th><th>Cash</th><th>Bank Transfer</th><th>POS</th><th>Moniepoint</th><th>BT</th><th>Room Charge</th></tr></thead><tbody id="shiftHistoryRows"></tbody></table></div></details></section>
+</div>
 </main>
 </div>
 <div id="settlementModal" role="dialog" aria-modal="true" aria-labelledby="settlementTitle">
