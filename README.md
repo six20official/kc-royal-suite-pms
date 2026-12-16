@@ -45,6 +45,7 @@ The feature branch now uses the existing normalized operational tables rather th
 - [x] Migration 004 redesigned to extend the existing normalized schema.
 - [x] Reservation register, database-driven room selection and immediate accommodation-payment confirmation.
 - [x] Reservation guest home address and emergency contact capture.
+- [x] Guest folio payment receipt reprint from the payment history.
 - [x] Actual guest check-in/check-out, guest folio charge/payment controls and housekeeping approval UI.
 - [ ] Review and apply migrations 004, 008 and 009 in Supabase SQL Editor.
 - [ ] Test the workflow against the live Supabase project and verify each role.
