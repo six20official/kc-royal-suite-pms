@@ -119,3 +119,5 @@ html[data-theme="dark"] .kc-quick-metric span{color:#a8b5c7}
 @media(max-width:760px){#mainApp{padding:10px 10px 105px!important}#mainApp>main{grid-template-columns:1fr;gap:12px}.kc-sidebar{position:relative!important;top:auto;max-height:none;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;overflow-x:auto;padding:9px;border-radius:15px!important}.kc-side-brand,.kc-nav-label{display:none}.kc-nav-button{flex:0 0 auto!important;width:auto!important;margin:0;white-space:nowrap;padding:11px 13px}.kc-workspace{padding:15px!important;min-height:500px}.kc-page-heading h2{font-size:23px!important}.kc-dock{width:calc(100vw - 20px);justify-content:flex-start}.kc-stat{min-width:70px;padding:2px 8px}}
 @media(prefers-reduced-motion:reduce){.kc-page.active{animation:none}}
 @media print{.kc-dock,.kc-sidebar{display:none!important}}
+
+@media(max-width:480px){#mainApp>.kc-app-header{padding:16px!important;align-items:flex-start}.kc-workspace{padding:12px!important}.kc-page .panel,.kc-page .todayPanel,.kc-page form{padding:13px}.kc-page .roomActivityGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
