@@ -44,7 +44,7 @@
       <h2>Recent accommodation payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Reservation</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Confirmation</th></tr></thead><tbody id="krPaymentHistoryRows"></tbody></table></div>
       <h2>In-house guest folios</h2>
       <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Stay</th><th>Extra charges</th><th>Confirmed paid</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="krFolioRows"><tr><td colspan="6">No in-house guests loaded.</td></tr></tbody></table></div>
-      <h2>Guest folio payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Stay</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Verified by</th></tr></thead><tbody id="krFolioHistoryRows"></tbody></table></div>\n      <details class="compactDetails"><summary>Pending folio POS / transfer verification</summary>
+      <h2>Guest folio payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Stay</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Verified by</th><th>Receipt copy</th></tr></thead><tbody id="krFolioHistoryRows"></tbody></table></div>\n      <details class="compactDetails"><summary>Pending folio POS / transfer verification</summary>
         <div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Amount</th><th>Method</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krFolioPendingRows"></tbody></table></div>
       </details>
       <details class="compactDetails"><summary>Housekeeping clearance</summary>
@@ -57,6 +57,7 @@
     $('krReservationForm').addEventListener('submit',createReservation);
     ['krRoom','krCheckin','krCheckout'].forEach(id=>$(id).addEventListener('change',updateAmount));
     $('krReservationRows').addEventListener('click',reservationAction);
+    $('krFolioHistoryRows').addEventListener('click',reprintFolioPayment);
     $('krFolioRows').addEventListener('click',folioAction);
     $('krFolioPendingRows').addEventListener('click',event=>reviewTableAction(event,'folio'));
     $('krHousekeepingRows').addEventListener('click',clearHousekeeping);
@@ -170,8 +171,8 @@
 
     $('krFolioHistoryRows').innerHTML=folioPayments.slice(0,100).map(p=>{
       const s=stays.find(x=>x.id===p.stay_id);
-      return `<tr><td>${esc(p.receipt_number)}</td><td>${esc(s?.stay_number||s?.id?.slice(0,8)||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} ${esc(p.transfer_channel||'')}</td><td>${esc(p.payment_status)}</td><td>${esc(p.received_by||'—')}</td><td>${esc(p.verified_by||'—')}</td></tr>`;
-    }).join('')||'<tr><td colspan="7">No guest folio payments recorded.</td></tr>';
+      return `<tr><td>${esc(p.receipt_number)}</td><td>${esc(s?.stay_number||s?.id?.slice(0,8)||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} ${esc(p.transfer_channel||'')}</td><td>${esc(p.payment_status)}</td><td>${esc(p.received_by||'—')}</td><td>${esc(p.verified_by||'—')}</td><td><button type="button" class="secondary" data-payment-receipt="${esc(p.id)}">Reprint</button></td></tr>`;
+    }).join('')||'<tr><td colspan="8">No guest folio payments recorded.</td></tr>';
 
     const fp=folioPayments.filter(p=>p.payment_status==='pending');
     $('krFolioPendingRows').innerHTML=fp.map(p=>`<tr><td>${esc(p.receipt_number)}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} ${esc(p.transfer_channel||'')}</td><td>${esc(p.received_by)}</td><td>${['owner','manager'].includes(role)&&p.received_by!==staffId?`<button class="gold" data-action="verifyFolio" data-id="${p.id}">Verify</button> <button class="secondary" data-action="rejectFolio" data-id="${p.id}">Reject</button>`:'Awaiting another Manager / Owner'}</td></tr>`).join('')||'<tr><td colspan="5">No pending folio payments.</td></tr>';
@@ -182,6 +183,38 @@
       return `<tr><td>${esc(room.room_number||'—')}</td><td>${esc(t.task_status)}</td><td>${esc(t.created_at||'')}</td><td>${['owner','manager'].includes(role)?`<button class="gold" data-action="clear" data-id="${t.id}">Approve ready</button>`:'Awaiting Manager / Owner'}</td></tr>`;
     }).join('')||'<tr><td colspan="4">No rooms awaiting housekeeping clearance.</td></tr>';
     $('krCreateDetails').style.display=['owner','manager','receptionist'].includes(role)?'':'none';
+  }
+
+  function reprintFolioPayment(event){
+    const button=event.target.closest('button[data-payment-receipt]');
+    if(!button)return;
+    const payment=folioPayments.find(p=>p.id===button.dataset.paymentReceipt);
+    if(!payment)return alert('Payment receipt could not be found. Refresh and try again.');
+    const stay=stays.find(s=>s.id===payment.stay_id)||{};
+    const reservation=reservations.find(r=>r.id===stay.reservation_id)||{};
+    const guest=guests.find(g=>g.id===stay.guest_id)||{};
+    const room=rooms.find(r=>r.id===stay.room_id)||{};
+    const popup=window.open('','_blank','width=420,height=700');
+    if(!popup)return alert('Allow pop-ups for this site to reprint the receipt.');
+    const method=[payment.payment_method,payment.transfer_channel].filter(Boolean).join(' — ');
+    const paymentDate=payment.created_at?new Date(payment.created_at).toLocaleString('en-NG'):'—';
+    popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${esc(payment.receipt_number||'')}</title><style>
+      @page{size:80mm auto;margin:5mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#111;width:72mm;margin:0 auto;padding:8px}
+      h1{text-align:center;font-size:18px;margin:0 0 4px}.center{text-align:center}.line{border-top:1px dashed #222;margin:9px 0}
+      .row{display:flex;justify-content:space-between;gap:10px;margin:5px 0}.total{font-weight:bold;font-size:15px}
+      .copy{font-size:11px;font-weight:bold;letter-spacing:1px;text-align:center;margin:6px 0}
+      @media screen{body{margin:18px auto;padding:16px;border:1px solid #ddd;box-shadow:0 3px 18px #0002}}
+    </style></head><body><h1>K&C HOTEL</h1><div class="center">GUEST FOLIO PAYMENT RECEIPT</div><div class="copy">REPRINT COPY</div><div class="line"></div>
+      <div><b>Receipt:</b> ${esc(payment.receipt_number||'—')}</div><div><b>Date:</b> ${esc(paymentDate)}</div>
+      <div><b>Guest:</b> ${esc(guest.full_name||'Guest')}</div><div><b>Room:</b> ${esc(room.room_number||'—')}</div>
+      <div><b>Stay:</b> ${esc(stay.stay_number||stay.id?.slice(0,8)||'—')}</div>
+      <div><b>Reservation:</b> ${esc(reservation.reservation_code||'—')}</div>
+      <div class="line"></div><div class="row total"><span>Amount received</span><span>${money(payment.amount)}</span></div>
+      <div><b>Method:</b> ${esc(method||'—')}</div>
+      ${payment.transaction_reference?`<div><b>Reference:</b> ${esc(payment.transaction_reference)}</div>`:''}
+      <div><b>Status:</b> ${esc(payment.payment_status||'—')}</div>
+      <div class="line"></div><div class="center">Thank you.</div><script>window.addEventListener('load',()=>{window.focus();window.print()});</script></body></html>`);
+    popup.document.close();
   }
 
   // Room payment window: opens straight after booking, or from the Payment button.
