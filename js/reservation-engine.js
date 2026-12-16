@@ -36,10 +36,8 @@
         </form>
       </details>
       <h2>Reservation register</h2>
-      <div class="tablewrap"><table><thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Accommodation</th><th>Confirmed paid</th><th>Pending</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="9">Sign in to load reservations.</td></tr></tbody></table></div>
-      <h2>Recent accommodation payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Reservation</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Verified by</th></tr></thead><tbody id="krPaymentHistoryRows"></tbody></table></div>\n      <details class="compactDetails"><summary>Pending accommodation POS / transfer verification</summary>
-        <div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Guest / room</th><th>Amount</th><th>Method / channel</th><th>Reference</th><th>Received by</th><th>Action</th></tr></thead><tbody id="krPendingRows"></tbody></table></div>
-      </details>
+      <div class="tablewrap"><table><thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Accommodation</th><th>Confirmed paid</th><th>Balance due</th><th>Status</th><th>Action</th></tr></thead><tbody id="krReservationRows"><tr><td colspan="9">Sign in to load reservations.</td></tr></tbody></table></div>
+      <h2>Recent accommodation payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Reservation</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Confirmation</th></tr></thead><tbody id="krPaymentHistoryRows"></tbody></table></div>
       <h2>In-house guest folios</h2>
       <div class="tablewrap"><table><thead><tr><th>Guest / room</th><th>Stay</th><th>Extra charges</th><th>Confirmed paid</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="krFolioRows"><tr><td colspan="6">No in-house guests loaded.</td></tr></tbody></table></div>
       <h2>Guest folio payment receipts</h2><div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Stay</th><th>Amount</th><th>Method</th><th>Status</th><th>Received by</th><th>Verified by</th></tr></thead><tbody id="krFolioHistoryRows"></tbody></table></div>\n      <details class="compactDetails"><summary>Pending folio POS / transfer verification</summary>
@@ -55,7 +53,6 @@
     $('krReservationForm').addEventListener('submit',createReservation);
     ['krRoom','krCheckin','krCheckout'].forEach(id=>$(id).addEventListener('change',updateAmount));
     $('krReservationRows').addEventListener('click',reservationAction);
-    $('krPendingRows').addEventListener('click',event=>reviewTableAction(event,'accommodation'));
     $('krFolioRows').addEventListener('click',folioAction);
     $('krFolioPendingRows').addEventListener('click',event=>reviewTableAction(event,'folio'));
     $('krHousekeepingRows').addEventListener('click',clearHousekeeping);
@@ -134,31 +131,23 @@
     const paidBy=new Map();
     payments.forEach(p=>{
       if(!['deposit','balance','settlement'].includes(p.payment_type))return;
-      const a=paidBy.get(p.reservation_id)||{confirmed:0,pending:0};
+      const a=paidBy.get(p.reservation_id)||{confirmed:0};
       if(p.payment_status==='confirmed')a.confirmed+=Number(p.amount);
-      if(p.payment_status==='pending')a.pending+=Number(p.amount);
       paidBy.set(p.reservation_id,a);
     });
     $('krReservationRows').innerHTML=reservations.map(r=>{
-      const g=guestMap.get(r.guest_id)||{}, room=roomMap.get(r.room_id)||{}, paid=paidBy.get(r.id)||{confirmed:0,pending:0};
+      const g=guestMap.get(r.guest_id)||{}, room=roomMap.get(r.room_id)||{}, paid=paidBy.get(r.id)||{confirmed:0};
       let actions='';
       if(['owner','manager','receptionist'].includes(role)&&['pending','confirmed'].includes(r.reservation_status))actions=`<button class="secondary" data-action="pay" data-id="${r.id}">Payment</button> <button class="gold" data-action="checkin" data-id="${r.id}">Check in</button>`;
       if(['owner','manager'].includes(role)&&['pending','confirmed'].includes(r.reservation_status))actions+=` <button class="secondary" data-action="cancel" data-id="${r.id}">Cancel</button>`;
       else if(r.reservation_status==='checked_in')actions='<span class="muted">See folio below</span>';
-      return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(paid.pending)}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
+      return `<tr><td>${esc(r.reservation_code)}</td><td>${esc(g.full_name||'Guest')}</td><td>${esc(room.room_number||'—')}</td><td>${esc(r.check_in_date)} → ${esc(r.check_out_date)}</td><td>${money(r.total_amount)}</td><td>${money(paid.confirmed)}</td><td>${money(Math.max(0,Number(r.total_amount)-paid.confirmed))}</td><td>${esc(r.reservation_status)}</td><td>${actions||'—'}</td></tr>`;
     }).join('')||'<tr><td colspan="9">No reservations found.</td></tr>';
 
     $('krPaymentHistoryRows').innerHTML=payments.slice(0,100).map(p=>{
       const r=reservations.find(x=>x.id===p.reservation_id);
-      return `<tr><td>${esc(p.receipt_number||'—')}</td><td>${esc(r?.reservation_code||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.payment_status)}</td><td>${esc(p.received_by||'—')}</td><td>${esc(p.verified_by||'—')}</td></tr>`;
+      return `<tr><td>${esc(p.receipt_number||'—')}</td><td>${esc(r?.reservation_code||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)}</td><td>${esc(p.payment_status)}</td><td>${esc(p.received_by||'—')}</td><td>${p.payment_status==='confirmed'?'Automatic':''}</td></tr>`;
     }).join('')||'<tr><td colspan="7">No accommodation payments recorded.</td></tr>';
-
-    const pending=payments.filter(p=>p.payment_status==='pending'&&p.payment_method!=='cash');
-    $('krPendingRows').innerHTML=pending.map(p=>{
-      const r=reservations.find(x=>x.id===p.reservation_id),g=guestMap.get(r?.guest_id),room=roomMap.get(r?.room_id);
-      const can=['owner','manager'].includes(role)&&p.received_by!==staffId;
-      return `<tr><td>${esc(p.receipt_number||'—')}</td><td>${esc(g?.full_name||'Guest')} / ${esc(room?.room_number||'—')}</td><td>${money(p.amount)}</td><td>${esc(p.payment_method)} <span class="muted">${esc(p.payment_notes||'')}</span></td><td>${esc(p.transaction_reference||'—')}</td><td>${esc(p.received_by||'—')}</td><td>${can?`<button class="gold" data-action="verify" data-id="${p.id}">Verify</button> <button class="secondary" data-action="reject" data-id="${p.id}">Reject</button>`:'Awaiting another Manager / Owner'}</td></tr>`;
-    }).join('')||'<tr><td colspan="7">No pending accommodation payments.</td></tr>';
 
     const active=stays.filter(s=>s.stay_status==='checked_in');
     $('krFolioRows').innerHTML=active.map(s=>{
@@ -219,8 +208,7 @@
       }catch(e){button.disabled=false;return alert(e.message||'Payment was not recorded.');}
       box.close();
       await refresh().catch(showError);
-      if(method!=='cash')return alert('Payment recorded. A different Owner or Manager must verify it before check-in.');
-      if(amount<due-0.009)return alert('Part payment recorded. Check-in needs the full amount.');
+      if(amount<due-0.009)return alert('Payment was confirmed. The remaining accommodation balance must be paid before check-in.');
       if(r.check_in_date>localDate(new Date()))return alert('Paid in full. Check in on the arrival date.');
       if(!confirm('Paid in full. Check in the guest now?'))return;
       const {error}=await client().rpc('kc_check_in_reservation',{p_reservation_id:id});
@@ -366,3 +354,4 @@
     if($('krFolioRows'))$('krFolioRows').innerHTML='<tr><td colspan="6">Sign in to load guest folios.</td></tr>';
   });
 })();
+
