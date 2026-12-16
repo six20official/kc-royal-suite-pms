@@ -44,14 +44,15 @@ The feature branch now uses the existing normalized operational tables rather th
 - [x] Role-permissions and central shift-closure migrations 001–003.
 - [x] Migration 004 redesigned to extend the existing normalized schema.
 - [x] Reservation register, database-driven room selection and immediate accommodation-payment confirmation.
+- [x] Reservation guest home address and emergency contact capture.
 - [x] Actual guest check-in/check-out, guest folio charge/payment controls and housekeeping approval UI.
-- [ ] Review and apply migrations 004 and 008 in Supabase SQL Editor.
+- [ ] Review and apply migrations 004, 008 and 009 in Supabase SQL Editor.
 - [ ] Test the workflow against the live Supabase project and verify each role.
 - [ ] Import or reconcile historical browser-localStorage receipts only after a separately reviewed import plan.
 - [ ] Connect Close Shift to the central database RPC.
 - [ ] Complete device, printer and end-to-end operational testing.
 
-**Not yet ready for live hotel transactions.** Migrations 004–008 are on the feature branch and must be applied to Supabase before the reservation/folio controls are used for real transactions. Migration 008 automatically confirms existing pending accommodation payments as requested. Existing legacy receipts and settlements remain in browser localStorage and are not automatically imported into guest folios.
+**Not yet ready for live hotel transactions.** Migrations 004–009 are on the feature branch and must be applied to Supabase before the reservation/folio controls are used for real transactions. Migration 008 automatically confirms existing pending accommodation payments as requested. Migration 009 adds optional home address and emergency contact details to guest records. Existing legacy receipts and settlements remain in browser localStorage and are not automatically imported into guest folios.
 
 ## Supabase configuration
 
@@ -61,7 +62,7 @@ The public publishable key is stored in `js/config.js`. Never place a service-ro
 
 ## Database setup
 
-Migrations 001–003 have previously been applied to the Supabase project. Migration 004 is additive for the existing `guests`, `rooms`, `reservations`, `payments`, `guest_stays` and `housekeeping_tasks` tables. It adds the guest-folio tables and workflow functions without creating duplicate reservation or payment ledgers. Migration 008 confirms all existing pending accommodation payments, records each transition in the audit log, and sets future accommodation payments to confirmed when recorded. Folio payments retain their separate review process.
+Migrations 001–003 have previously been applied to the Supabase project. Migration 004 is additive for the existing `guests`, `rooms`, `reservations`, `payments`, `guest_stays` and `housekeeping_tasks` tables. It adds the guest-folio tables and workflow functions without creating duplicate reservation or payment ledgers. Migration 008 confirms all existing pending accommodation payments, records each transition in the audit log, and sets future accommodation payments to confirmed when recorded. Migration 009 adds optional home address and emergency contact fields to `guests`; existing guest records are preserved. Folio payments retain their separate review process.
 
 Migration 004 creates:
 
@@ -110,7 +111,7 @@ Serve this folder through a local web server (not `file://`) so the service work
 5. In Supabase → Authentication → URL Configuration, add your GitHub Pages address to the allowed Site URL / Redirect URLs.
 
 ## Database migrations (run once, in this order)
-`202612090001` → `0002` → `0003` → `0004` → `0005` → `202612130006` → `202612130007` → `202612160008`. Back up first, and test reservations with a non-live booking before real use. Migration 008 converts existing pending accommodation payments to confirmed and enables immediate confirmation for new accommodation payments.
+`202612090001` → `0002` → `0003` → `0004` → `0005` → `202612130006` → `202612130007` → `202612160008` → `202612160009`. Back up first, and test reservations with a non-live booking before real use. Migration 008 converts existing pending accommodation payments to confirmed and enables immediate confirmation for new accommodation payments. Migration 009 adds home address and emergency contact fields to reservation entry.
 
 ## Quick local start (Windows)
 Double-click `START-HERE.bat` (needs Node.js), then open the address it shows.
