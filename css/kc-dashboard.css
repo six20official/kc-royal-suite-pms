@@ -1,0 +1,220 @@
+/* K&C Royal Suite: floating dashboard layout.
+   Loaded last so it wins over the earlier layout layers. Screen only. */
+@media screen{
+
+/* Backdrop: deep navy with the soft drifting glows from kc-float.css */
+html:not([data-theme="dark"]) body{background:#0b1630!important;padding:20px!important;min-height:100vh}
+#mainApp{max-width:1500px!important;margin:0 auto!important}
+
+/* 1. Header: its own floating panel */
+#mainApp>header.kc-app-header{
+  border-radius:24px!important;margin:0 0 20px!important;padding:24px 32px!important;
+  background:linear-gradient(120deg,#0e1b3d,#142a58)!important;
+  border:0!important;border-bottom:3px solid #c9a45c!important;
+  box-shadow:0 22px 44px -18px #000a!important}
+#mainApp>header.kc-app-header h1{font-size:30px}
+#mainApp>header.kc-app-header #activeStaff{font-size:13px;letter-spacing:.02em}
+
+/* 2. Shell: light rounded container holding two separate floating panels */
+#mainApp>main{
+  display:grid!important;grid-template-columns:272px minmax(0,1fr)!important;gap:22px!important;
+  padding:22px!important;margin:0!important;align-items:start!important;
+  background:#e8ecf2!important;border-radius:32px!important;
+  box-shadow:0 30px 70px -20px #000b,inset 0 1px 0 #fff!important}
+
+/* 3. Sidebar panel */
+#mainApp .kc-sidebar{
+  position:sticky!important;top:20px!important;min-height:0!important;
+  padding:24px 14px!important;border-radius:26px!important;
+  background:linear-gradient(180deg,#0f1628,#0a0f1c)!important;
+  box-shadow:0 22px 44px -16px #0009!important}
+#mainApp .kc-side-brand{padding:0 12px 16px;border-bottom:1px solid #ffffff14;margin-bottom:6px}
+#mainApp .kc-nav-button.active{color:#10172a!important;background:linear-gradient(120deg,#ecd08a,#c9a45c)!important}
+
+/* 4. Main panel */
+#mainApp .kc-workspace{
+  padding:30px!important;min-height:0!important;border:0!important;border-radius:28px!important;
+  background:#f8f9fb!important;box-shadow:0 22px 48px -18px #101d3166!important}
+#mainApp .kc-page-heading{margin-bottom:20px}
+#mainApp .kc-page-heading h2{font-family:Marcellus,Georgia,serif;font-size:34px!important;letter-spacing:0;color:#14233b}
+#mainApp .kc-page-heading p{margin:6px 0 0;color:#738096}
+
+/* Dashboard heading carries the date on the right */
+.kc-page[data-page="dashboard"] .kc-page-heading{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}
+.kc-page[data-page="dashboard"] .kc-page-heading h2{grid-column:1}
+.kc-page[data-page="dashboard"] .kc-page-heading p{grid-column:1}
+.kc-date-pill{grid-column:2;grid-row:1/3;background:linear-gradient(120deg,#ecd08a,#c9a45c);color:#101d31;
+  padding:8px 14px;border-radius:999px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 8px 18px -8px #c9a45c}
+
+/* 5. Room Activity card (floating panel inside the main panel) */
+.kc-page[data-page="dashboard"]>.roomdash{
+  padding:26px!important;margin:0 0 22px!important;border:1px solid #fff!important;border-radius:26px!important;
+  background:#fff!important;box-shadow:0 2px 3px #101d3112,0 22px 44px -18px #101d3155!important}
+.roomDashIntro h2{font-family:Marcellus,Georgia,serif;font-size:30px!important}
+.roomEyebrow{color:#9a7838}
+
+/* four soft stat cards */
+.kc-page[data-page="dashboard"] .roomcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:4px 0 16px}
+.kc-page[data-page="dashboard"] .roomcard{
+  animation:none;min-height:96px;padding:18px 20px!important;border-radius:20px!important;
+  background:linear-gradient(145deg,#f4f6f9,#e9edf3)!important;border:1px solid #fff!important;
+  box-shadow:0 18px 30px -16px #101d3166!important}
+.kc-page[data-page="dashboard"] .roomcard small{font-size:12px;text-transform:none;letter-spacing:0;color:#59677f!important}
+.kc-page[data-page="dashboard"] .roomcard strong{font-size:30px;margin-top:6px}
+
+.roomLegend{margin:6px 2px 14px;font-size:12px}
+
+/* room grid: each room floats as its own card */
+#roomActivityGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:16px!important}
+#roomActivityGrid .roomTile{
+  min-height:150px;padding:16px;border-radius:18px;border:1px solid #fff;border-left:4px solid #1f6b4a;
+  background:linear-gradient(145deg,#fff,#f1f4f8);
+  box-shadow:0 2px 3px #101d3110,0 16px 28px -14px #101d3159}
+#roomActivityGrid .roomTile.isOccupied{border-left-color:#c99a42;background:linear-gradient(145deg,#fffdf8,#f8f1e1)}
+#roomActivityGrid .roomTile.isAvailable:hover{transform:translateY(-5px);box-shadow:0 2px 3px #101d3110,0 24px 36px -14px #1f6b4a66}
+#roomActivityGrid .roomNumber{font-size:26px}
+#roomActivityGrid .roomTileBottom{border-top:1px solid #e3e8ef}
+
+/* 6. Sales & occupancy: its own floating panel under the room card */
+.kc-sales-panel{
+  padding:26px;border:1px solid #fff;border-radius:26px;background:#fff;
+  box-shadow:0 2px 3px #101d3112,0 22px 44px -18px #101d3155}
+.kc-panel-head{margin-bottom:14px}
+.kc-panel-head h3{margin:0;font-size:24px;color:#14233b}
+.kc-sales-panel .salesCard{border-radius:18px;padding:16px 18px;border:1px solid #fff;
+  background:linear-gradient(145deg,#f4f6f9,#e9edf3);box-shadow:0 16px 28px -16px #101d3160}
+.kc-sales-panel .bookingProgress{border-radius:18px;border:1px solid #fff;background:linear-gradient(145deg,#f4f6f9,#e9edf3);
+  box-shadow:0 16px 28px -16px #101d3160}
+
+/* Other pages: every top-level section is its own floating panel too */
+.kc-page:not([data-page="dashboard"])>section,
+.kc-page:not([data-page="dashboard"])>form#paymentForm{
+  background:#fff;border:1px solid #fff!important;border-radius:24px!important;padding:24px;margin:0 0 20px;
+  box-shadow:0 2px 3px #101d3112,0 20px 40px -18px #101d3155!important}
+
+/* Tablet and phone */
+@media(max-width:1100px){.kc-page[data-page="dashboard"] .roomcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+  html:not([data-theme="dark"]) body{padding:10px!important}
+  #mainApp>main{grid-template-columns:1fr!important;padding:12px!important;border-radius:24px!important}
+  #mainApp .kc-sidebar{position:static!important}
+  #mainApp .kc-workspace{padding:16px!important;border-radius:22px!important}
+  #mainApp .kc-page-heading h2{font-size:26px!important}
+  #roomActivityGrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important;gap:10px!important}
+}
+@media(max-width:560px){
+  .kc-page[data-page="dashboard"] .roomcards{grid-template-columns:1fr 1fr;gap:10px}
+  .kc-page[data-page="dashboard"] .kc-page-heading{grid-template-columns:1fr}
+  .kc-date-pill{grid-column:1;grid-row:auto;justify-self:start;margin-top:10px}
+}
+}
+
+/* Clickable dashboard figures */
+@media screen{
+.kc-linkcard{cursor:pointer}
+.kc-linkcard:focus-visible{outline:3px solid #c9a45c;outline-offset:3px}
+.kc-linkcard::before{content:"→";position:absolute;top:12px;right:14px;color:#9a7838;opacity:0;transform:translateX(-4px);transition:.2s}
+.kc-linkcard:hover::before,.kc-linkcard:focus-visible::before{opacity:1;transform:none}
+.kc-linkcard{position:relative}
+
+/* Payment window that opens right after a reservation is saved */
+dialog.kc-pay-dialog{width:min(440px,92vw);padding:0;border:0;border-radius:26px;background:#fff;color:#14233b;
+  box-shadow:0 40px 90px -20px #000c;overflow:hidden}
+dialog.kc-pay-dialog::backdrop{background:#0b1630b8;backdrop-filter:blur(5px)}
+.kc-pay-form{display:grid;gap:14px;padding:26px;border-top:4px solid #c9a45c}
+.kc-pay-form h2{margin:0;font-family:Marcellus,Georgia,serif;font-size:26px;color:#14233b}
+.kc-pay-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kc-pay-meta>div{padding:10px 12px;border-radius:14px;background:#f1f4f8}
+.kc-pay-meta small,.kc-pay-due small{display:block;color:#66758c;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kc-pay-meta strong{display:block;margin-top:3px;font-size:13px;overflow-wrap:anywhere}
+.kc-pay-due{padding:14px 16px;border-radius:16px;background:linear-gradient(145deg,#14233b,#1d3763);color:#fff}
+.kc-pay-due small{color:#ead6a5}
+.kc-pay-due strong{display:block;margin-top:4px;font-size:30px;color:#ecd08a;font-variant-numeric:tabular-nums}
+.kc-pay-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#33435c}
+.kc-pay-form input,.kc-pay-form select{padding:11px 12px;border:1px solid #d5dce6;border-radius:12px;font:inherit;width:100%}
+.kc-pay-form button{padding:13px;font-weight:800;cursor:pointer}
+}
+
+/* ===== NIGHT MODE ===== */
+@media screen{
+html[data-theme="dark"] body{background:#070d1a!important}
+html[data-theme="dark"] #mainApp>header.kc-app-header{background:linear-gradient(120deg,#0a1329,#0f1f44)!important}
+html[data-theme="dark"] #mainApp>main{background:#0e1626!important;box-shadow:0 30px 70px -20px #000,inset 0 1px 0 #ffffff12!important}
+html[data-theme="dark"] #mainApp .kc-sidebar{background:linear-gradient(180deg,#0b1222,#070b16)!important;box-shadow:0 22px 44px -16px #000!important}
+html[data-theme="dark"] #mainApp .kc-workspace{background:#131d30!important;box-shadow:0 22px 48px -18px #000!important}
+html[data-theme="dark"] #mainApp .kc-page-heading h2,
+html[data-theme="dark"] .kc-page[data-page="dashboard"] .roomDashIntro h2,
+html[data-theme="dark"] .kc-panel-head h3{color:#fff!important}
+html[data-theme="dark"] #mainApp .kc-page-heading p,
+html[data-theme="dark"] .roomDashIntro p,
+html[data-theme="dark"] .roomLegend,
+html[data-theme="dark"] .roomLegend .muted{color:#a8b4c6!important}
+
+/* floating panels */
+html[data-theme="dark"] .kc-page[data-page="dashboard"]>.roomdash,
+html[data-theme="dark"] .kc-sales-panel,
+html[data-theme="dark"] .kc-page:not([data-page="dashboard"])>section,
+html[data-theme="dark"] .kc-page:not([data-page="dashboard"])>form#paymentForm{
+  background:#18253d!important;border-color:#26364f!important;color:#e8ecf1;
+  box-shadow:0 2px 3px #0006,0 22px 44px -18px #000!important}
+
+/* stat and sales cards */
+html[data-theme="dark"] .kc-page[data-page="dashboard"] .roomcard,
+html[data-theme="dark"] .kc-sales-panel .salesCard,
+html[data-theme="dark"] .kc-sales-panel .bookingProgress{
+  background:linear-gradient(145deg,#22324f,#1b2942)!important;border-color:#2c3d5a!important;box-shadow:0 16px 28px -16px #000!important}
+html[data-theme="dark"] .kc-page[data-page="dashboard"] .roomcard strong,
+html[data-theme="dark"] .kc-sales-panel .salesCard strong,
+html[data-theme="dark"] .kc-sales-panel .bookingProgressHead strong{color:#fff!important}
+html[data-theme="dark"] .kc-sales-panel .outstandingSalesCard strong{color:#ecd08a!important}
+html[data-theme="dark"] .kc-page[data-page="dashboard"] .roomcard small,
+html[data-theme="dark"] .kc-sales-panel .salesCard small{color:#a8b4c6!important}
+html[data-theme="dark"] .kc-linkcard::before{color:#ecd08a}
+
+/* room tiles */
+html[data-theme="dark"] #roomActivityGrid .roomTile{
+  color:#e8ecf1!important;border-color:#2c3d5a;border-left-color:#2fa878;
+  background:linear-gradient(145deg,#22324f,#1a2740)!important;box-shadow:0 2px 3px #0006,0 16px 28px -14px #000}
+html[data-theme="dark"] #roomActivityGrid .roomTile.isOccupied{border-left-color:#d4a64a;background:linear-gradient(145deg,#33301f,#262417)!important}
+html[data-theme="dark"] #roomActivityGrid .roomNumber{color:#fff!important}
+html[data-theme="dark"] #roomActivityGrid .roomCategory,
+html[data-theme="dark"] #roomActivityGrid .roomGuest,
+html[data-theme="dark"] #roomActivityGrid .roomTileBottom span{color:#b5c1d3!important}
+html[data-theme="dark"] #roomActivityGrid .roomState{color:#5fd1a3!important}
+html[data-theme="dark"] #roomActivityGrid .roomState i{background:#5fd1a3!important}
+html[data-theme="dark"] #roomActivityGrid .roomTile.isOccupied .roomState{color:#ecc36e!important}
+html[data-theme="dark"] #roomActivityGrid .roomTile.isOccupied .roomState i{background:#ecc36e!important}
+html[data-theme="dark"] #roomActivityGrid .roomTileBottom{border-top-color:#31425f}
+html[data-theme="dark"] #roomActivityGrid .roomTileBottom strong{color:#5fd1a3!important}
+html[data-theme="dark"] #roomActivityGrid .roomTile.isOccupied .roomTileBottom strong{color:#ecc36e!important}
+html[data-theme="dark"] .roomDashIcon{background:linear-gradient(145deg,#33301f,#22324f);color:#ecd08a}
+html[data-theme="dark"] .roomEyebrow{color:#ecd08a}
+
+/* payment window */
+html[data-theme="dark"] dialog.kc-pay-dialog{background:#18253d;color:#e8ecf1}
+html[data-theme="dark"] .kc-pay-form h2,html[data-theme="dark"] .kc-pay-form label{color:#fff}
+html[data-theme="dark"] .kc-pay-meta>div{background:#22324f}
+html[data-theme="dark"] .kc-pay-meta small{color:#a8b4c6}
+html[data-theme="dark"] .kc-pay-form input,html[data-theme="dark"] .kc-pay-form select{background:#0f1a2e;color:#fff;border-color:#2c3d5a}
+}
+
+/* Night mode: older pages */
+@media screen{
+html[data-theme="dark"] .summary>div{background:linear-gradient(145deg,#22324f,#1b2942)!important;border-color:#2c3d5a!important}
+html[data-theme="dark"] .summary small,html[data-theme="dark"] .roomcard small{color:#a8b4c6!important}
+html[data-theme="dark"] .summary strong{color:#fff!important}
+html[data-theme="dark"] #krCreateDetails summary,html[data-theme="dark"] .compactDetails summary,html[data-theme="dark"] details>summary{color:#e8ecf1!important}
+html[data-theme="dark"] .kc-admin-panel{background:#18253d!important;border-color:#26364f!important;color:#e8ecf1!important;box-shadow:0 22px 44px -18px #000!important}
+html[data-theme="dark"] .kc-admin-panel h3,html[data-theme="dark"] .kc-role-card strong{color:#fff!important}
+html[data-theme="dark"] .kc-admin-panel p,html[data-theme="dark"] .kc-role-card{color:#a8b4c6!important}
+html[data-theme="dark"] .kc-admin-table th{color:#a8b4c6!important}
+html[data-theme="dark"] .kc-admin-table td{color:#e8ecf1!important;border-bottom-color:#2c3d5a!important}
+html[data-theme="dark"] .kc-admin-table select,html[data-theme="dark"] .kc-admin-table button{background:#0f1a2e!important;color:#fff!important;border-color:#2c3d5a!important}
+html[data-theme="dark"] .kc-role-card{border-color:#2c3d5a!important;background:#1b2942!important}
+html[data-theme="dark"] .kc-security-note{background:#33301f!important;border-color:#5a5030!important;color:#ecd08a!important}
+}
+@media screen{
+html[data-theme="dark"] .kc-provision-card,html[data-theme="dark"] .kc-provision-card.kc-admin-panel{background:#18253d!important;border:1px solid #26364f!important;color:#e8ecf1!important}
+html[data-theme="dark"] .kc-provision-card h3,html[data-theme="dark"] .kc-provision-card label{color:#fff!important}
+html[data-theme="dark"] .kc-provision-card p,html[data-theme="dark"] .kc-provision-card small,html[data-theme="dark"] .kc-provision-card .muted{color:#a8b4c6!important}
+}
