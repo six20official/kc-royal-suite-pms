@@ -671,10 +671,11 @@ tbody tr:hover{background:#fafbfd}
 /* K&C ROYAL SUITE — corrected dashboard navigation */
 #mainApp{max-width:1600px;margin:0 auto}
 #mainApp>header{border-radius:18px;margin-bottom:18px;padding:24px 30px}
-.salesOverview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 12px}
+.salesOverview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 12px}
 .salesCard{min-width:0;padding:12px 14px;border:1px solid #e2e7ee;border-radius:11px;background:linear-gradient(145deg,#fff,#f6f8fb);box-shadow:0 3px 10px #172b4408}
 .salesCard small{display:block;color:#68768a;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
 .salesCard strong{display:block;margin-top:5px;color:#1c2c43;font-size:clamp(15px,2vw,21px);font-weight:850;white-space:nowrap}
+.outstandingSalesCard strong{color:#9a6418}
 .bookingProgress{margin:0 0 13px;padding:11px 13px;border:1px solid #e2e7ee;border-radius:11px;background:#fff}
 .bookingProgressHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .bookingProgressHead strong{font-size:12px;color:#293a52}.bookingProgressHead span{font-size:11px;font-weight:800;color:#8a6b2c}
@@ -763,6 +764,7 @@ tbody tr:hover{background:#fafbfd}
  html[data-theme="dark"] .salesCard,html[data-theme="dark"] .bookingProgress{color:#e5edf7;background:#202e40;border-color:#3a4a60}
  html[data-theme="dark"] .salesCard small{color:#a8b5c7}
  html[data-theme="dark"] .salesCard strong,html[data-theme="dark"] .bookingProgressHead strong{color:#e5edf7}
+ html[data-theme="dark"] .outstandingSalesCard strong{color:#f0cb77}
  html[data-theme="dark"] .bookingProgressTrack{background:#344257}
  html[data-theme="dark"] .bookingProgress.isFullyBooked{background:#163829;border-color:#276d4c}
 }
@@ -878,6 +880,7 @@ tbody tr:hover{background:#fafbfd}
   <div class="salesCard"><small>Cash</small><strong id="salesCashToday">₦0.00</strong></div>
   <div class="salesCard"><small>POS</small><strong id="salesPosToday">₦0.00</strong></div>
   <div class="salesCard"><small>Bank transfers</small><strong id="salesBtToday">₦0.00</strong></div>
+  <div class="salesCard outstandingSalesCard"><small>Outstanding room balance</small><strong id="outstandingRoomBalance">₦0.00</strong></div>
  </div>
  <div class="bookingProgress" id="bookingProgress">
   <div class="bookingProgressHead"><strong id="roomsSoldToday">Rooms sold: 0 / 23</strong><span id="bookingProgressText">0% booked</span></div>
@@ -1101,7 +1104,7 @@ function initialiseImportedHistory(){
 function exportSavedRecords(){const rs=getRecords();const cols=['receipt','date','serviceType','serviceAmount','guest','room','checkin','checkout','nights','rate','other','total','paid','balance','method','reference','staff','notes','settlementOf','shiftId'];const csv=[cols.join(','),...rs.map(r=>cols.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\\r\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='KC_Hotel_Payment_History_Backup.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 function markAutoCheckout(r){const key='kcHotelAutoCheckoutEvents';const events=readJson(key,[]);if(!events.some(e=>e.receipt===r.receipt)){events.push({receipt:r.receipt,guest:r.guest,room:r.room,dueAt:r.checkout+'T12:00:00',processedAt:new Date().toISOString(),status:'Auto checked out'});localStorage.setItem(key,JSON.stringify(events));}}
-let cloudSalesPayments=[],cloudSalesFolioPayments=[];
+let cloudSalesPayments=[],cloudSalesFolioPayments=[],cloudSalesReservations=[];
 function renderSalesOverview(){
  const today=localDateString(new Date()), totals={cash:0,pos:0,bt:0};
  const add=(method,amount)=>{const key=String(method||'').toLowerCase().replace(/[ _-]/g,'');const value=Number(amount)||0;if(key==='cash')totals.cash+=value;else if(key==='pos')totals.pos+=value;else if(['transfer','banktransfer','bt','moniepoint','moneypointtransfer'].includes(key))totals.bt+=value;};
@@ -1109,8 +1112,13 @@ function renderSalesOverview(){
  [...cloudSalesPayments,...cloudSalesFolioPayments].filter(p=>p.payment_status==='confirmed'&&p.created_at&&localDateString(new Date(p.created_at))===today).forEach(p=>add(p.payment_method,p.amount));
  const total=totals.cash+totals.pos+totals.bt;
  $('salesTotalToday').textContent=money(total);$('salesCashToday').textContent=money(totals.cash);$('salesPosToday').textContent=money(totals.pos);$('salesBtToday').textContent=money(totals.bt);
+ const localOutstanding=getRecords().filter(r=>!r.settlementOf&&['Accommodation','Accommodation + Swimming'].includes(r.serviceType)).reduce((sum,r)=>sum+outstandingFor(r),0);
+ const confirmedByReservation=new Map();
+ cloudSalesPayments.filter(p=>p.payment_status==='confirmed'&&['deposit','balance','settlement'].includes(p.payment_type)).forEach(p=>confirmedByReservation.set(p.reservation_id,(confirmedByReservation.get(p.reservation_id)||0)+Number(p.amount||0)));
+ const reservationOutstanding=cloudSalesReservations.filter(r=>['pending','confirmed','checked_in'].includes(r.reservation_status)).reduce((sum,r)=>sum+Math.max(0,Number(r.total_amount||0)-(confirmedByReservation.get(r.id)||0)),0);
+ $('outstandingRoomBalance').textContent=money(localOutstanding+reservationOutstanding);
 }
-window.addEventListener('kc:cloud-sales-updated',event=>{cloudSalesPayments=event.detail?.payments||[];cloudSalesFolioPayments=event.detail?.folioPayments||[];renderSalesOverview()});
+window.addEventListener('kc:cloud-sales-updated',event=>{cloudSalesPayments=event.detail?.payments||[];cloudSalesFolioPayments=event.detail?.folioPayments||[];cloudSalesReservations=event.detail?.reservations||[];renderSalesOverview()});
 function renderRoomActivity(){
  const all=Object.keys(roomInfo).sort((a,b)=>Number(a)-Number(b));
  const todayStr=localDateString(new Date());
