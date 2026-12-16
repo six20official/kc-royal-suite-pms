@@ -899,7 +899,7 @@ body{padding:0!important}
   <p>Guest Payment & Receipt System <span id="activeStaff"></span></p>
   <span id="connectionStatus">● Checking connection</span>
  </div>
- <div class="kc-header-actions"><button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">Switch to night mode</button><button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button></div>
+ <div class="kc-header-actions"><a class="kc-header-home" href="./home.html">Homepage</a><button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">Switch to night mode</button><button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button></div>
 </header>
 <main>
 <section class="roomdash" id="roomActivity">
@@ -1273,7 +1273,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     sidebar.innerHTML=`
       <div class="kc-side-brand"><strong>K&C ROYAL SUITE</strong><span>HOTEL MANAGEMENT SYSTEM</span></div>
       <div class="kc-nav-label">MAIN MENU</div>
-   <button type="button" class="kc-nav-button active" data-page="dashboard" aria-current="page"><span class="kc-nav-icon" aria-hidden="true">▦</span>Overview</button>
+   <button type="button" class="kc-nav-button active" data-page="dashboard" aria-current="page"><span class="kc-nav-icon" aria-hidden="true">▦</span>Dashboard</button>
       <button type="button" class="kc-nav-button" data-page="rooms"><span class="kc-nav-icon" aria-hidden="true">⌂</span>Room Dashboard</button>
       <button type="button" class="kc-nav-button" data-page="reservations"><span class="kc-nav-icon" aria-hidden="true">▣</span>Reservations & Booking</button>
       <button type="button" class="kc-nav-button" data-page="payments"><span class="kc-nav-icon" aria-hidden="true">₦</span>Guest Payments</button>
@@ -1294,7 +1294,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
       heading.append(h,p);page.appendChild(heading);workspace.appendChild(page);
       return page;
     };
-    const dashboard=makePage('dashboard','Overview','Today’s sales, outstanding room balances and booking summary.');
+    const dashboard=makePage('dashboard','Hotel Dashboard','Today’s sales, outstanding room balances and booking summary.');
     const roomsPage=makePage('rooms','Room Dashboard','Room status, availability and guest occupancy.');
     const reservations=makePage('reservations','Reservations & Booking','Create reservations, collect accommodation payments, verify transfers and manage guest stays.');
     const payments=makePage('payments','Guest Payments','Record guest payments and issue receipts.');
@@ -1357,6 +1357,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     placeReservationPanel();
     main.dataset.kcNavigationReady='true';
     showPage('dashboard');
+    window.dispatchEvent(new CustomEvent('kc:dashboard-ready'));
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build,{once:true});
   else build();

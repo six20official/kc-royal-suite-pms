@@ -1,4 +1,4 @@
-const CACHE_NAME = "kc-pms-shell-v14";
+const CACHE_NAME = "kc-pms-shell-v15";
 const APP_SHELL = [
   "./", "./index.html", "./home.html", "./manifest.webmanifest", "./manifest-home.webmanifest", "./service-worker.js",
   "./js/config.js", "./js/supabase-client.js", "./js/reservation-engine.js",

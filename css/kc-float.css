@@ -36,3 +36,41 @@ tbody tr{transition:background .2s}tbody tr:hover{background:#c9a45c1c}
 @keyframes kcPop{40%{transform:scale(1.09);color:#9a7020}}
 @media screen and (max-width:650px){#mainApp main{border-radius:18px;margin:10px 6px}.roomcard,.summary>div{animation:none}}
 @media (prefers-reduced-motion:reduce){body::before,body::after,header h1,main section,#paymentForm,#loginScreen,.roomcard,.summary>div,.kc-pop{animation:none!important;transition:none!important}}
+
+/* Screenshot-aligned PMS shell: fixed staff menu, inset header and quick actions. */
+@media screen and (min-width:851px){
+  #mainApp{width:100%;max-width:none;min-height:100vh;padding:30px;display:block}
+  #mainApp>header{width:auto;margin:0 0 22px 260px;padding:22px 30px;border:1px solid #ffffff25;border-bottom:2px solid #c9a45c;border-radius:24px;min-height:138px}
+  #mainApp>main{width:100%;max-width:none;grid-template-columns:240px minmax(0,1fr);gap:18px;margin:0;padding:0 0 112px}
+  #mainApp .kc-sidebar{position:fixed;z-index:20;left:30px;top:30px;width:244px;height:calc(100vh - 60px);min-height:0;overflow:auto;padding:18px 12px;border:1px solid #ffffff35;border-radius:24px}
+  #mainApp .kc-workspace{min-height:calc(100vh - 190px);padding:24px;border:1px solid #e1e6ee;border-radius:24px;background:#f6f7fb}
+}
+#mainApp .kc-app-header #connectionStatus{padding:6px 11px;border:1px solid #ffffff24;border-radius:999px;background:#ffffff12;letter-spacing:.04em}
+.kc-header-home{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:9px 13px;border:1px solid #ffffff34;border-radius:10px;color:#fff;text-decoration:none;font-size:12px;font-weight:700;background:#ffffff12;transition:background .2s,transform .2s}
+.kc-header-home:hover{color:#fff;background:#ffffff24;transform:translateY(-1px)}
+.kc-page-heading{padding-bottom:16px;border-bottom:1px solid #dce2ea}
+.kc-quickbar{position:fixed;z-index:10010;left:50%;bottom:max(14px,env(safe-area-inset-bottom));width:min(646px,calc(100vw - 24px));transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,minmax(68px,1fr)) auto auto;align-items:center;gap:3px;padding:10px 12px;border:1px solid #c9a45c;border-radius:22px;background:#202d4a;color:#f4f6fa;box-shadow:0 15px 36px #06112688;backdrop-filter:blur(12px)}
+.kc-quickbar[hidden]{display:none!important}
+.kc-quick-metric{min-width:0;padding:3px 8px}
+.kc-quick-metric span{display:block;overflow:hidden;color:#c0cad9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.kc-quick-metric strong{display:block;color:#ead6a5;font-size:21px;line-height:1.15;font-weight:850;font-variant-numeric:tabular-nums}
+.kc-quick-action{min-height:40px;padding:9px 14px;border:1px solid #d4b365;border-radius:12px;color:#101d31;background:linear-gradient(120deg,#c9a45c,#ead6a5);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.kc-quick-action:hover{filter:brightness(1.06)}
+.kc-quick-action[hidden]{display:none!important}
+html[data-theme="dark"] .kc-quickbar{background:#101a2b;border-color:#8b7442}
+html[data-theme="dark"] .kc-quick-metric span{color:#a8b5c7}
+@media screen and (max-width:850px){
+  #mainApp{padding:14px 10px 112px}
+  #mainApp>header{margin:0 0 14px;border-radius:20px;padding:18px 20px}
+  #mainApp>main{padding:0 0 110px}
+  #mainApp .kc-sidebar{position:static;width:auto;height:auto;max-height:none;overflow:visible;border-radius:16px}
+  #mainApp .kc-workspace{min-height:0;border-radius:20px}
+}
+@media screen and (max-width:650px){
+  .kc-header-home{min-height:34px;padding:7px 9px;font-size:10px}
+  .kc-quickbar{grid-template-columns:repeat(4,minmax(0,1fr));width:calc(100vw - 16px);gap:4px;padding:8px;border-radius:17px}
+  .kc-quick-metric{text-align:center;padding:2px}
+  .kc-quick-metric span{font-size:9px}
+  .kc-quick-metric strong{font-size:18px}
+  .kc-quick-action{grid-column:span 2;min-height:38px;padding:8px;font-size:11px}
+}
