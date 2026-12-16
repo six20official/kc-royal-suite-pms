@@ -734,6 +734,18 @@ tbody tr:hover{background:#fafbfd}
 .kc-theme-toggle:hover{background:#f4e8c9}
 .kc-theme-toggle:focus-visible{outline:3px solid #c9a45c;outline-offset:2px}
 .kc-header-actions{display:flex;align-items:center;gap:9px;flex:none;position:relative;z-index:2}
+dialog.kc-shift-welcome{width:min(560px,calc(100vw - 28px));max-width:none;padding:0;border:1px solid #d8c28c;border-radius:20px;color:#223047;background:#fffdf8;box-shadow:0 24px 80px #0005}
+dialog.kc-shift-welcome::backdrop{background:#07101dcc;backdrop-filter:blur(5px)}
+.kc-welcome-content{padding:clamp(22px,5vw,36px);text-align:center}
+.kc-welcome-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 15px;border:1px solid #c9a45c;border-radius:50%;color:#9a7838;font:700 20px 'Cinzel',Georgia,serif}
+.kc-welcome-content h2{margin:0 0 13px;color:#17263b;font:700 clamp(22px,4vw,30px) 'Cinzel',Georgia,serif}
+.kc-welcome-content p{margin:0 auto 12px;max-width:460px;color:#536176;font-size:16px;line-height:1.7}
+.kc-welcome-content .kc-welcome-thanks{color:#8a6b2c;font-weight:700}
+.kc-welcome-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+html[data-theme="dark"] dialog.kc-shift-welcome{color:#e5edf7;background:#1b2839;border-color:#8b7442}
+html[data-theme="dark"] .kc-welcome-content h2{color:#f1f4f8}
+html[data-theme="dark"] .kc-welcome-content p{color:#c1cada}
+html[data-theme="dark"] .kc-welcome-content .kc-welcome-thanks{color:#e7c77c}
 @media screen{
  html[data-theme="dark"]{color-scheme:dark;--kc-bg:#101722;--kc-card:#192536;--kc-text:#e5edf7;--kc-muted:#a8b5c7;--kc-border:#344257}
  html[data-theme="dark"] body{color:#e5edf7;background:radial-gradient(ellipse at 10% 0%,#243249 0,transparent 40%),linear-gradient(135deg,#101722,#151e2a)}
@@ -956,6 +968,18 @@ tbody tr:hover{background:#fafbfd}
  </div>
 </div>
 <div id="receipt"></div>
+<dialog id="shiftWelcomeDialog" class="kc-shift-welcome" aria-labelledby="shiftWelcomeTitle">
+ <div class="kc-welcome-content">
+  <div class="kc-welcome-mark" aria-hidden="true">K&amp;C</div>
+  <h2 id="shiftWelcomeTitle">Welcome to your shift</h2>
+  <p>Welcome to a new shift at K&amp;C Royal Suites. Today is another chance to make every guest feel at home. Greet everyone warmly, listen carefully, work together, and record every booking and payment accurately. Your professionalism and kindness create the experience guests remember.</p>
+  <p class="kc-welcome-thanks">Thank you for being part of the team. Let’s make today an excellent one!</p>
+  <div class="kc-welcome-actions">
+   <button type="button" class="secondary" id="hearShiftWelcome">Hear welcome</button>
+   <button type="button" class="gold" id="startShiftButton">Start my shift</button>
+  </div>
+ </div>
+</dialog>
 <script>
 const $=id=>document.getElementById(id);
 const fields=['serviceType','serviceAmount','guest','room','receiptDate','checkin','checkout','nights','rate','other','discount','paid','method','reference','staff','notes','settlementOf','shiftId'];
@@ -969,7 +993,20 @@ function readJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)
 function getActiveShifts(){return readJson(SHIFT_KEY,{})}
 function getShiftHistory(){return readJson(SHIFT_HISTORY_KEY,[])}
 function getSettlements(){return readJson(SETTLEMENT_KEY,[])}
-function startShift(who){const all=getActiveShifts();let sh=all[who];if(!sh||sh.closed){sh={id:'SH-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),staff:who,openedAt:new Date().toISOString(),closed:false};all[who]=sh;localStorage.setItem(SHIFT_KEY,JSON.stringify(all));}return sh}
+function startShift(who){const all=getActiveShifts();let sh=all[who],isNew=false;if(!sh||sh.closed){sh={id:'SH-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),staff:who,openedAt:new Date().toISOString(),closed:false};all[who]=sh;localStorage.setItem(SHIFT_KEY,JSON.stringify(all));isNew=true;}return {...sh,isNew}}
+function showShiftWelcome(profile){
+ if(!activeShift?.isNew)return;
+ const hour=new Date().getHours(),greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+ $('shiftWelcomeTitle').textContent=greeting+', '+profile.full_name+'!';
+ const dialog=$('shiftWelcomeDialog');if(!dialog.open)dialog.showModal();
+}
+$('startShiftButton').addEventListener('click',()=>{if($('shiftWelcomeDialog').open)$('shiftWelcomeDialog').close();});
+$('hearShiftWelcome').addEventListener('click',()=>{
+ if(!('speechSynthesis' in window))return alert('Spoken welcome is not available in this browser.');
+ window.speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance($('shiftWelcomeDialog').querySelectorAll('p')[0].textContent+' '+$('shiftWelcomeDialog').querySelectorAll('p')[1].textContent);
+ speech.lang='en-NG';speech.rate=.94;window.speechSynthesis.speak(speech);
+});
 async function login(){
  const identifier=$('loginIdentifier').value.trim();
  const password=$('loginPassword').value;
@@ -998,7 +1035,7 @@ async function login(){
   $('loginScreen').style.display='none';$('mainApp').style.display='block';
   $('activeStaff').textContent=profile.full_name+' · '+profile.staff_id+' · '+profile.role.toUpperCase();
   $('staff').value=profile.full_name;$('loginPassword').value='';$('loginError').textContent='';
-  applyRolePermissions();renderRoomActivity();renderShiftPanel();renderDebts();window.dispatchEvent(new CustomEvent('kc:staff-ready',{detail:{profile,userId:authData.user.id}}));
+  applyRolePermissions();renderRoomActivity();renderShiftPanel();renderDebts();window.dispatchEvent(new CustomEvent('kc:staff-ready',{detail:{profile,userId:authData.user.id}}));if(activeShift.isNew)requestAnimationFrame(()=>showShiftWelcome(profile));
  }catch(error){$('loginError').textContent=error?.message||'Sign-in failed. Check your credentials and try again.'}
  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Log in'}
 }
