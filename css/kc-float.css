@@ -121,3 +121,54 @@ html[data-theme="dark"] .kc-quick-metric span{color:#a8b5c7}
 @media print{.kc-dock,.kc-sidebar{display:none!important}}
 
 @media(max-width:480px){#mainApp>.kc-app-header{padding:16px!important;align-items:flex-start}.kc-workspace{padding:12px!important}.kc-page .panel,.kc-page .todayPanel,.kc-page form{padding:13px}.kc-page .roomActivityGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* K&C FIX: actual HTML now has a real sidebar + workspace wrapper */
+#mainApp>main{
+  display:grid!important;
+  grid-template-columns:minmax(285px,320px) minmax(0,1fr)!important;
+  align-items:start!important;
+  gap:22px!important;
+  width:100%!important;
+}
+#mainApp>main>.kc-sidebar{
+  display:block!important;
+  min-width:0!important;
+  width:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  position:relative!important;
+  top:auto!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#mainApp>main>.kc-sidebar>.roomdash{
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:18px!important;
+  box-sizing:border-box!important;
+}
+#mainApp>main>.kc-sidebar .roomActivityGrid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+#mainApp>main>.kc-workspace{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:22px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+@media(max-width:900px){
+  #mainApp>main{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+  #mainApp>main>.kc-sidebar{width:100%!important}
+  #mainApp>main>.kc-sidebar>.roomdash{max-height:none}
+  #mainApp>main>.kc-workspace{padding:16px!important}
+}
+@media(max-width:480px){
+  #mainApp>main>.kc-workspace{padding:12px!important}
+}
