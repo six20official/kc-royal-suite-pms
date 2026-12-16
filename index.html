@@ -1176,13 +1176,15 @@ function renderRoomActivity(){
    const prior=byRoom[r.room]; if(!prior || String(r.createdAt||r.date)>String(prior.createdAt||prior.date)) byRoom[r.room]=r;
  });
  let occupied=0, guests=new Set(), rows=[], cards=[];
+ const canBookRoom=!!currentProfile&&currentProfile.role!=='auditor';
  all.forEach(room=>{
    const r=byRoom[room], now=new Date(), dueToday=!!(r && r.checkout===todayStr), beforeNoon=now.getHours()<12, active=!!(r && r.checkin && r.checkout && r.checkin<=todayStr && (r.checkout>todayStr || (dueToday && beforeNoon)));
    if(r && dueToday && !beforeNoon) markAutoCheckout(r);
    if(active){occupied++;guests.add(r.guest||'');}
    const cat=(roomInfo[room]||['—'])[0];
    rows.push(`<tr><td>${room}</td><td>${cat}</td><td class="roomstatus ${active?'occupied':'vacant'}">${active?'Occupied*':'Available*'}</td><td>${active?escapeHtml(r.guest||'—'):'—'}</td><td>${active?escapeHtml(r.checkout):'—'}</td></tr>`);
-   cards.push(`<button type="button" class="roomTile ${active?'isOccupied':'isAvailable'}" ${active?'disabled aria-disabled="true"':'data-room-book="'+room+'" aria-label="Book or reserve vacant room '+room+'"'}><div class="roomTileTop"><span class="roomNumber">${room}</span><span class="roomState"><i></i>${active?'Occupied':'Vacant*'}</span></div><div class="roomCategory">${escapeHtml(cat)}</div><div class="roomGuest">${active?escapeHtml(r.guest||'Guest name not recorded'):'Available for your next guest'}</div><div class="roomTileBottom">${active?`<span>Expected checkout</span><strong>${escapeHtml(r.checkout)}</strong>`:`<span>Start a booking</span><strong>＋ Reserve room</strong>`}</div></button>`);
+   const roomAction=active?'disabled aria-disabled="true"':canBookRoom?'data-room-book="'+room+'" aria-label="Book or reserve vacant room '+room+'"':'disabled aria-disabled="true" aria-label="Vacant room '+room+' — view only"';
+   cards.push(`<button type="button" class="roomTile ${active?'isOccupied':'isAvailable'}" ${roomAction}><div class="roomTileTop"><span class="roomNumber">${room}</span><span class="roomState"><i></i>${active?'Occupied':'Vacant*'}</span></div><div class="roomCategory">${escapeHtml(cat)}</div><div class="roomGuest">${active?escapeHtml(r.guest||'Guest name not recorded'):canBookRoom?'Available for your next guest':'Availability overview'}</div><div class="roomTileBottom">${active?`<span>Expected checkout</span><strong>${escapeHtml(r.checkout)}</strong>`:canBookRoom?`<span>Start a booking</span><strong>＋ Reserve room</strong>`:`<span>Room status</span><strong>View only</strong>`}</div></button>`);
  });
  $('roomActivityGrid').innerHTML=cards.join('');$('roomTotal').textContent=all.length;$('roomOccupied').textContent=occupied;$('roomAvailable').textContent=all.length-occupied;$('activeGuests').textContent=guests.size;
  $('roomActivityRows').innerHTML=rows.join('');
@@ -1240,6 +1242,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     const main=document.querySelector('#mainApp > main');
     if(!main || main.dataset.kcNavigationReady==='true') return;
     const roomActivity=document.getElementById('roomActivity');
+    const salesOverview=main.querySelector('.salesOverview');
+    const bookingProgress=main.querySelector('#bookingProgress');
+    const roomcards=main.querySelector('.roomcards');
     const notice=main.querySelector('.notice');
     const paymentForm=document.getElementById('paymentForm');
     const todayPanel=main.querySelector('.todayPanel');
@@ -1250,7 +1255,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     const paymentNote=summary?.nextElementSibling;
     const paymentActions=paymentNote?.nextElementSibling;
     const transactionNote=todayPanel?.nextElementSibling;
-    if(!roomActivity||!paymentForm||!todayPanel||!settlementPanel||!shiftPanel||!paymentHeading||!summary||!paymentActions){
+    if(!roomActivity||!salesOverview||!bookingProgress||!roomcards||!paymentForm||!todayPanel||!settlementPanel||!shiftPanel||!paymentHeading||!summary||!paymentActions){
       console.error('K&C dashboard navigation was not started: a required section is missing.');
       return;
     }
@@ -1260,7 +1265,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
     sidebar.innerHTML=`
       <div class="kc-side-brand"><strong>K&C ROYAL SUITE</strong><span>HOTEL MANAGEMENT SYSTEM</span></div>
       <div class="kc-nav-label">MAIN MENU</div>
-      <button type="button" class="kc-nav-button active" data-page="dashboard" aria-current="page"><span class="kc-nav-icon" aria-hidden="true">▦</span>Dashboard</button>
+   <button type="button" class="kc-nav-button active" data-page="dashboard" aria-current="page"><span class="kc-nav-icon" aria-hidden="true">▦</span>Overview</button>
+      <button type="button" class="kc-nav-button" data-page="rooms"><span class="kc-nav-icon" aria-hidden="true">⌂</span>Room Dashboard</button>
       <button type="button" class="kc-nav-button" data-page="reservations"><span class="kc-nav-icon" aria-hidden="true">▣</span>Reservations & Booking</button>
       <button type="button" class="kc-nav-button" data-page="payments"><span class="kc-nav-icon" aria-hidden="true">₦</span>Guest Payments</button>
       <button type="button" class="kc-nav-button" data-page="folio"><span class="kc-nav-icon" aria-hidden="true">▥</span>Guest Folio</button>
@@ -1280,13 +1286,15 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
       heading.append(h,p);page.appendChild(heading);workspace.appendChild(page);
       return page;
     };
-    const dashboard=makePage('dashboard','Hotel Dashboard','Today’s sales and room occupancy overview.');
+    const dashboard=makePage('dashboard','Overview','Today’s sales, outstanding room balances and booking summary.');
+    const roomsPage=makePage('rooms','Room Dashboard','Room status, availability and guest occupancy.');
     const reservations=makePage('reservations','Reservations & Booking','Create reservations, collect accommodation payments, verify transfers and manage guest stays.');
     const payments=makePage('payments','Guest Payments','Record guest payments and issue receipts.');
     const folio=makePage('folio','Guest Folio','Restaurant, swimming and other charges for guests currently checked in.');
     const transactions=makePage('transactions','Transactions','Review today’s payment transactions and backup history.');
     const accounts=makePage('accounts','Accounts & Shift Closure','Review outstanding guest bills and staff shift accounts.');
-    dashboard.appendChild(roomActivity);
+    dashboard.append(salesOverview,bookingProgress,roomcards);
+    roomsPage.appendChild(roomActivity);
     if(notice) payments.appendChild(notice);
     payments.append(paymentForm,paymentHeading,summary,paymentNote,paymentActions);
     transactions.appendChild(todayPanel);
@@ -1365,10 +1373,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 /* K&C Professional RBAC layer. Server/database policies remain authoritative. */
 (function(){
  const ROLE_RULES={
-  owner:{label:'Owner',pages:['dashboard','reservations','payments','folio','transactions','accounts','staff-permissions'],description:'Full access, staff administration, approvals, settlements and oversight.'},
-  manager:{label:'Manager',pages:['dashboard','reservations','payments','folio','transactions','accounts'],description:'Operational oversight, payment verification, shift review and approvals. No staff-account administration.'},
-  receptionist:{label:'Receptionist',pages:['dashboard','reservations','payments','folio'],description:'Front desk and guest payment entry. No management reports, settlements or staff settings.'},
-  auditor:{label:'Auditor',pages:['dashboard','transactions','accounts'],description:'Read-only review of authorised operational and financial records.'}
+  owner:{label:'Owner',pages:['dashboard','rooms','reservations','payments','folio','transactions','accounts','staff-permissions'],description:'Full access, staff administration, approvals, settlements and oversight.'},
+  manager:{label:'Manager',pages:['dashboard','rooms','reservations','payments','folio','transactions','accounts'],description:'Operational oversight, payment verification, shift review and approvals. No staff-account administration.'},
+  receptionist:{label:'Receptionist',pages:['dashboard','rooms','reservations','payments','folio'],description:'Front desk and guest payment entry. No management reports, settlements or staff settings.'},
+  auditor:{label:'Auditor',pages:['dashboard','rooms','transactions','accounts'],description:'Read-only review of authorised operational and financial records.'}
  };
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function nav(){return document.querySelector('.kc-sidebar')}
