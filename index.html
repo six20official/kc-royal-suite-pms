@@ -871,7 +871,7 @@ body{padding:0!important}
 </div>
 
 <div id="loginScreen" style="max-width:420px;margin:8vh auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 18px #0001">
-<button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">Switch to night mode</button>
+<button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">\u263D Night Mode</button>
 <a href="home.html" style="display:inline-block;margin-bottom:10px;font-size:12px;color:#9a7838;text-decoration:none;font-weight:700">← Back to homepage</a>
 <h1 style="margin-top:0">K&C HOTEL</h1><h2 style="margin-top:8px">Staff Login</h2>
 <p class="muted">Sign in with your assigned Staff ID or email and password.</p>
@@ -899,7 +899,7 @@ body{padding:0!important}
   <p>Guest Payment & Receipt System <span id="activeStaff"></span></p>
   <span id="connectionStatus">● Checking connection</span>
  </div>
- <div class="kc-header-actions"><button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">Switch to night mode</button><button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button></div>
+ <div class="kc-header-actions"><button type="button" class="kc-theme-toggle" data-kc-theme-toggle aria-pressed="false">\u263D Night Mode</button><button type="button" class="kc-header-signout" id="headerSignoutBtn" aria-label="Sign out">Sign out</button></div>
 </header>
 <main>
 <section class="roomdash" id="roomActivity">
@@ -1228,99 +1228,7 @@ function shiftTransactions(){if(!activeShift)return [];return getRecords().filte
 function renderShiftPanel(){const tx=shiftTransactions(),total=tx.filter(r=>r.method!=='Room Charge').reduce((a,r)=>a+Number(r.paid||0),0),by=m=>tx.filter(r=>String(r.method||'').toLowerCase()===m).reduce((a,r)=>a+Number(r.paid||0),0);$('shiftStatus').textContent=activeShift&&!activeShift.closed?'Open — '+currentStaff:'Not started';$('shiftCount').textContent=tx.length;$('shiftTotal').textContent=money(total);$('shiftHistoryRows').innerHTML=getShiftHistory().slice().reverse().map(c=>`<tr><td>${escapeHtml(c.staff)}</td><td>${new Date(c.openedAt).toLocaleString()}</td><td>${new Date(c.closedAt).toLocaleString()}</td><td>${c.count}</td><td>${money(c.total)}</td><td>${money(c.cash)}</td><td>${money(c.transfer)}</td><td>${money(c.pos)}</td><td>${money(c.moniepoint||0)}</td><td>${money(c.bt||0)}</td><td>${money(c.roomCharge||0)}</td></tr>`).join('')||'<tr><td colspan="11">No shifts closed yet.</td></tr>'}
 async function closeMyShift(){if(currentProfile?.role==='auditor'){alert('Auditor accounts cannot close shifts.');return}if(!currentStaff||!activeShift){alert('No active shift to close.');return}const pending=getRecords().filter(r=>!r.settlementOf&&r.serviceType!=='Debt Settlement').map(r=>({r,b:outstandingFor(r)})).filter(x=>x.b>0.009);if(pending.length){const due=pending.reduce((a,x)=>a+x.b,0);const lines=pending.slice(0,10).map(x=>x.r.receipt+' — '+(x.r.guest||'Guest')+' / Room '+(x.r.room||'—')+': '+money(x.b)).join('\n');alert('SHIFT CANNOT CLOSE. All bills must be settled or posted as a room charge.\n\nUnsettled bills: '+pending.length+'\nTotal outstanding: '+money(due)+'\n\n'+lines+(pending.length>10?'\n…and '+(pending.length-10)+' more.':''));renderDebts();return}const tx=shiftTransactions();const sum=m=>tx.filter(r=>String(r.method||'').toLowerCase()===m).reduce((a,r)=>a+Number(r.paid||0),0);const total=tx.filter(r=>r.method!=='Room Charge').reduce((a,r)=>a+Number(r.paid||0),0);const cash=sum('cash'),pos=sum('pos'),moniepoint=tx.filter(r=>(r.method==='Bank Transfer'||r.method==='Transfer')&&r.transferChannel==='Moniepoint').reduce((a,r)=>a+Number(r.paid||0),0),bt=tx.filter(r=>(r.method==='Bank Transfer'||r.method==='Transfer')&&r.transferChannel==='BT').reduce((a,r)=>a+Number(r.paid||0),0),transfer=moniepoint+bt,roomCharge=tx.filter(r=>r.method==='Room Charge').reduce((a,r)=>a+Number(r.paid||0),0),other=0;if(!confirm(`Close shift for ${currentStaff}?\nTransactions: ${tx.length}\nTotal received: ${money(total)}\nCash: ${money(cash)}\nBank Transfer: ${money(transfer)}\n  Moniepoint: ${money(moniepoint)}\n  BT: ${money(bt)}\nPOS: ${money(pos)}\nRoom charge: ${money(roomCharge)}\nThis will log you out so the next shift can begin.`))return;const closure={staff:currentStaff,staffId:currentProfile?.staff_id||'',shiftId:activeShift.id,openedAt:activeShift.openedAt,closedAt:new Date().toISOString(),count:tx.length,total,cash,transfer,pos,moniepoint,bt,roomCharge,other,transactionReceipts:tx.map(r=>r.receipt)};const hist=getShiftHistory();hist.push(closure);localStorage.setItem(SHIFT_HISTORY_KEY,JSON.stringify(hist));const all=getActiveShifts();all[currentProfile?.staff_id||activeShift.staff]={...activeShift,closed:true,closedAt:closure.closedAt};localStorage.setItem(SHIFT_KEY,JSON.stringify(all));const printWin=window.open('','_blank','width=420,height=650');if(printWin){printWin.document.write(`<html><head><title>Shift Closure</title></head><body style="font:14px Arial;padding:20px"><h2>K&C HOTEL — SHIFT CLOSURE</h2><p>Staff: ${escapeHtml(currentStaff)}</p><p>Opened: ${new Date(closure.openedAt).toLocaleString()}</p><p>Closed: ${new Date(closure.closedAt).toLocaleString()}</p><hr><p>Transactions: ${closure.count}</p><h3>Total received: ${money(total)}</h3><p>Cash: ${money(cash)}</p><p>Bank Transfer: ${money(transfer)}</p><p>Moniepoint: ${money(moniepoint)}</p><p>BT: ${money(bt)}</p><p>POS: ${money(pos)}</p><p>Room charge: ${money(roomCharge)}</p><hr><p>Closed by: ${escapeHtml(currentStaff)}</p>
 
-<style id="kc-layout-fix">
-/* LAYOUT FIX - match screenshot: top header, floating dark sidebar left, white workspace right */
-body{padding:18px !important;background:#e9edf2 !important;}
-#mainApp{max-width:1440px;margin:0 auto;}
-#mainApp>header.kc-app-header{border-radius:18px 18px 0 0 !important;margin:0 !important;}
-#mainApp>main{display:grid !important;grid-template-columns:272px minmax(0,1fr) !important;gap:20px !important;padding:20px !important;background:#f4f6f9 !important;border-radius:0 0 18px 18px !important;align-items:start !important;}
-#mainApp .kc-sidebar{position:sticky !important;top:20px !important;display:block !important;width:100% !important;min-height:560px !important;padding:22px 14px !important;background:#141414 !important;background:linear-gradient(180deg,#1a1a1a,#101010) !important;color:#fff !important;border-radius:20px !important;box-shadow:0 18px 40px rgba(0,0,0,.25) !important;flex:none !important;}
-#mainApp .kc-side-brand,#mainApp .kc-nav-label{display:block !important;}
-#mainApp .kc-side-brand strong{font-size:20px !important;letter-spacing:.5px !important;line-height:1.15 !important;}
-#mainApp .kc-side-brand span{color:#c9a45c !important;font-size:11px !important;letter-spacing:.8px !important;}
-#mainApp .kc-nav-label{color:#9aa3ad !important;font-size:11px !important;letter-spacing:2px !important;padding:14px 12px 8px !important;}
-#mainApp .kc-nav-button{display:flex !important;width:100% !important;flex:none !important;justify-content:flex-start !important;align-items:center !important;margin:4px 0 !important;padding:13px 14px !important;color:#e8ecf1 !important;background:transparent !important;border-radius:12px !important;font-size:14px !important;font-weight:600 !important;}
-#mainApp .kc-nav-button:hover{background:rgba(255,255,255,.08) !important;transform:none !important;}
-#mainApp .kc-nav-button.active{color:#1a1a1a !important;background:linear-gradient(120deg,#e8c87a,#c9a45c) !important;box-shadow:0 8px 20px rgba(0,0,0,.25) !important;}
-#mainApp .kc-workspace{width:100% !important;min-height:560px !important;padding:26px !important;background:#fff !important;border-radius:18px !important;border:1px solid #e5eaf1 !important;box-shadow:0 10px 30px rgba(16,29,49,.06) !important;}
-#mainApp .kc-page-heading h2{font-size:28px !important;}
-/* Reservation form like screenshot: clean white card, gold save button */
-#mainApp .kc-page .panel{border:1px solid #eef1f5 !important;border-radius:16px !important;}
-#mainApp button[type="submit"],#mainApp .actions button{background:linear-gradient(120deg,#c9a45c,#a9853f) !important;color:#fff !important;border:0 !important;border-radius:12px !important;padding:13px 20px !important;font-weight:700 !important;}
-@media(max-width:900px){
-  body{padding:10px !important;}
-  #mainApp>main{grid-template-columns:1fr !important;padding:12px !important;}
-  #mainApp .kc-sidebar{position:static !important;min-height:0 !important;display:flex !important;flex-wrap:wrap !important;gap:6px !important;padding:12px !important;}
-  #mainApp .kc-side-brand,#mainApp .kc-nav-label{display:none !important;}
-  #mainApp .kc-nav-button{width:auto !important;flex:1 1 150px !important;justify-content:center !important;margin:0 !important;}
-  #mainApp .kc-workspace{padding:16px !important;min-height:0 !important;}
-}
-</style>
 
-<style id="kc-night-day-dashboard">
-/* DAY / NIGHT MODE - dashboard */
-:root{--kc-day-bg:#f4f6f9;--kc-day-card:#ffffff;--kc-day-text:#14243a;}
-html[data-theme="dark"]{color-scheme:dark;}
-html[data-theme="dark"] body{background:#0b1220 !important;color:#e8ecf1 !important;}
-html[data-theme="dark"] #mainApp>main{background:#111a2b !important;}
-html[data-theme="dark"] #mainApp .kc-workspace{background:#16223a !important;border-color:#24344f !important;color:#e8ecf1 !important;}
-html[data-theme="dark"] #mainApp .kc-page-heading h2, html[data-theme="dark"] #mainApp h2{color:#fff !important;}
-html[data-theme="dark"] #mainApp .kc-page-heading p{color:#a8b4c6 !important;}
-html[data-theme="dark"] .salesCard, html[data-theme="dark"] .roomcard, html[data-theme="dark"] .summary>div{background:linear-gradient(145deg,#1b2942,#16223a) !important;border-color:#2a3a56 !important;color:#e8ecf1 !important;}
-html[data-theme="dark"] .salesCard strong, html[data-theme="dark"] .roomcard strong{color:#fff !important;}
-html[data-theme="dark"] .salesCard small, html[data-theme="dark"] .roomcard small{color:#a8b4c6 !important;}
-html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea{background:#0f1a2e !important;color:#fff !important;border-color:#2a3a56 !important;}
-html[data-theme="dark"] .kc-theme-toggle{background:#c9a45c !important;color:#101d31 !important;border-color:#c9a45c !important;}
-/* Dashboard date + sales bar */
-.kc-dash-datebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:14px 16px;background:linear-gradient(120deg,#101d31,#263d5d);color:#fff;border-radius:14px;}
-html[data-theme="dark"] .kc-dash-datebar{background:linear-gradient(120deg,#0a1424,#1b2f4d);}
-.kc-dash-datebar strong{font-size:16px;letter-spacing:.4px;}
-.kc-dash-datebar span{color:#ead6a5;font-size:13px;font-weight:700;}
-.kc-dash-datebar .kc-date-pill{background:#c9a45c;color:#101d31;padding:7px 12px;border-radius:999px;font-weight:800;font-size:13px;}
-.kc-sales-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}
-.kc-sales-grid .salesCard{padding:16px;border:1px solid #e5eaf1;border-radius:14px;background:#fff;}
-.kc-sales-grid .salesCard small{color:#718096;font-size:11px;text-transform:uppercase;letter-spacing:.6px;}
-.kc-sales-grid .salesCard strong{display:block;margin-top:6px;font-size:22px;color:#14243a;}
-.kc-sales-grid .salesCard.gold{border-color:#e8d5a3;background:linear-gradient(145deg,#fff9e9,#fff);}
-.kc-occupancy{padding:14px 16px;border:1px solid #e5eaf1;border-radius:14px;background:#fff;margin-bottom:16px;}
-.kc-occupancy .kc-occ-top{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px;}
-.kc-occ-track{height:12px;background:#eef1f5;border-radius:999px;overflow:hidden;}
-.kc-occ-fill{height:100%;background:linear-gradient(90deg,#c9a45c,#ead6a5);border-radius:999px;width:0%;transition:width .5s ease;}
-@media(max-width:700px){.kc-sales-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-</style>
-<script id="kc-night-day-dashboard-js">
-(function(){
-  function todayStr(){ try{ return new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}); }catch(e){ return new Date().toDateString(); } }
-  function build(){
-    var ws=document.querySelector('.kc-workspace'); if(!ws) return;
-    var dash=ws.querySelector('[data-page="dashboard"]'); if(!dash||dash.querySelector('.kc-dash-datebar')) return;
-    var bar=document.createElement('div'); bar.className='kc-dash-datebar';
-    bar.innerHTML='<div><strong>Dashboard</strong><br><span>Today\u2019s sales, Cash / POS / Bank Transfer & room occupancy</span></div><div class="kc-date-pill" id="kcDashboardDate">'+todayStr()+'</div>';
-    dash.prepend(bar);
-    // Occupancy card synced from existing booking progress if present
-    var occ=document.createElement('div'); occ.className='kc-occupancy';
-    occ.innerHTML='<div class="kc-occ-top"><span>Room Occupancy</span><span id="kcOccText">0 / 23 rooms • 0%</span></div><div class="kc-occ-track"><div class="kc-occ-fill" id="kcOccFill"></div></div>';
-    // insert after sales overview if it exists in dashboard, else after bar
-    var so=dash.querySelector('.salesOverview'); if(so&&so.parentNode) so.parentNode.insertBefore(occ, so.nextSibling); else dash.appendChild(occ);
-    function sync(){
-      var sold=document.getElementById('roomsSoldToday'); var pct=document.getElementById('bookingProgressText'); var fill=document.getElementById('bookingProgressFill');
-      var txt=sold? sold.textContent : 'Rooms sold: 0 / 23';
-      var m=txt.match(/(\d+)\s*\/\s*(\d+)/); var s=m?parseInt(m[1],10):0; var tot=m?parseInt(m[2],10):23;
-      var p=tot? Math.round(s/tot*100):0;
-      var ot=document.getElementById('kcOccText'); if(ot) ot.textContent=s+' / '+tot+' rooms • '+p+'% occupied';
-      var of=document.getElementById('kcOccFill'); if(of) of.style.width=p+'%';
-    }
-    sync(); setInterval(sync,2000);
-    // Keep date fresh at midnight boundary
-    setInterval(function(){ var d=document.getElementById('kcDashboardDate'); if(d) d.textContent=todayStr(); },60000);
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(build,800);}); else setTimeout(build,800);
-  document.addEventListener('click',function(e){ if(e.target.closest('.kc-nav-button[data-page="dashboard"]')) setTimeout(build,300); });
-  // Theme toggle label: Day / Night
-  function labelBtns(){ document.querySelectorAll('[data-kc-theme-toggle]').forEach(function(b){ b.textContent=(document.documentElement.dataset.theme==='dark'?'☀️ Day Mode':'🌙 Night Mode'); }); }
-  labelBtns(); new MutationObserver(labelBtns).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-})();
-</script>
 </body></html>`);printWin.document.close();printWin.focus();printWin.print()}if(window.kcSupabase){try{await window.kcSupabase.auth.signOut()}catch(err){console.warn('Supabase sign-out issue:',err)}}currentStaff='';currentProfile=null;activeShift=null;$('mainApp').style.display='none';$('loginScreen').style.display='block';$('loginPassword').value='';$('loginIdentifier').value='';renderShiftPanel();alert('Shift closed. The next staff member can now log in.')} 
 $('closeShiftBtn').addEventListener('click',closeMyShift);$('method').addEventListener('change',()=>{$('transferChannelWrap').style.display=$('method').value==='Bank Transfer'?'block':'none';if($('method').value!=='Bank Transfer')$('transferChannel').value='';if($('method').value==='Room Charge')$('paid').value=String(totals().total)});$('settlementMethod').addEventListener('change',()=>{$('settlementTransferChannelWrap').style.display=$('settlementMethod').value==='Bank Transfer'?'block':'none';if($('settlementMethod').value!=='Bank Transfer')$('settlementTransferChannel').value=''});
 async function saveCurrent(print){const r=record();if(!r)return;if(typeof window.kcBeforeLegacyReceiptSave==='function'){const allowed=await window.kcBeforeLegacyReceiptSave(r);if(!allowed)return}const rs=getRecords();rs.push(r);try{setRecords(rs)}catch(e){alert('Could not save locally. Export/backup existing records and check browser storage settings.');return}$('receipt').innerHTML=receiptMarkup(r);renderHistory();renderRoomActivity();renderDebts();renderShiftPanel();if(print){window.print()}}
@@ -1659,13 +1567,69 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   document.documentElement.style.colorScheme=theme;
   if(save){try{localStorage.setItem('kc-pms-theme',theme)}catch(_){}}
   buttons.forEach(button=>{
-   button.textContent=theme==='dark'?'☀️ Day Mode':'🌙 Night Mode';
+   button.textContent=theme==='dark'?'\u2600 Day Mode':'\u263D Night Mode';
    button.setAttribute('aria-pressed',String(theme==='dark'));
   });
  }
  applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
  buttons.forEach(button=>button.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true)));
  media.addEventListener?.('change',event=>{if(!savedTheme())applyTheme(event.matches?'dark':'light',false)});
+})();
+</script>
+
+<style id="kc-layout-fix-v2">
+body{padding:18px !important;background:#e9edf2 !important;}
+#mainApp{max-width:1440px;margin:0 auto;}
+#mainApp>header.kc-app-header{border-radius:18px 18px 0 0 !important;margin:0 !important;}
+#mainApp>main{display:grid !important;grid-template-columns:272px minmax(0,1fr) !important;gap:20px !important;padding:20px !important;background:#f4f6f9 !important;border-radius:0 0 18px 18px !important;align-items:start !important;}
+#mainApp .kc-sidebar{position:sticky !important;top:20px !important;display:block !important;width:100% !important;min-height:560px !important;padding:22px 14px !important;background:linear-gradient(180deg,#1a1a1a,#101010) !important;color:#fff !important;border-radius:20px !important;box-shadow:0 18px 40px rgba(0,0,0,.25) !important;flex:none !important;}
+#mainApp .kc-side-brand,#mainApp .kc-nav-label{display:block !important;}
+#mainApp .kc-side-brand strong{font-size:20px !important;letter-spacing:.5px !important;}
+#mainApp .kc-side-brand span{color:#c9a45c !important;font-size:11px !important;letter-spacing:.8px !important;}
+#mainApp .kc-nav-label{color:#9aa3ad !important;font-size:11px !important;letter-spacing:2px !important;padding:14px 12px 8px !important;}
+#mainApp .kc-nav-button{display:flex !important;width:100% !important;flex:none !important;justify-content:flex-start !important;align-items:center !important;margin:4px 0 !important;padding:13px 14px !important;color:#e8ecf1 !important;background:transparent !important;border-radius:12px !important;font-size:14px !important;font-weight:600 !important;}
+#mainApp .kc-nav-button:hover{background:rgba(255,255,255,.08) !important;transform:none !important;}
+#mainApp .kc-nav-button.active{color:#1a1a1a !important;background:linear-gradient(120deg,#e8c87a,#c9a45c) !important;box-shadow:0 8px 20px rgba(0,0,0,.25) !important;}
+#mainApp .kc-workspace{width:100% !important;min-height:560px !important;padding:26px !important;background:#fff !important;border-radius:18px !important;border:1px solid #e5eaf1 !important;box-shadow:0 10px 30px rgba(16,29,49,.06) !important;}
+#mainApp .kc-page-heading h2{font-size:28px !important;}
+@media(max-width:900px){body{padding:10px !important;}#mainApp>main{grid-template-columns:1fr !important;padding:12px !important;}#mainApp .kc-sidebar{position:static !important;min-height:0 !important;display:flex !important;flex-wrap:wrap !important;gap:6px !important;padding:12px !important;}#mainApp .kc-side-brand,#mainApp .kc-nav-label{display:none !important;}#mainApp .kc-nav-button{width:auto !important;flex:1 1 150px !important;justify-content:center !important;margin:0 !important;}#mainApp .kc-workspace{padding:16px !important;min-height:0 !important;}}
+/* DAY / NIGHT */
+html[data-theme="dark"] body{background:#0b1220 !important;color:#e8ecf1 !important;}
+html[data-theme="dark"] #mainApp>main{background:#111a2b !important;}
+html[data-theme="dark"] #mainApp .kc-workspace{background:#16223a !important;border-color:#24344f !important;color:#e8ecf1 !important;}
+html[data-theme="dark"] #mainApp .kc-page-heading h2,html[data-theme="dark"] #mainApp h2{color:#fff !important;}
+html[data-theme="dark"] #mainApp .kc-page-heading p{color:#a8b4c6 !important;}
+html[data-theme="dark"] .salesCard,html[data-theme="dark"] .roomcard{background:linear-gradient(145deg,#1b2942,#16223a) !important;border-color:#2a3a56 !important;color:#e8ecf1 !important;}
+html[data-theme="dark"] .salesCard strong,html[data-theme="dark"] .roomcard strong{color:#fff !important;}
+html[data-theme="dark"] .salesCard small,html[data-theme="dark"] .roomcard small{color:#a8b4c6 !important;}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0f1a2e !important;color:#fff !important;border-color:#2a3a56 !important;}
+/* DASHBOARD DATE + OCCUPANCY */
+.kc-dash-datebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:14px 16px;background:linear-gradient(120deg,#101d31,#263d5d);color:#fff;border-radius:14px;}
+.kc-dash-datebar span{color:#ead6a5;font-size:13px;font-weight:700;}
+.kc-date-pill{background:#c9a45c;color:#101d31;padding:7px 12px;border-radius:999px;font-weight:800;font-size:13px;}
+.kc-occupancy{padding:14px 16px;border:1px solid #e5eaf1;border-radius:14px;background:#fff;margin-bottom:16px;}
+html[data-theme="dark"] .kc-occupancy{background:#1b2942 !important;border-color:#2a3a56 !important;}
+.kc-occ-top{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px;}
+.kc-occ-track{height:12px;background:#eef1f5;border-radius:999px;overflow:hidden;}
+.kc-occ-fill{height:100%;background:linear-gradient(90deg,#c9a45c,#ead6a5);border-radius:999px;width:0%;transition:width .5s ease;}
+</style>
+<script id="kc-night-day-dashboard-v2">
+(function(){
+  function todayStr(){try{return new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});}catch(e){return new Date().toDateString();}}
+  function build(){
+    var ws=document.querySelector('.kc-workspace'); if(!ws) return;
+    var dash=ws.querySelector('[data-page="dashboard"]'); if(!dash||dash.querySelector('.kc-dash-datebar')) return;
+    var bar=document.createElement('div'); bar.className='kc-dash-datebar';
+    bar.innerHTML='<div><strong>Dashboard</strong><br><span>Today\u2019s sales: Total / Cash / POS / Bank Transfer + Room Occupancy</span></div><div class="kc-date-pill">'+todayStr()+'</div>';
+    dash.prepend(bar);
+    var occ=document.createElement('div'); occ.className='kc-occupancy';
+    occ.innerHTML='<div class="kc-occ-top"><span>Room Occupancy</span><span id="kcOccText">0 / 23 rooms - 0%</span></div><div class="kc-occ-track"><div class="kc-occ-fill" id="kcOccFill"></div></div>';
+    var so=dash.querySelector('.salesOverview'); if(so&&so.parentNode) so.parentNode.insertBefore(occ, so.nextSibling); else dash.appendChild(occ);
+    function sync(){var sold=document.getElementById('roomsSoldToday');var txt=sold?sold.textContent:'Rooms sold: 0 / 23';var m=txt.match(/(\d+)\s*\/\s*(\d+)/);var s=m?parseInt(m[1],10):0;var tot=m?parseInt(m[2],10):23;var p=tot?Math.round(s/tot*100):0;var ot=document.getElementById('kcOccText');if(ot)ot.textContent=s+' / '+tot+' rooms - '+p+'% occupied';var of=document.getElementById('kcOccFill');if(of)of.style.width=p+'%';}
+    sync(); setInterval(sync,2000);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(build,800);}); else setTimeout(build,800);
+  document.addEventListener('click',function(e){if(e.target.closest('.kc-nav-button[data-page="dashboard"]')) setTimeout(build,300);});
 })();
 </script>
 </body>
