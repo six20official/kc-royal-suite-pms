@@ -1274,12 +1274,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
       <div class="kc-side-brand"><strong>K&C ROYAL SUITE</strong><span>HOTEL MANAGEMENT SYSTEM</span></div>
       <div class="kc-nav-label">MAIN MENU</div>
    <button type="button" class="kc-nav-button active" data-page="dashboard" aria-current="page"><span class="kc-nav-icon" aria-hidden="true">▦</span>Dashboard</button>
-      <button type="button" class="kc-nav-button" data-page="rooms"><span class="kc-nav-icon" aria-hidden="true">⌂</span>Room Dashboard</button>
       <button type="button" class="kc-nav-button" data-page="reservations"><span class="kc-nav-icon" aria-hidden="true">▣</span>Reservations & Booking</button>
       <button type="button" class="kc-nav-button" data-page="payments"><span class="kc-nav-icon" aria-hidden="true">₦</span>Guest Payments</button>
       <button type="button" class="kc-nav-button" data-page="folio"><span class="kc-nav-icon" aria-hidden="true">▥</span>Guest Folio</button>
       <button type="button" class="kc-nav-button" data-page="transactions"><span class="kc-nav-icon" aria-hidden="true">▤</span>Transactions</button>
-      <button type="button" class="kc-nav-button" data-page="accounts"><span class="kc-nav-icon" aria-hidden="true">▣</span>Accounts & Shifts</button>`;
+      <button type="button" class="kc-nav-button" data-page="outstanding"><span class="kc-nav-icon" aria-hidden="true">!</span>Outstanding Bills</button>
+      <button type="button" class="kc-nav-button" data-page="accounts"><span class="kc-nav-icon" aria-hidden="true">◷</span>Shift Closure</button>`;
     const workspace=document.createElement('div');
     workspace.className='kc-workspace';
     const makePage=(id,title,description)=>{
@@ -1294,20 +1294,22 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
       heading.append(h,p);page.appendChild(heading);workspace.appendChild(page);
       return page;
     };
-    const dashboard=makePage('dashboard','Hotel Dashboard','Today’s sales, outstanding room balances and booking summary.');
-    const roomsPage=makePage('rooms','Room Dashboard','Room status, availability and guest occupancy.');
-    const reservations=makePage('reservations','Reservations & Booking','Create reservations, collect accommodation payments, verify transfers and manage guest stays.');
+    const dashboard=makePage('dashboard','Hotel Dashboard','Room activity, today’s sales and estimated occupancy overview.');
+    const reservations=makePage('reservations','Reservations & Booking','Create reservations, collect accommodation payments and manage guest stays.');
     const payments=makePage('payments','Guest Payments','Record guest payments and issue receipts.');
     const folio=makePage('folio','Guest Folio','Restaurant, swimming and other charges for guests currently checked in.');
     const transactions=makePage('transactions','Transactions','Review today’s payment transactions and backup history.');
-    const accounts=makePage('accounts','Accounts & Shift Closure','Review outstanding guest bills and staff shift accounts.');
-    dashboard.append(salesOverview,salesBreakdown,bookingProgress,roomcards);
-    roomsPage.appendChild(roomActivity);
+    const outstanding=makePage('outstanding','Outstanding Bills','Review guest balances and record settlements.');
+    const accounts=makePage('accounts','Shift Closure','Review shift activity and close your current shift.');
+    const roomIntro=roomActivity.querySelector('.roomDashIntro');
+    if(roomIntro) roomIntro.after(salesOverview,salesBreakdown,bookingProgress);
+    dashboard.appendChild(roomActivity);
     if(notice) payments.appendChild(notice);
     payments.append(paymentForm,paymentHeading,summary,paymentNote,paymentActions);
     transactions.appendChild(todayPanel);
     if(transactionNote) transactions.appendChild(transactionNote);
-    accounts.append(settlementPanel,shiftPanel);
+    outstanding.appendChild(settlementPanel);
+    accounts.appendChild(shiftPanel);
     main.replaceChildren(sidebar,workspace);
     const showPage=(name)=>{
       workspace.querySelectorAll('.kc-page').forEach(page=>{
@@ -1382,10 +1384,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 /* K&C Professional RBAC layer. Server/database policies remain authoritative. */
 (function(){
  const ROLE_RULES={
-  owner:{label:'Owner',pages:['dashboard','rooms','reservations','payments','folio','transactions','accounts','staff-permissions'],description:'Full access, staff administration, approvals, settlements and oversight.'},
-  manager:{label:'Manager',pages:['dashboard','rooms','reservations','payments','folio','transactions','accounts'],description:'Operational oversight, payment verification, shift review and approvals. No staff-account administration.'},
-  receptionist:{label:'Receptionist',pages:['dashboard','rooms','reservations','payments','folio'],description:'Front desk and guest payment entry. No management reports, settlements or staff settings.'},
-  auditor:{label:'Auditor',pages:['dashboard','rooms','transactions','accounts'],description:'Read-only review of authorised operational and financial records.'}
+  owner:{label:'Owner',pages:['dashboard','reservations','payments','folio','transactions','outstanding','accounts','staff-permissions'],description:'Full access, staff administration, settlements and oversight.'},
+  manager:{label:'Manager',pages:['dashboard','reservations','payments','folio','transactions','outstanding','accounts'],description:'Operational oversight, settlements and shift review. No staff-account administration.'},
+  receptionist:{label:'Receptionist',pages:['dashboard','reservations','payments','folio'],description:'Front desk, room activity and guest payment entry. No management reports or staff settings.'},
+  auditor:{label:'Auditor',pages:['dashboard','transactions','outstanding','accounts'],description:'Read-only review of authorised operational and financial records.'}
  };
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function nav(){return document.querySelector('.kc-sidebar')}

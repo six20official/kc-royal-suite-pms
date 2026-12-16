@@ -49,6 +49,7 @@ tbody tr{transition:background .2s}tbody tr:hover{background:#c9a45c1c}
 .kc-header-home{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:9px 13px;border:1px solid #ffffff34;border-radius:10px;color:#fff;text-decoration:none;font-size:12px;font-weight:700;background:#ffffff12;transition:background .2s,transform .2s}
 .kc-header-home:hover{color:#fff;background:#ffffff24;transform:translateY(-1px)}
 .kc-page-heading{padding-bottom:16px;border-bottom:1px solid #dce2ea}
+.kc-nav-button[hidden]{display:none!important}
 .kc-quickbar{position:fixed;z-index:10010;left:50%;bottom:max(14px,env(safe-area-inset-bottom));width:min(646px,calc(100vw - 24px));transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,minmax(68px,1fr)) auto auto;align-items:center;gap:3px;padding:10px 12px;border:1px solid #c9a45c;border-radius:22px;background:#202d4a;color:#f4f6fa;box-shadow:0 15px 36px #06112688;backdrop-filter:blur(12px)}
 .kc-quickbar[hidden]{display:none!important}
 .kc-quick-metric{min-width:0;padding:3px 8px}
