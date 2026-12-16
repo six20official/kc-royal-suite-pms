@@ -829,6 +829,15 @@ html[data-theme="dark"] .kc-welcome-content .kc-welcome-thanks{color:#e7c77c}
 @keyframes kcsLoad{to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#kcSplash .kcs-beam,#kcSplash canvas{display:none}#kcSplash *{animation-duration:.01s!important;animation-delay:0s!important}#kcSplash .kcs-half{transition-duration:.2s}}
 </style>
+<style id="kcFullDashboardStyle">
+body{padding:0!important}
+#mainApp{width:100%;max-width:none;min-height:100vh;margin:0;animation:none}
+#mainApp>header{width:100%;margin:0 0 14px;padding:16px clamp(16px,3vw,42px);border-radius:0}
+#mainApp>main{width:100%;max-width:none;grid-template-columns:240px minmax(0,1fr);gap:18px;padding:0 clamp(12px,2vw,32px) 18px}
+#mainApp .kc-sidebar,#mainApp .kc-workspace{min-height:calc(100vh - 106px)}
+@media(max-width:850px){#mainApp>main{grid-template-columns:minmax(0,1fr);padding:0 10px 14px}#mainApp .kc-sidebar,#mainApp .kc-workspace{min-height:0}#mainApp .kc-sidebar{position:static}#mainApp .kc-workspace{padding:12px}}
+@media(max-width:480px){#mainApp>header{padding:14px 10px}.kc-app-header{gap:8px}}
+</style>
 </head>
 <body>
 
