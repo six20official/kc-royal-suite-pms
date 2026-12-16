@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let rooms=[], reservations=[], guests=[], payments=[], stays=[], charges=[], folioPayments=[], tasks=[];
+  let rooms=[], reservations=[], guests=[], payments=[], stays=[], charges=[], folioPayments=[], tasks=[], requestedDashboardRoom=null;
   let activeReservation=null, busy=false, role='', staffId=null, authId=null;
 
   function client(){
@@ -55,6 +55,7 @@
     $('paymentForm').insertAdjacentElement('beforebegin',section);
     window.dispatchEvent(new CustomEvent('kc:reservation-engine-mounted'));
     $('krReservationForm').addEventListener('submit',createReservation);
+    window.addEventListener('kc:dashboard-room-select',event=>selectDashboardRoom(event.detail?.roomNumber));
     ['krRoom','krCheckin','krCheckout'].forEach(id=>$(id).addEventListener('change',updateAmount));
     $('krReservationRows').addEventListener('click',reservationAction);
     $('krFolioHistoryRows').addEventListener('click',reprintFolioPayment);
@@ -72,7 +73,20 @@
     if(error) throw error;
     rooms=data||[];
     $('krRoom').innerHTML='<option value="">Select room</option>'+rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.room_number)} — ${esc(r.room_type)} (${money(r.nightly_rate)}/night)</option>`).join('');
+    if(requestedDashboardRoom!==null)selectDashboardRoom(requestedDashboardRoom);
     updateAmount();
+  }
+  function selectDashboardRoom(roomNumber){
+    if(roomNumber===undefined||roomNumber===null)return;
+    requestedDashboardRoom=String(roomNumber);
+    const selected=rooms.find(r=>String(r.room_number)===requestedDashboardRoom);
+    if(!selected)return;
+    $('krRoom').value=selected.id;
+    requestedDashboardRoom=null;
+    $('krCreateDetails').open=true;
+    updateAmount();
+    $('krCreateDetails').scrollIntoView({behavior:'smooth',block:'start'});
+    $('krGuest').focus({preventScroll:true});
   }
   function renderRoomOptions(){
     const select=$('krRoom');
@@ -383,7 +397,7 @@
   };
 
   function showError(e){
-    const row=$('krReservationRows');if(row)row.innerHTML='<tr><td colspan="9">Could not load cloud reservations: '+esc(e.message)+' . Confirm migration 004 is applied after review.</td></tr>';
+    const row=$('krReservationRows');if(row)row.innerHTML='<tr><td colspan="11">Could not load cloud reservations: '+esc(e.message)+' . Confirm migration 004 is applied after review.</td></tr>';
   }
 
   window.addEventListener('kc:staff-ready',async e=>{
