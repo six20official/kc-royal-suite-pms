@@ -149,8 +149,8 @@ html[data-theme="light"] .theme-mode{background:#fff;color:#624c1c}
  <div class="links" id="links">
   <a href="#about">The Hotel</a><a href="#experiences">Experiences</a><a href="#gallery">Gallery</a><a href="#visit">Visit</a>
   <a href="index.html" class="btn">Staff Login</a>
-  <button type="button" class="theme-mode" data-theme-toggle aria-pressed="false">Switch to night mode</button>
  </div>
+ <button type="button" class="theme-mode" data-theme-toggle aria-pressed="false">Switch to night mode</button>
  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span></button>
 </nav>
 
@@ -239,7 +239,7 @@ function applySiteTheme(theme,save=false){
  document.documentElement.dataset.theme=theme;
  document.documentElement.style.colorScheme=theme;
  if(save){try{localStorage.setItem('kc-pms-theme',theme)}catch(_){}}
- themeButtons.forEach(button=>{button.textContent=theme==='dark'?'Switch to day mode':'Switch to night mode';button.setAttribute('aria-pressed',String(theme==='dark'))});
+ themeButtons.forEach(button=>{button.textContent=theme==='dark'?'Day mode':'Night mode';button.setAttribute('aria-label',theme==='dark'?'Switch to day mode':'Switch to night mode');button.setAttribute('aria-pressed',String(theme==='dark'))});
 }
 applySiteTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 themeButtons.forEach(button=>button.addEventListener('click',()=>{applySiteTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);$('#links').classList.remove('open')}));
